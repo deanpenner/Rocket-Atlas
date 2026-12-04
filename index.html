@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   everyday learning, calm and exact, in Orbital Breeze's voice
+   IDEA    the classic "rockets to scale" wall poster, made live: pull a rocket out, bolt on boosters, add a stage
+   PICTURE every rocket drawn to true scale on one ground line, each stage coloured by what it burns
+   COLOUR  Orbital Breeze paper and navy ink; five propellant colours (validated for colour blindness); burn orange marks what you touch
+   TYPE    Figtree throughout, as in Orbital Breeze; tabular numbers
+   LAYOUT  laptop: bar with views, then the picture full width, details beneath in two columns. phone: title, picture (scrolls sideways), controls, details */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f1f5f7, #0e1626);
+  --panel: light-dark(#ffffff, #152036);
+  --ink: light-dark(#1b2a4a, #e8eef6);
+  --ink2: light-dark(#56637f, #a7b4c9);
+  --ink3: light-dark(#9aa6ba, #6d7c96);
+  --line: light-dark(#dbe2e9, #26344d);
+  --soft: light-dark(#e8eef2, #1b2841);
+  --burn: light-dark(#f4a520, #f0a530);
+  --burn-ink: light-dark(#8f5600, #f5c169);
+  --target: light-dark(#13a88a, #1fb08f);
+  --target-ink: light-dark(#0a7560, #5fd3b6);
+  --alert: light-dark(#d94a68, #e0607e);
+  --earth: light-dark(#3b7fc4, #4a8ad4);
+  --land: light-dark(#72c6a4, #5fb893);
+  --pk: light-dark(#d98a0f, #d98a1a);
+  --ph: light-dark(#3b7fc4, #4a8ad4);
+  --pm: light-dark(#13a88a, #18a888);
+  --ps: light-dark(#7c69c9, #8673dc);
+  --py: light-dark(#d94a68, #dc5a78);
+  --fair: light-dark(#ffffff, #eef2f6);
+  --fair-edge: light-dark(#b9c4d1, #8796ad);
+  --struct: light-dark(#c5cfdb, #55657f);
+  --capsule: light-dark(#e1e7ee, #c7d0dc);
+  --font: "Figtree", ui-rounded, "Segoe UI", system-ui, sans-serif;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--earth); }
+.num, .tab { font-variant-numeric: tabular-nums; }
+
+/* Top bar */
+.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 10px max(16px, 3vw); background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1.5px solid var(--line); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; text-decoration: none; color: inherit; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.brand b { font-size: 19px; font-weight: 750; letter-spacing: -0.01em; display: block; line-height: 1.1; }
+.brand small { display: block; font-size: 12.5px; color: var(--ink2); line-height: 1.2; }
+.views { display: flex; gap: 2px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--panel); padding: 3px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.views::-webkit-scrollbar { display: none; }
+.views a { flex: none; padding: 7px 14px; border-radius: 999px; font-weight: 650; font-size: 14px; color: var(--ink2); text-decoration: none; white-space: nowrap; }
+.views a:hover { color: var(--ink); }
+.views a[aria-current="page"] { background: var(--ink); color: var(--panel); }
+.tools { display: flex; gap: 8px; align-items: center; }
+
+/* Controls, after Orbital Breeze */
+button, .btn { border: 1.5px solid var(--line); background: var(--panel); border-radius: 999px; padding: 8px 15px; cursor: pointer; font-weight: 650; font-size: 14px; min-height: 40px; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+button:hover, .btn:hover { border-color: var(--ink3); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2.5px solid var(--earth); outline-offset: 2px; }
+button.primary { background: var(--target); border-color: var(--target); color: #fff; }
+button.primary:hover { background: var(--target-ink); border-color: var(--target-ink); }
+button.quiet { border-color: transparent; background: none; color: var(--ink2); }
+button.quiet:hover { color: var(--ink); border-color: var(--line); }
+button.icon { border: 0; background: none; padding: 6px; min-height: 36px; color: var(--ink2); }
+button.icon:hover { color: var(--ink); background: var(--soft); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1.5px solid var(--line); border-radius: 22px; background: var(--panel); padding: 3px; gap: 2px; }
+.seg button { border: 0; min-height: 34px; padding: 5px 12px; background: none; color: var(--ink2); font-size: 13.5px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+select { border: 1.5px solid var(--line); background: var(--panel); border-radius: 10px; min-height: 40px; padding: 0 10px; font-weight: 650; font-size: 15px; max-width: 100%; }
+input[type=number] { border: 1.5px solid var(--line); background: var(--panel); border-radius: 10px; height: 40px; padding: 0 9px; font-weight: 650; font-size: 16px; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+input[type=number]:focus { outline: none; border-color: var(--earth); box-shadow: 0 0 0 3px color-mix(in srgb, var(--earth) 25%, transparent); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: none; margin: 0; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--burn); border: 3px solid var(--panel); box-shadow: 0 0 0 1.5px var(--burn-ink); }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--burn); border: 3px solid var(--panel); box-shadow: 0 0 0 1.5px var(--burn-ink); }
+.menu { position: relative; }
+.menu summary { list-style: none; border: 1.5px solid var(--line); background: var(--panel); border-radius: 999px; padding: 8px 15px; cursor: pointer; font-weight: 650; font-size: 14px; min-height: 40px; display: flex; align-items: center; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu[open] summary { border-color: var(--ink); }
+.menu-body { position: absolute; right: 0; top: calc(100% + 8px); width: 240px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; z-index: 30; box-shadow: 0 8px 24px rgb(0 0 0 / 0.08); }
+.menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 650; }
+
+/* Lesson brief, after Orbital Breeze's mission brief */
+.brief { margin: 14px max(16px, 3vw) 0; background: var(--panel); border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 18px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; align-items: start; }
+.brief-nav { display: flex; align-items: center; gap: 2px; margin-left: -8px; color: var(--ink2); font-size: 14px; grid-column: 1 / -1; }
+.brief h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 750; }
+.brief p { color: var(--ink2); max-width: 75ch; grid-column: 1; }
+.brief p b { color: var(--ink); font-weight: 700; }
+.brief .acts { grid-column: 2; grid-row: 2 / span 2; display: flex; gap: 8px; align-self: center; }
+
+/* Page sections */
+main { padding: 0 max(16px, 3vw) 48px; }
+.view { padding-top: 18px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 12px; }
+.head h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 780; text-wrap: balance; }
+.head p { color: var(--ink2); max-width: 64ch; margin-top: 6px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.label { font-size: 13px; font-weight: 650; color: var(--ink2); }
+.panel { background: var(--panel); border: 1.5px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.small { font-size: 14px; color: var(--ink2); }
+.note { font-size: 13.5px; color: var(--ink2); }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Legend */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13.5px; color: var(--ink2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.pk { background: var(--pk); } .ph { background: var(--ph); } .pm { background: var(--pm); } .ps { background: var(--ps); } .py { background: var(--py); }
+
+/* The lineup picture */
+.stage-wrap { background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; margin-top: 12px; position: relative; overflow: hidden; }
+.scroller { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.lineup svg { display: block; }
+.lineup .rk { cursor: pointer; }
+.lineup .rk:focus { outline: none; }
+.lineup .rk:focus-visible .hit { stroke: var(--earth); stroke-width: 2.5; }
+svg text { font-family: var(--font); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--panel); border-radius: 10px; padding: 8px 11px; font-size: 13.5px; line-height: 1.35; max-width: 250px; z-index: 5; box-shadow: 0 6px 18px rgb(0 0 0 / .18); }
+.tip b { display: block; font-size: 14.5px; }
+.scrollhint { position: absolute; right: 12px; top: 10px; font-size: 12.5px; color: var(--ink2); background: var(--panel); padding: 2px 8px; border-radius: 999px; border: 1.5px solid var(--line); }
+
+/* Detail card */
+.detail h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.02em; line-height: 1.1; font-weight: 760; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 6px 0 10px; color: var(--ink2); font-size: 14.5px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 700; border: 1.5px solid var(--line); white-space: nowrap; }
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.st-active { color: var(--target-ink); }
+.st-paused, .st-retiring { color: var(--burn-ink); }
+.st-retired { color: var(--ink2); }
+.st-dev { color: var(--earth); }
+.blurb { font-size: 16.5px; max-width: 68ch; }
+.stages { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; }
+.stages li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14.5px; }
+.stages li i { width: 14px; height: 14px; border-radius: 4px; margin-top: 4px; }
+.stages b { font-weight: 700; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.fact { padding: 10px 12px; border-radius: 12px; background: var(--soft); }
+.fact span { display: block; font-size: 13px; color: var(--ink2); font-weight: 600; }
+.fact b { display: block; font-size: 21px; font-weight: 750; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fact small { display: block; font-size: 12.5px; color: var(--ink2); }
+.meter { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink3) 30%, transparent); margin-top: 6px; overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 3px; background: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { border: 1.5px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; font-weight: 650; min-height: 36px; cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+.row-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* Compare */
+.picks { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pick { display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 4px 4px 4px 12px; }
+.pick b { font-size: 15px; }
+.pick select { min-height: 34px; font-size: 13.5px; border-radius: 9px; }
+.cmp-fig { height: 420px; }
+.cell .pill { white-space: normal; }
+.labgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 160px); gap: 12px; margin-top: 6px; align-items: start; }
+.labgrid .fig { height: 360px; min-height: 0; position: sticky; top: 80px; }
+@media (max-width: 600px) { .labgrid { grid-template-columns: minmax(0, 1fr); } .labgrid .fig { order: -1; height: 230px; position: relative; top: 0; } }
+.ctable { display: grid; gap: 0; margin-top: 4px; }
+.crow { display: grid; grid-template-columns: 170px repeat(var(--n), minmax(0, 1fr)); gap: 10px 14px; padding: 9px 0; border-top: 1.5px solid var(--line); align-items: center; }
+.crow:first-child { border-top: 0; }
+.crow > span:first-child { font-size: 14px; font-weight: 650; color: var(--ink2); }
+.cell b { font-size: 16px; font-weight: 720; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cell small { font-size: 12.5px; color: var(--ink2); display: block; }
+.cell .meter i { background: var(--ink2); }
+.cell.top .meter i { background: var(--burn); }
+.chead { font-weight: 760; font-size: 15.5px; }
+.insights { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.insights li { padding-left: 18px; position: relative; font-size: 15.5px; }
+.insights li::before { content: ""; position: absolute; left: 0; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--burn); }
+@media (max-width: 640px) {
+  .crow { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .crow > span:first-child { grid-column: 1 / -1; margin-bottom: -4px; }
+  .cmp-fig { height: 300px; }
+}
+
+/* Orbits */
+.orbit-fig { position: relative; width: 100%; aspect-ratio: 1 / 0.86; }
+@media (min-width: 700px) { .orbit-fig { min-height: 360px; } }
+.orbit-fig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.orb { cursor: pointer; }
+.orb:focus { outline: none; }
+.okey { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
+.okey button { justify-content: flex-start; border-radius: 12px; font-size: 14px; }
+.okey button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+.bars { display: grid; gap: 4px; }
+.brow { display: grid; grid-template-columns: minmax(110px, 0.9fr) minmax(0, 2fr) 80px; gap: 10px; align-items: center; font-size: 14.5px; padding: 3px 0; }
+.brow .track { height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--ink3) 18%, transparent); position: relative; }
+.brow .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--ink2); }
+.brow.hot .track i { background: var(--burn); }
+.brow b { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 720; }
+.brow small { color: var(--ink2); font-size: 12.5px; display: block; line-height: 1.2; }
+.fig { position: relative; min-height: 300px; }
+.fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Configure */
+.fams { display: flex; flex-wrap: wrap; gap: 6px; }
+.cfg-main { display: grid; grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.6fr); gap: 16px; margin-top: 14px; }
+.cfg-draw { height: 470px; position: relative; }
+.cfg-draw svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.deltas { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+.up { color: var(--target-ink); font-weight: 700; }
+.down { color: var(--alert); font-weight: 700; }
+.why { margin-top: 12px; font-size: 15.5px; }
+.why b { font-weight: 720; }
+@media (max-width: 860px) { .cfg-main { grid-template-columns: minmax(0, 1fr); } .cfg-draw { height: 380px; } }
+
+/* Physics lab */
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; margin-top: 14px; }
+@media (max-width: 980px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.srow { display: grid; grid-template-columns: 16px minmax(0, 1fr) 118px; gap: 8px 12px; align-items: center; padding: 10px 0; border-top: 1.5px solid var(--line); }
+.srow:first-of-type { border-top: 0; }
+.srow i { width: 14px; height: 14px; border-radius: 4px; }
+.srow .name { font-weight: 700; font-size: 15px; }
+.srow .sub { font-size: 13px; color: var(--ink2); }
+.srow .full { grid-column: 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.field { display: flex; flex-direction: column; gap: 3px; }
+.field > span { font-size: 12.5px; font-weight: 650; color: var(--ink2); }
+.result-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.big { font-size: clamp(28px, 3.4vw, 38px); font-weight: 780; letter-spacing: -0.02em; line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.budget { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 6px; }
+.budget td { padding: 4px 0; white-space: nowrap; }
+.budget td:first-child { white-space: normal; padding-right: 8px; }
+.budget td:nth-child(2) { text-align: right; font-weight: 700; padding: 0 12px; width: 1%; font-variant-numeric: tabular-nums; }
+.budget td:nth-child(3) { width: 48%; }
+.budget tr.sum td { border-top: 1.5px solid var(--line); font-weight: 760; padding-top: 6px; }
+.dvbar { display: block; height: 8px; border-radius: 4px; background: var(--ink3); min-width: 2px; }
+.dvbar.speed { background: var(--ink); } .dvbar.help { background: var(--target); } .dvbar.cost { background: var(--burn); } .dvbar.hurt { background: var(--alert); }
+.busy { opacity: .55; transition: opacity .15s; }
+.warn { color: var(--alert); font-weight: 650; }
+details.more { margin-top: 18px; }
+details.more summary { cursor: pointer; font-weight: 700; }
+details.more p, details.more li { color: var(--ink2); font-size: 15px; max-width: 80ch; }
+.table-wrap { overflow-x: auto; }
+table.data { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.data th, table.data td { text-align: left; padding: 6px 10px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
+table.data td.n, table.data th.n { text-align: right; font-variant-numeric: tabular-nums; }
+footer { border-top: 1.5px solid var(--line); margin-top: 30px; padding: 18px max(16px, 3vw) 28px; color: var(--ink2); font-size: 14px; }
+footer p + p { margin-top: 6px; }
+@media (max-width: 600px) {
+  .bar { gap: 8px; }
+  .brand small { display: none; }
+  .views { order: 3; width: 100%; }
+  .views a { padding: 7px 10px; font-size: 13.5px; }
+  .brief { grid-template-columns: minmax(0, 1fr); }
+  .brief .acts { grid-column: 1; grid-row: auto; }
+  .brow { grid-template-columns: minmax(90px, 0.9fr) minmax(0, 1.4fr) 70px; font-size: 13.5px; }
+  .srow { grid-template-columns: 16px minmax(0, 1fr) 100px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="shade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.24"/><stop offset="0.42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.2"/></linearGradient></defs></svg>
+
+<header class="bar">
+  <a class="brand" href="#lineup" aria-label="Rocket Atlas, home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><path d="M8 44 A26 9 -20 0 1 56 26" fill="none" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/><path d="M32 10 C37.5 16 38.5 25 37.5 37 L26.5 37 C25.5 25 26.5 16 32 10Z" fill="var(--ph)"/><path d="M26.5 37 h11 l3.5 8 h-18z" fill="var(--pk)"/><path d="M56 26 A26 9 -20 0 1 8 44" fill="none" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 0"/><circle cx="50.5" cy="30" r="4.6" fill="var(--burn)" stroke="var(--panel)" stroke-width="2"/></svg>
+    <span><b>Rocket Atlas</b><small>What makes rockets different</small></span>
+  </a>
+  <nav class="views" aria-label="Views">
+    <a href="#lineup">Lineup</a><a href="#compare">Compare</a><a href="#orbits">Orbits</a><a href="#configure">Configure</a><a href="#lab">Physics lab</a>
+  </nav>
+  <div class="tools">
+    <button id="start-lessons" class="primary">Lessons</button>
+    <details class="menu"><summary>Units</summary>
+      <div class="menu-body"><div class="menu-row"><span>Show</span><div class="seg" id="units" role="group" aria-label="Units"><button data-v="metric">Metric</button><button data-v="us">US</button></div></div><p class="note">Speeds stay in km/s, as in most rocket science.</p></div>
+    </details>
+  </div>
+</header>
+
+<section class="brief" id="brief" hidden aria-live="polite">
+  <div class="brief-nav"><button class="icon" id="brief-prev" aria-label="Previous lesson"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="brief-count"></span><button class="icon" id="brief-next" aria-label="Next lesson"><svg viewBox="0 0 16 16" width="16" height="16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <h2 id="brief-title"></h2>
+  <p id="brief-text"></p>
+  <div class="acts"><button class="primary" id="brief-onward">Next lesson</button><button class="quiet" id="brief-close">Close</button></div>
+</section>
+
+<main>
+<section class="view" id="v-lineup">
+  <div class="head">
+    <div><h1>Every rocket, drawn to the same scale</h1><p>From the 18 m Electron to the 124 m Starship. Each stage is coloured by what it burns. Tap a rocket to see what makes it different.</p></div>
+    <span class="label" id="lu-count"></span>
+  </div>
+  <div class="controls">
+    <div class="seg" id="lu-show" role="group" aria-label="Which rockets"><button data-v="all">All</button><button data-v="active">Flying</button><button data-v="retired">Retired</button><button data-v="dev">In development</button></div>
+    <label class="label">Sort <select id="lu-sort"><option value="h">by height</option><option value="thrust">by liftoff thrust</option><option value="leo">by payload to low orbit</option><option value="first">by first flight</option></select></label>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="stage-wrap lineup">
+    <div style="display:flex"><div id="lu-axis" style="flex:none"></div><div class="scroller" id="lu-scroll" style="flex:1;height:clamp(390px,58vh,560px)" tabindex="0" aria-label="Rocket lineup, scrolls sideways"></div></div>
+    <span class="scrollhint" id="lu-hint">Scroll sideways for more</span>
+  </div>
+  <p class="note" id="lu-lib" style="margin-top:8px"></p>
+  <div class="grid2" id="lu-detail"></div>
+  <details class="more"><summary>What the colours mean</summary><ul class="stages" id="prop-notes"></ul></details>
+</section>
+
+<section class="view" id="v-compare" hidden>
+  <div class="head"><div><h1>Side by side</h1><p>Two to four rockets, drawn to one scale. In each row the leader's bar is orange.</p></div></div>
+  <div class="picks" id="cmp-picks"></div>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+    <div class="panel"><div class="cmp-fig fig" id="cmp-fig"></div><h3 style="font-size:17px;margin:14px 0 8px">What stands out</h3><ul class="insights" id="cmp-insights"></ul></div>
+    <div class="panel"><div class="ctable" id="cmp-table"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-orbits" hidden>
+  <div class="head"><div><h1>Where rockets go, and what it costs</h1><p>Every step further from Earth needs more speed, and every extra kilometre per second eats into the payload. Pick an orbit.</p></div></div>
+  <div class="grid2">
+    <div class="panel"><div class="orbit-fig" id="orb-fig"></div><div class="okey" id="orb-key"></div><p class="note" style="margin-top:8px">Not to scale: geostationary orbit is about 6.6 Earth radii from Earth's centre, the Moon about 60.</p></div>
+    <div class="panel"><div id="orb-info"></div><h3 id="orb-who-h" style="font-size:17px;margin-top:18px"></h3><p class="small">Best published figure for each rocket, from any of its versions. Tap one to highlight it in the payload cliff below.</p><div class="bars" id="orb-who" style="margin-top:10px"></div><button class="quiet" id="orb-all" style="margin-top:6px"></button></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <div class="head" style="margin:0;align-items:center"><div><h3 style="font-size:17px">The payload cliff</h3><p class="small" style="margin-top:2px">Payload to each destination as a share of the same rocket's payload to low orbit.</p></div><label class="label">Highlight <select id="orb-hi"></select></label></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 24px;align-items:center">
+      <div class="fig" id="orb-cliff" style="min-height:300px;margin-top:8px"></div>
+      <p id="orb-find" style="max-width:52ch"></p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-configure" hidden>
+  <div class="head"><div><h1>Boosters, stages and reuse</h1><p>Many rockets come in versions. Pick a family, then step through its versions to see what an extra booster, an extra stage or a landed booster does to the payload. Every number here is published.</p></div></div>
+  <div class="fams" id="cfg-fams"></div>
+  <div class="cfg-main">
+    <div class="panel"><div class="cfg-draw" id="cfg-draw"></div><div class="seg" id="cfg-opts" role="group" aria-label="Version" style="margin-top:10px"></div></div>
+    <div class="panel">
+      <h2 id="cfg-title" style="font-size:clamp(24px,3vw,30px);letter-spacing:-.02em;line-height:1.1"></h2>
+      <div class="meta" id="cfg-meta"></div>
+      <div class="deltas" id="cfg-nums"></div>
+      <div class="why" id="cfg-why"></div>
+      <h3 id="cfg-chart-h" style="margin-top:16px;font-size:17px"></h3>
+      <div class="fig" id="cfg-chart" style="min-height:280px;margin-top:6px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-lab" hidden>
+  <div class="head"><div><h1>Physics lab: build your own</h1><p>Start from a real rocket, then change it. Add boosters, add or remove stages, switch propellants, land the booster. The lab flies the rocket step by step, through the air and gravity, and finds the heaviest payload it can carry.</p></div></div>
+  <div class="lab">
+    <div class="panel">
+      <div class="controls" style="justify-content:space-between"><label class="label">Start from <select id="lab-preset"><option value="f9">Falcon 9</option><option value="a401">Atlas V 401</option><option value="sat5">Saturn V</option><option value="electron">Electron</option></select></label><button class="quiet" id="lab-reset">Reset</button></div>
+      <div class="labgrid">
+        <div>
+          <h3 style="font-size:16px;margin-top:8px">Stages, bottom to top</h3>
+          <div id="lab-stages"></div>
+          <div class="row-acts" style="margin-top:6px"><button id="lab-add">Add a stage on top</button><button id="lab-rm" class="quiet">Remove the top stage</button></div>
+        </div>
+        <div class="fig" id="lab-draw" style="min-height:340px"></div>
+      </div>
+      <h3 style="font-size:16px;margin-top:18px">Strap-on boosters</h3>
+      <div class="controls" style="margin-top:6px"><div class="seg" role="group" aria-label="Number of boosters"><button id="lab-bminus" aria-label="One fewer booster">−</button><span id="lab-bn" style="min-width:34px;text-align:center;font-weight:800;font-size:18px;align-self:center">0</span><button id="lab-bplus" aria-label="One more booster">+</button></div><select id="lab-bt" aria-label="Booster type"><option value="gem63">Solid, GEM 63 size (49 t)</option><option value="p120">Big solid, P120C size (155 t)</option><option value="gem40">Small solid, GEM 40 size (13 t)</option><option value="core">Liquid side core, a copy of stage 1</option></select></div>
+      <label id="lab-thr-row" class="field" style="margin-top:8px"><span>Centre core throttle while the side cores burn: <b id="lab-thr-v"></b></span><input type="range" id="lab-thr" min="40" max="100" step="5"></label>
+      <h3 style="font-size:16px;margin-top:18px">First stage after it is spent</h3>
+      <div class="seg" id="lab-rec" role="group" aria-label="First stage recovery" style="margin-top:6px"><button data-v="none">Thrown away</button><button data-v="ship">Lands on a ship</button><button data-v="pad">Flies back to the pad</button></div>
+      <p class="note" style="margin-top:8px">Landing keeps back 8% (ship) or 16% (pad) of the first stage's propellant, plus legs and fins: settings matched to Falcon 9's published figures.</p>
+    </div>
+    <div class="panel" id="lab-out">
+      <div class="label">Heaviest payload to low orbit (200 km, launching east from Florida)</div>
+      <div class="big" id="lab-big">…</div>
+      <div class="small" id="lab-big-pub"></div>
+      <div class="bars" id="lab-more" style="margin-top:12px"></div>
+      <h3 style="font-size:16px;margin-top:18px">Where the delta-v goes on the way to low orbit</h3>
+      <div class="table-wrap"><table class="budget" id="lab-budget"></table></div>
+      <h3 style="font-size:16px;margin-top:18px">The rocket equation, stage by stage</h3>
+      <div class="table-wrap" id="lab-eq"></div>
+      <h3 style="font-size:16px;margin-top:18px">What more boosters would do</h3>
+      <div class="fig" id="lab-sweep" style="min-height:240px"></div>
+    </div>
+  </div>
+  <details class="more"><summary>How the lab works, and how far to trust it</summary>
+    <p>The lab flies the rocket in two dimensions, half a second at a time, with thrust, gravity, the curve of the Earth and air drag, the same approach as Orbital Breeze's Launch page. The first stage tips over gradually; upper stages steer to level off at 200 km just as they reach orbital speed. The lab tries twenty pitch programmes and keeps whichever carries the most. Propellant left once in low orbit becomes delta-v for going further: 2.44 km/s more for transfer orbit, 3.13 km/s for the Moon, 3.6 km/s for Mars.</p>
+<p>What is simplified: constant thrust (only the centre core of a side-core rocket throttles), one exponential atmosphere, no limit on acceleration or air pressure, 1.5% of each liquid stage's propellant kept back as reserve, and solid boosters burning at their average thrust. Preset stage masses are published figures, except Electron's, which are estimates. Read the results as comparisons between designs.</p>
+<p>Against published figures, with nothing tuned per rocket, the model is off by 6% on average:</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Rocket</th><th>Destination</th><th class="n">Published</th><th class="n">This model</th><th class="n">Difference</th></tr></thead><tbody><tr><td>Falcon 9, expendable</td><td>low orbit</td><td class="n">22.8 t</td><td class="n">24.1 t</td><td class="n">+6%</td></tr><tr><td>Falcon 9, expendable</td><td>transfer orbit</td><td class="n">8.30 t</td><td class="n">8.75 t</td><td class="n">+5%</td></tr><tr><td>Falcon 9, expendable</td><td>Mars</td><td class="n">4.02 t</td><td class="n">4.52 t</td><td class="n">+12%</td></tr><tr><td>Falcon 9, lands on a ship</td><td>low orbit</td><td class="n">18.5 t</td><td class="n">17.9 t</td><td class="n">−3%</td></tr><tr><td>Falcon 9, lands on a ship</td><td>transfer orbit</td><td class="n">5.50 t</td><td class="n">5.73 t</td><td class="n">+4%</td></tr><tr><td>Falcon 9, flies back to the pad</td><td>low orbit</td><td class="n">13.0 t</td><td class="n">13.5 t</td><td class="n">+4%</td></tr><tr><td>Falcon 9, flies back to the pad</td><td>transfer orbit</td><td class="n">3.50 t</td><td class="n">3.60 t</td><td class="n">+3%</td></tr><tr><td>Falcon Heavy (Falcon 9 + 2 side cores, 55% throttle)</td><td>low orbit</td><td class="n">63.8 t</td><td class="n">62.3 t</td><td class="n">−2%</td></tr><tr><td>Falcon Heavy (Falcon 9 + 2 side cores, 55% throttle)</td><td>transfer orbit</td><td class="n">26.7 t</td><td class="n">25.6 t</td><td class="n">−4%</td></tr><tr><td>Falcon Heavy (Falcon 9 + 2 side cores, 55% throttle)</td><td>Mars</td><td class="n">16.8 t</td><td class="n">15.9 t</td><td class="n">−5%</td></tr><tr><td>Atlas V 401</td><td>low orbit</td><td class="n">9.80 t</td><td class="n">9.30 t</td><td class="n">−5%</td></tr><tr><td>Atlas V 401</td><td>transfer orbit</td><td class="n">4.75 t</td><td class="n">5.01 t</td><td class="n">+6%</td></tr><tr><td>Atlas V 431 (Atlas V 401 + 3 GEM 63)</td><td>low orbit</td><td class="n">15.7 t</td><td class="n">16.3 t</td><td class="n">+3%</td></tr><tr><td>Atlas V 431 (Atlas V 401 + 3 GEM 63)</td><td>transfer orbit</td><td class="n">7.70 t</td><td class="n">8.10 t</td><td class="n">+5%</td></tr><tr><td>Saturn V</td><td>Moon</td><td class="n">43.5 t</td><td class="n">49.5 t</td><td class="n">+14%</td></tr><tr><td>Electron</td><td>low orbit</td><td class="n">0.30 t</td><td class="n">0.36 t</td><td class="n">+18%</td></tr></tbody></table></div>
+  </details>
+</section>
+</main>
+
+<footer>
+  <p><b>Rocket Atlas</b>, figures as of 2 December 2026. Its look follows Orbital Breeze. Payloads are the makers' published figures; a "≈" marks a number worked out from published parts. Orbit costs are typical values.</p>
+  <details class="more"><summary>Sources</summary>
+    <ul style="columns:2 300px;padding-left:18px;margin:8px 0 0"><li><a href="https://en.wikipedia.org/wiki/Comparison_of_orbital_launch_systems">Comparison of orbital launch systems (payloads, heights, launch counts)</a></li><li><a href="https://en.wikipedia.org/wiki/Super_heavy-lift_launch_vehicle">Super heavy-lift launch vehicle (liftoff thrust, flights)</a></li><li><a href="https://en.wikipedia.org/wiki/Atlas_V">Atlas V (versions table, stage data)</a></li><li><a href="https://en.wikipedia.org/wiki/Delta_IV">Delta IV (versions table)</a></li><li><a href="https://en.wikipedia.org/wiki/Vulcan_Centaur">Vulcan Centaur</a></li><li><a href="https://en.wikipedia.org/wiki/Graphite-Epoxy_Motor">Graphite-Epoxy Motor (GEM 60, 63, 63XL)</a></li><li><a href="https://en.wikipedia.org/wiki/Falcon_9">Falcon 9</a></li><li><a href="https://en.wikipedia.org/wiki/Falcon_Heavy">Falcon Heavy</a></li><li><a href="https://en.wikipedia.org/wiki/Space_Launch_System">Space Launch System</a></li><li><a href="https://en.wikipedia.org/wiki/Exploration_Upper_Stage">Exploration Upper Stage</a></li><li><a href="https://en.wikipedia.org/wiki/Saturn_V">Saturn V</a></li><li><a href="https://en.wikipedia.org/wiki/S-IC">S-IC first stage</a></li><li><a href="https://en.wikipedia.org/wiki/Space_Shuttle">Space Shuttle</a></li><li><a href="https://en.wikipedia.org/wiki/Rocket_Lab_Neutron">Rocket Lab Neutron</a></li><li><a href="https://en.wikipedia.org/wiki/H3_(rocket)">H3 (rocket)</a></li><li><a href="https://en.wikipedia.org/wiki/H-IIA">H-IIA</a></li><li><a href="https://en.wikipedia.org/wiki/Long_March_3B">Long March 3B and the Long March 3 family</a></li><li><a href="https://en.wikipedia.org/wiki/Long_March_2F">Long March 2F</a></li><li><a href="https://en.wikipedia.org/wiki/Long_March_5">Long March 5</a></li><li><a href="https://en.wikipedia.org/wiki/Long_March_10">Long March 10</a></li><li><a href="https://en.wikipedia.org/wiki/Zhuque-3">Zhuque-3</a></li><li><a href="https://en.wikipedia.org/wiki/LVM3">LVM3</a></li><li><a href="https://en.wikipedia.org/wiki/Polar_Satellite_Launch_Vehicle">Polar Satellite Launch Vehicle</a></li><li><a href="https://en.wikipedia.org/wiki/Ariane_6">Ariane 6</a></li><li><a href="https://en.wikipedia.org/wiki/Ariane_5">Ariane 5</a></li><li><a href="https://en.wikipedia.org/wiki/Vega_C">Vega C</a></li><li><a href="https://en.wikipedia.org/wiki/Soyuz-2">Soyuz-2</a></li><li><a href="https://en.wikipedia.org/wiki/Proton-M">Proton-M</a></li><li><a href="https://en.wikipedia.org/wiki/Angara_A5">Angara A5</a></li><li><a href="https://en.wikipedia.org/wiki/Energia_(rocket)">Energia</a></li><li><a href="https://en.wikipedia.org/wiki/N1_(rocket)">N1</a></li><li><a href="https://en.wikipedia.org/wiki/New_Glenn">New Glenn</a></li><li><a href="https://en.wikipedia.org/wiki/SpaceX_Starship">SpaceX Starship</a></li><li><a href="https://en.wikipedia.org/wiki/Rocket_Lab_Electron">Electron</a></li><li><a href="https://new.spacex.com/vehicles/starship">SpaceX: Starship specifications</a></li><li><a href="https://www.nasa.gov/news-release/liftoff-nasa-launches-astronauts-on-historic-artemis-moon-mission/">NASA: Artemis II launch, 1 April 2026</a></li><li><a href="https://www.esa.int/ESA_Multimedia/Images/2026/02/First_Ariane_6_with_four_boosters_launched">ESA: first Ariane 64, 12 February 2026</a></li><li><a href="https://space.com/space-exploration/launches-spacecraft/ula-lost-a-vulcan-centaur-rocket-carrying-40-amazon-satellites-10-minutes-after-launch-but-the-failure-began-just-after-liftoff">Space.com: Vulcan Leo 1 failure, November 2026</a></li><li><a href="https://www.space.com/space-exploration/launches-spacecraft/relive-starships-historic-flight-15-with-our-best-photos-from-launch-and-mechazilla-tower-catch">Space.com: Starship Flight 15 and the first ship catch</a></li><li><a href="https://space.com/space-exploration/launches-spacecraft/blue-origin-announces-3rd-stage-for-its-powerful-new-glenn-rocket-and-a-new-engine">Space.com: Blue Origin GS3 third stage</a></li><li><a href="https://space.com/space-exploration/launches-spacecraft/japans-h3-rocket-bounces-back-from-failure-with-successful-return-to-flight-launch-carrying-6-satellites">Space.com: H3 returns to flight, June 2026</a></li><li><a href="https://spaceflightnow.com/2026/08/19/landspace-becomes-first-commercial-chinese-company-to-land-an-orbital-class-booster/">Spaceflight Now: Zhuque-3 lands its booster</a></li><li><a href="https://spaceflightnow.com/?p=72125">Spaceflight Now: PSLV-C62 failure</a></li><li><a href="https://github.com/deanpenner/orbital-breeze">Orbital Breeze Launch page (ascent model approach)</a></li></ul>
+  </details>
+</footer>
+
+<script>
+/* Rocket Atlas data, as of 2 December 2026. Masses in tonnes, thrust in kN at liftoff (sea level), lengths in metres.
+   pay: payload in tonnes to LEO (low Earth orbit, about 200 km), SSO (sun-synchronous), GTO (geostationary transfer),
+   GEO (geostationary, delivered directly), TLI (on the way to the Moon), MARS (on the way to Mars).
+   est: fields that are computed or approximate rather than published. Sources are listed on the page.
+   draw.segs: [length, diameter, kind, top diameter, shape] from the ground up. kind: k kerosene, h hydrogen,
+   m methane, s solid, y storable (hypergolic), x structure, f fairing, c capsule or spacecraft, t escape tower.
+   shape 'n' is a pointed nose. boosters: {n, l, d, k, nose, z}. */
+const ROCKETS = [
+{ id: 'saturn5', name: 'Saturn V', maker: 'NASA', country: 'USA', st: 'retired', stx: 'Retired in 1973', first: 1967, flights: '13 launches, 1967 to 1973', reuse: 'Expendable', cls: 'Super heavy',
+  blurb: 'The Apollo Moon rocket. Five F-1 engines burned kerosene for the first two and a half minutes, then hydrogen stages took over. The third stage reached Earth orbit, waited, then fired again to send the astronauts to the Moon. No rocket has yet sent more toward the Moon: about 45 t per flight.',
+  stages: [['S-IC first stage', '5 F-1 engines', 'k'], ['S-II second stage', '5 J-2 engines', 'h'], ['S-IVB third stage', '1 J-2 engine, restartable', 'h']],
+  cfg: [
+    { id: 'apollo', name: 'Apollo (3 stages)', h: 110.6, d: 10.1, mass: 2940, thrust: 34500, pay: { LEO: 140, TLI: 43.5 }, stages: 3,
+      note: 'The 140 t to low orbit counts the third stage and the fuel it still carried for the Moon. Apollo 11 weighed about 2,940 t at liftoff.',
+      draw: { segs: [[42, 10.1, 'k'], [24.9, 10.1, 'h'], [4, 10.1, 'x', 6.6], [13.8, 6.6, 'h'], [0.9, 6.6, 'x'], [8.5, 6.6, 'f', 3.9], [4.2, 3.9, 'c'], [3.2, 3.9, 'c', 0.8], [9.1, 0.9, 't']] } },
+    { id: 'skylab', name: 'Skylab launch (2 stages)', h: 101.7, d: 10.1, mass: null, thrust: 34500, pay: { LEO: 77 }, stages: 2, est: ['h'],
+      note: 'In 1973 the last Saturn V flew without its third stage. Skylab, about 77 t and itself built from a third-stage shell, went straight to a 434 km orbit. That was what it carried, not its limit.',
+      draw: { segs: [[42, 10.1, 'k'], [24.9, 10.1, 'h'], [4, 10.1, 'x', 6.6], [14.6, 6.6, 'f'], [0.9, 6.6, 'x'], [15.3, 6.6, 'f']] } }] },
+
+{ id: 'shuttle', name: 'Space Shuttle', maker: 'NASA', country: 'USA', st: 'retired', stx: 'Retired in 2011', first: 1981, flights: '135 launches, 1981 to 2011; two orbiters lost', reuse: 'Orbiter and booster casings reused', cls: 'Heavy',
+  blurb: 'Half rocket, half spaceplane. Two solid boosters gave most of the push at liftoff, while the orbiter\'s three hydrogen engines drank from the big external tank, the only part thrown away each flight. The 78 t orbiter rode to orbit every time, which is why its cargo bay held only about 27.5 t.',
+  stages: [['Two solid rocket boosters', 'recovered from the sea', 's'], ['External tank', 'feeds the orbiter\'s 3 RS-25 engines', 'h'], ['Orbiter', 'small storable-propellant engines for orbit changes', 'y']],
+  cfg: [{ id: 'sts', name: 'Shuttle stack', h: 56.1, d: 8.4, mass: 2030, thrust: 30200, pay: { LEO: 27.5, GTO: 4.94 }, stages: 1.5, est: ['thrust'],
+    note: '27.5 t to a 204 km orbit; 16 t to the space station. GTO figure is with an Inertial Upper Stage in the bay.',
+    draw: { z0: 9.2, segs: [[39, 8.4, 'h'], [7.9, 8.4, 'h', 0.6, 'n']], boosters: { n: 1, l: 45.5, d: 3.7, k: 's', nose: 'cone', layout: 'front' }, orbiter: { l: 37.2, z: 5.6 } } }] },
+
+{ id: 'energia', name: 'Energia', maker: 'NPO Energia', country: 'USSR', st: 'retired', stx: 'Retired in 1988', first: 1987, flights: '2 launches, 1987 and 1988', reuse: 'Expendable (designed for later reuse)', cls: 'Super heavy',
+  blurb: 'The Soviet answer to the Shuttle, built as a true rocket: four kerosene boosters around a hydrogen core, with the payload strapped to the side. It flew twice and worked both times: Polyus in 1987 (which then failed on its own) and the uncrewed Buran shuttle in 1988.',
+  stages: [['Four strap-on boosters', '1 RD-170 each', 'k'], ['Core stage', '4 RD-0120 engines', 'h'], ['Payload on the side', 'Buran or Polyus', 'c']],
+  cfg: [{ id: 'buran', name: 'Energia-Buran', h: 58.8, d: 7.75, mass: 2400, thrust: 35800, pay: { LEO: 100 }, stages: 1.5, est: ['thrust'],
+    note: 'Around 100 t to low orbit, mounted on the side.',
+    draw: { segs: [[50, 7.75, 'h'], [8.8, 7.75, 'h', 0.8, 'n']], boosters: { n: 4, l: 39.5, d: 3.9, k: 'k', nose: 'cone' }, orbiter: { l: 36.4, z: 7.5 } } }] },
+
+{ id: 'n1', name: 'N1', maker: 'OKB-1', country: 'USSR', st: 'retired', stx: 'Cancelled in 1974', first: 1969, flights: '4 launches, all failed', reuse: 'Expendable', cls: 'Super heavy',
+  blurb: 'The Soviet Moon rocket. Its first stage had 30 engines and more thrust than Saturn V, but keeping that many engines in step was beyond the electronics of the day. All four launches failed, and the programme was cancelled. More thrust does not make a better rocket.',
+  stages: [['Block A', '30 NK-15 engines', 'k'], ['Block B', '8 NK-15V engines', 'k'], ['Block V', '4 NK-21 engines', 'k'], ['Blocks G and D', 'lunar departure and landing stages', 'k']],
+  cfg: [{ id: 'l3', name: 'N1-L3', h: 105.3, d: 17, mass: 2750, thrust: 45400, pay: { LEO: 95 }, stages: 5,
+    note: 'Designed for about 95 t to low orbit. Never reached orbit.',
+    draw: { segs: [[30.1, 17, 'k', 10.3], [20.5, 10.3, 'k', 7.6], [14.1, 7.6, 'k', 6.0], [17, 6.0, 'f', 4.0], [9, 4.0, 'f', 1.0, 'n'], [14.6, 0.9, 't']] } }] },
+
+{ id: 'sls', name: 'SLS', maker: 'NASA, Boeing, Northrop Grumman', country: 'USA', st: 'active', stx: 'Flying; Artemis II flew in April 2026', first: 2022, flights: '2 launches: Artemis I (2022), Artemis II (2026)', reuse: 'Expendable', cls: 'Super heavy',
+  blurb: 'NASA\'s Moon rocket for Artemis, built from Shuttle parts: four RS-25 engines on a hydrogen core and two longer solid boosters. It launched four astronauts around the Moon on Artemis II in April 2026. In February 2026 NASA dropped the bigger Block 1B and Block 2; after Artemis III it plans to swap in a Centaur V upper stage.',
+  stages: [['Two five-segment solid boosters', 'provide most of the liftoff thrust', 's'], ['Core stage', '4 RS-25 engines', 'h'], ['Upper stage (ICPS)', '1 RL10 engine', 'h'], ['Orion crew capsule', 'with escape tower', 'c']],
+  cfg: [
+    { id: 'b1', name: 'Block 1', h: 98.3, d: 8.4, mass: 2610, thrust: 39144, pay: { LEO: 95, TLI: 27 }, stages: 2.5,
+      note: 'Flying today, with the ICPS upper stage.',
+      draw: { segs: [[64.6, 8.4, 'h'], [8.6, 8.4, 'x', 5.0], [9.6, 5.0, 'h'], [1.5, 5.0, 'x'], [5.0, 5.0, 'c'], [4.0, 5.0, 'c', 1.0, 'n'], [5.0, 0.8, 't']], boosters: { n: 2, l: 54, d: 3.7, k: 's', nose: 'cone' } } },
+    { id: 'b1b', name: 'Block 1B (cancelled)', h: 111, d: 8.4, mass: null, thrust: 39900, pay: { LEO: 105, TLI: 38 }, stages: 2.5, dev: true, gone: true,
+      note: 'The Exploration Upper Stage would have raised Moon payload from 27 t to about 38 t with a crew. NASA cancelled it in February 2026.',
+      draw: { segs: [[64.6, 8.4, 'h'], [3.5, 8.4, 'x'], [17.3, 8.4, 'h'], [10, 8.4, 'f', 5.0], [5.6, 5.0, 'c'], [4.0, 5.0, 'c', 1.0, 'n'], [6.0, 0.8, 't']], boosters: { n: 2, l: 54, d: 3.7, k: 's', nose: 'cone' } } }] },
+
+{ id: 'starship', name: 'Starship', maker: 'SpaceX', country: 'USA', st: 'dev', stx: 'Test flights; reached orbit in 2026', first: 2023, flights: '15 test flights since 2023', reuse: 'Both stages meant to land and fly again', cls: 'Super heavy',
+  blurb: 'Built never to be thrown away. Both stages burn methane and are meant to land and fly again; the upper stage is itself the spacecraft. Version 3 reached orbit in September 2026, and on Flight 15 in November 2026 the launch tower caught a ship returning from orbit for the first time.',
+  stages: [['Super Heavy booster', '33 Raptor 3 engines', 'm'], ['Starship (ship)', '3 sea-level and 3 vacuum Raptors', 'm']],
+  cfg: [{ id: 'v3', name: 'Version 3', h: 124.4, d: 9, mass: 5000, thrust: 80800, pay: { LEO: 100 }, stages: 2, est: ['mass'],
+    note: 'SpaceX quotes more than 100 t to low orbit, fully reusable. Longer trips need refuelling in orbit by other Starships.',
+    draw: { segs: [[70.3, 9, 'm'], [2, 9, 'x'], [37.1, 9, 'm'], [15, 9, 'm', 0.6, 'n']], legs: false } }] },
+
+{ id: 'falcon9', name: 'Falcon 9', maker: 'SpaceX', country: 'USA', st: 'active', stx: 'Flying, about three times a week', first: 2010, flights: 'About 650 flights of the current Block 5 since 2018; one failure', reuse: 'First stage lands and flies again', cls: 'Medium',
+  blurb: 'The workhorse that made landing boosters routine. Nine Merlin engines burn kerosene; the first stage flips round, lands on a ship or back near the pad, and flies again. Some boosters have flown more than 25 times. Keeping fuel for the landing costs payload: see Configure.',
+  stages: [['First stage', '9 Merlin 1D engines, lands on legs', 'k'], ['Second stage', '1 Merlin Vacuum engine', 'k']],
+  cfg: [
+    { id: 'rtls', name: 'Booster flies back to the pad', h: 70, d: 3.7, mass: 549, thrust: 7607, pay: { LEO: 13.0, GTO: 3.5 }, stages: 2, reuse: true,
+      note: 'Most fuel kept back: the booster must cancel its speed and fly home.', draw: 'f9' },
+    { id: 'asds', name: 'Booster lands on a ship', h: 70, d: 3.7, mass: 549, thrust: 7607, pay: { LEO: 18.5, GTO: 5.5 }, stages: 2, reuse: true,
+      note: 'The usual way: a drone ship waits downrange, so less fuel is needed to land.', draw: 'f9' },
+    { id: 'exp', name: 'Expendable', h: 70, d: 3.7, mass: 549, thrust: 7607, pay: { LEO: 22.8, GTO: 8.3, MARS: 4.02 }, stages: 2,
+      note: 'Everything burned for the climb; the booster is lost.', draw: 'f9' }] },
+
+{ id: 'falconheavy', name: 'Falcon Heavy', maker: 'SpaceX', country: 'USA', st: 'active', stx: 'Flying', first: 2018, flights: '14 launches since 2018, all successful', reuse: 'Side boosters (and sometimes the core) land', cls: 'Heavy',
+  blurb: 'Three Falcon 9 first stages side by side. The middle one throttles down so it still has fuel when the outer two drop away; the two side boosters often land back at the Cape together. It has launched Psyche, Europa Clipper and the Roman Space Telescope.',
+  stages: [['Two side boosters', '9 Merlin engines each', 'k'], ['Centre core', '9 Merlin engines, throttled down early', 'k'], ['Second stage', '1 Merlin Vacuum engine', 'k']],
+  cfg: [
+    { id: 'reuse', name: 'All three cores recovered', h: 70, d: 3.7, mass: 1421, thrust: 22819, pay: { GTO: 8.0 }, stages: 2, reuse: true,
+      note: 'SpaceX\'s price list quotes 8 t to transfer orbit with every core recovered.', draw: 'fh' },
+    { id: 'exp', name: 'Fully expendable', h: 70, d: 3.7, mass: 1421, thrust: 22819, pay: { LEO: 63.8, GTO: 26.7, MARS: 16.8 }, stages: 2,
+      note: 'The published maximums. No flight has used the full low-orbit figure.', draw: 'fh' }] },
+
+{ id: 'newglenn', name: 'New Glenn', maker: 'Blue Origin', country: 'USA', st: 'paused', stx: 'Grounded since a May 2026 pad explosion; next flight aimed for January 2027', first: 2025, flights: '3 launches since 2025', reuse: 'First stage lands on a ship', cls: 'Heavy',
+  blurb: 'Blue Origin\'s reusable heavy lifter: seven methane BE-4 engines (the same engine as Vulcan) and a hydrogen upper stage under a 7 m fairing. Its booster landed on a ship on the second flight and flew again on the third. A nine-engine 9×4 version and a GS3 third stage are in development.',
+  stages: [['First stage (GS1)', '7 BE-4 engines, lands on a ship', 'm'], ['Second stage (GS2)', '2 BE-3U engines', 'h']],
+  cfg: [
+    { id: '7x2', name: 'New Glenn 7×2', h: 98, d: 7, mass: null, thrust: 17100, pay: { LEO: 45, GTO: 13.6, TLI: 7 }, stages: 2, reuse: true, est: ['thrust'],
+      note: 'The version flying today. Liftoff mass is not published.',
+      draw: { segs: [[57.5, 7, 'm'], [21.9, 7, 'h'], [18.6, 7, 'f']], legs: true } },
+    { id: '9x4', name: 'New Glenn 9×4', h: 120, d: 8.7, mass: null, thrust: 25622, pay: { LEO: 70 }, stages: 2, dev: true, reuse: true, est: ['h', 'd'],
+      note: 'Nine BE-4s and four BE-3Us: more than 70 t to low orbit. In development.',
+      draw: { segs: [[66, 8.7, 'm'], [28, 8.7, 'h'], [26, 8.7, 'f']], legs: true } },
+    { id: '9x4gs3', name: '9×4 with GS3 third stage', h: 126, d: 8.7, mass: null, thrust: 25622, pay: { LEO: 70, GEO: 14, TLI: 20 }, stages: 3, dev: true, reuse: true, est: ['h', 'd'],
+      note: 'GS3, announced November 2026, is a hydrogen stage with a BE-7 engine: 14 t straight to geostationary orbit, 20 t toward the Moon.',
+      draw: { segs: [[66, 8.7, 'm'], [28, 8.7, 'h'], [6, 8.7, 'h'], [26, 8.7, 'f']], legs: true } }] },
+
+{ id: 'vulcan', name: 'Vulcan Centaur', maker: 'United Launch Alliance', country: 'USA', st: 'paused', stx: 'Under investigation after its November 2026 failure', first: 2024, flights: '5 launches since 2024; 4 successes', reuse: 'Expendable', cls: 'Heavy',
+  blurb: 'ULA\'s replacement for Atlas V and Delta IV: two methane BE-4 engines plus two, four or six solid boosters, topped by the long-burning hydrogen Centaur V. Booster nozzle problems marred two flights, and the first six-booster launch, carrying 40 Amazon Leo satellites, failed on 15 November 2026.',
+  stages: [['Solid boosters', '2, 4 or 6 GEM 63XL', 's'], ['First stage', '2 BE-4 engines', 'm'], ['Centaur V upper stage', '2 RL10 engines', 'h']],
+  cfg: [
+    { id: 'vc2', name: 'VC2: 2 boosters', h: 61.6, d: 5.4, mass: 547, thrust: 9015, pay: { LEO: 19.0, GTO: 8.4, GEO: 2.6, TLI: 6.3 }, b: 2, stages: 2, est: ['thrust'], draw: 'vulcan' },
+    { id: 'vc4', name: 'VC4: 4 boosters', h: 61.6, d: 5.4, mass: 653, thrust: 13137, pay: { LEO: 24.6, GTO: 11.7, GEO: 4.9, TLI: 9.2 }, b: 4, stages: 2, est: ['thrust', 'mass'], draw: 'vulcan' },
+    { id: 'vc6', name: 'VC6: 6 boosters', h: 61.6, d: 5.4, mass: 759, thrust: 17259, pay: { LEO: 27.2, GTO: 14.4, GEO: 6.5, TLI: 11.5 }, b: 6, stages: 2, est: ['thrust', 'mass'], draw: 'vulcan' }] },
+
+{ id: 'atlas5', name: 'Atlas V', maker: 'United Launch Alliance', country: 'USA', st: 'retiring', stx: 'Retiring; the last six are reserved for Starliner', first: 2002, flights: '110 launches since 2002', reuse: 'Expendable', cls: 'Medium to heavy',
+  blurb: 'A Russian RD-180 kerosene engine, up to five solid boosters and the hydrogen Centaur upper stage. Eleven versions let customers buy just the lift they needed. It launched New Horizons, Curiosity and Perseverance. The last 551 flew in July 2026; the six left are all for Boeing\'s Starliner.',
+  stages: [['Solid boosters', '0 to 5 GEM 63', 's'], ['Common Core Booster', '1 RD-180 (two chambers)', 'k'], ['Centaur III upper stage', '1 or 2 RL10 engines', 'h']],
+  cfg: [0, 1, 2, 3].map((n) => ({ id: '4' + n + '1', name: 'Atlas V 4' + n + '1', h: 58.3, d: 3.8, mass: +(334.5 + 49.3 * n).toFixed(1), thrust: 3827 + 1650 * n, b: n, fair: 4, stages: 2,
+    pay: { LEO: [9.797, 12.15, 14.067, 15.718][n], GTO: [4.75, 5.95, 6.89, 7.7][n] }, est: n ? ['mass'] : [], draw: 'atlas4' }))
+    .concat([0, 1, 2, 3, 4, 5].map((n) => ({ id: '5' + n + '1', name: 'Atlas V 5' + n + '1', h: 59.7, d: 3.8, mass: +(343.5 + 49.3 * n).toFixed(1), thrust: 3827 + 1650 * n, b: n, fair: 5, stages: 2,
+    pay: { LEO: [8.123, 10.986, 13.49, 15.575, 17.443, 18.814][n], GTO: [3.775, 5.25, 6.475, 7.475, 8.29, 8.9][n] }, est: n === 5 ? ['h'] : ['mass', 'h'], draw: 'atlas5' })))
+    .concat([{ id: 'n22', name: 'Atlas V N22 (Starliner)', h: 52.4, d: 3.8, mass: 433, thrust: 7127, b: 2, stages: 2, pay: { LEO: 13.25 }, est: ['mass'],
+      note: 'No fairing: the crew capsule rides on top. 13.25 t to the space station\'s orbit.',
+      draw: { segs: [[32.5, 3.8, 'k'], [3.1, 3.8, 'x', 3.05], [10.5, 3.05, 'h'], [2.0, 3.05, 'x', 4.56], [2.3, 4.56, 'c'], [2.0, 4.56, 'c', 2.4]], boosters: { n: 2, l: 20.1, d: 1.6, k: 's', nose: 'cone' } } }]) },
+
+{ id: 'delta4', name: 'Delta IV', maker: 'United Launch Alliance', country: 'USA', st: 'retired', stx: 'Retired in 2024', first: 2002, flights: '45 launches, 2002 to 2024', reuse: 'Expendable', cls: 'Medium to heavy',
+  blurb: 'Hydrogen from the ground up. The Medium could add two or four small solid boosters; the Heavy strapped two whole extra cores beside the first, as Falcon Heavy does. Its hydrogen engines started with a famous fireball that scorched the cores\' orange foam.',
+  stages: [['Common Booster Core', '1 RS-68A each', 'h'], ['Solid boosters (Medium+)', '2 or 4 GEM 60', 's'], ['Delta Cryogenic Second Stage', '1 RL10', 'h']],
+  cfg: [
+    { id: 'm', name: 'Medium', h: 63, d: 5.1, mass: 249.5, thrust: 3137, b: 0, stages: 2, pay: { LEO: 8.51, GTO: 4.44 }, draw: 'd4m', note: 'With the uprated RS-68A engine; the plain Medium last flew in 2019.' },
+    { id: 'm42', name: 'Medium+ (4,2)', h: 63, d: 5.1, mass: 316, thrust: 5635, b: 2, stages: 2, pay: { LEO: 12.0, GTO: 6.39 }, est: ['mass'], draw: 'd4m' },
+    { id: 'm52', name: 'Medium+ (5,2)', h: 65.6, d: 5.1, mass: 322, thrust: 5635, b: 2, stages: 2, pay: { LEO: 10.22, GTO: 5.49 }, est: ['mass', 'h'], draw: 'd4m5', note: 'The 5 m fairing and bigger upper stage weigh more than they help here.' },
+    { id: 'm54', name: 'Medium+ (5,4)', h: 65.6, d: 5.1, mass: 389, thrust: 8133, b: 4, stages: 2, pay: { LEO: 12.82, GTO: 7.3 }, est: ['mass', 'h'], draw: 'd4m5' },
+    { id: 'heavy', name: 'Heavy', h: 70.7, d: 5.1, mass: 733.4, thrust: 9411, b: 0, cores: 3, stages: 2, pay: { LEO: 25.98, GTO: 14.22 }, draw: 'd4h', note: 'Two extra cores instead of solid boosters.' }] },
+
+{ id: 'ariane6', name: 'Ariane 6', maker: 'ArianeGroup, Arianespace', country: 'Europe', st: 'active', stx: 'Flying', first: 2024, flights: '10 launches since 2024', reuse: 'Expendable', cls: 'Medium to heavy',
+  blurb: 'Europe\'s new launcher: a hydrogen core and the restartable Vinci upper stage, with two or four P120C solid boosters (the same motor is Vega C\'s first stage). The four-booster Ariane 64 first flew in February 2026 and roughly doubles the payload; uprated P160C boosters arrived in June 2026.',
+  stages: [['Solid boosters', '2 or 4 P120C (P160C on Block 2)', 's'], ['Core stage', '1 Vulcain 2.1', 'h'], ['Upper stage', '1 Vinci, restartable', 'h']],
+  cfg: [
+    { id: 'a62', name: 'Ariane 62', h: 57, d: 5.4, mass: 530, thrust: 10300, b: 2, stages: 2, pay: { LEO: 10.35, SSO: 7.2, GTO: 4.5, TLI: 3.5 }, est: ['thrust', 'h'], draw: 'a62' },
+    { id: 'a64', name: 'Ariane 64', h: 63, d: 5.4, mass: 860, thrust: 19600, b: 4, stages: 2, pay: { LEO: 21.65, SSO: 15.5, GTO: 11.5, GEO: 5.0, TLI: 8.6 }, est: ['thrust'], draw: 'a64' },
+    { id: 'a64b2', name: 'Ariane 64 Block 2', h: 63, d: 5.4, mass: null, thrust: null, b: 4, stages: 2, pay: { LEO: 23.65 }, draw: 'a64', note: 'Longer P160C boosters with about 14 t more propellant each. First flew in June 2026.' }] },
+
+{ id: 'ariane5', name: 'Ariane 5', maker: 'ArianeGroup, Arianespace', country: 'Europe', st: 'retired', stx: 'Retired in 2023', first: 1996, flights: '117 launches, 1996 to 2023', reuse: 'Expendable', cls: 'Heavy',
+  blurb: 'Europe\'s heavy lifter for 27 years, famous for carrying two big satellites at once and for sending the James Webb Space Telescope on its way. Its two solid boosters made over 90% of the thrust at liftoff.',
+  stages: [['Two solid boosters', 'EAP P241', 's'], ['Core stage', '1 Vulcain 2', 'h'], ['Upper stage', 'ESC-A (hydrogen) or EPS (storable)', 'h']],
+  cfg: [
+    { id: 'eca', name: 'Ariane 5 ECA', h: 52, d: 5.4, mass: 777, thrust: 15120, b: 2, stages: 2, pay: { GTO: 10.87 }, est: ['thrust', 'h'], draw: 'a5eca', note: 'Built for transfer orbit, usually with two satellites stacked.' },
+    { id: 'es', name: 'Ariane 5 ES', h: 50.5, d: 5.4, mass: 777, thrust: 15120, b: 2, stages: 2, pay: { LEO: 20 }, est: ['thrust', 'h', 'mass'], draw: 'a5es', note: 'Storable-propellant upper stage; it launched the ATV cargo ships to the space station.' }] },
+
+{ id: 'h3', name: 'H3', maker: 'JAXA, Mitsubishi Heavy Industries', country: 'Japan', st: 'active', stx: 'Flying again since June 2026', first: 2023, flights: '10 launches since 2023; 2 failures', reuse: 'Expendable', cls: 'Medium',
+  blurb: 'Japan\'s successor to H-IIA, built to cut cost: a simpler hydrogen engine (LE-9) and two or four solid boosters, or none at all in the low-cost H3-30, which debuted in June 2026. In October 2026 it launched MMX, Japan\'s mission to Mars\'s moons.',
+  stages: [['Solid boosters', '0, 2 or 4 SRB-3', 's'], ['First stage', '2 or 3 LE-9 engines', 'h'], ['Second stage', '1 LE-5B-3', 'h']],
+  cfg: [
+    { id: 'h30', name: 'H3-30', h: 57, d: 5.2, mass: 271, thrust: 4400, b: 0, stages: 2, pay: { SSO: 4.0, GTO: 2.1 }, est: ['thrust'], draw: 'h3s', note: 'Three LE-9 engines and no boosters.' },
+    { id: 'h22', name: 'H3-22', h: 57, d: 5.2, mass: 420, thrust: 7540, b: 2, stages: 2, pay: { GTO: 4.0 }, est: ['thrust'], draw: 'h3s' },
+    { id: 'h24', name: 'H3-24', h: 63, d: 5.2, mass: 575, thrust: 12140, b: 4, stages: 2, pay: { LEO: 16, GTO: 6.5 }, est: ['thrust'], draw: 'h3l', note: 'LEO figure is to the space station\'s orbit.' }] },
+
+{ id: 'h2a', name: 'H-IIA', maker: 'JAXA, Mitsubishi Heavy Industries', country: 'Japan', st: 'retired', stx: 'Retired in June 2025', first: 2001, flights: '50 launches, 2001 to 2025; 1 failure', reuse: 'Expendable', cls: 'Medium',
+  blurb: 'Japan\'s reliable workhorse for a quarter of a century: a hydrogen core with two or four solid boosters. It launched the asteroid sample-return mission Hayabusa2 and the SLIM Moon lander.',
+  stages: [['Solid boosters', '2 or 4 SRB-A', 's'], ['First stage', '1 LE-7A', 'h'], ['Second stage', '1 LE-5B', 'h']],
+  cfg: [
+    { id: '202', name: 'H-IIA 202', h: 53, d: 4, mass: 285, thrust: 5620, b: 2, stages: 2, pay: { GTO: 4.1 }, est: ['thrust'], draw: 'h2a' },
+    { id: '204', name: 'H-IIA 204', h: 53, d: 4, mass: 445, thrust: 10140, b: 4, stages: 2, pay: { GTO: 6.0 }, est: ['thrust'], draw: 'h2a' }] },
+
+{ id: 'cz5', name: 'Long March 5', maker: 'CASC', country: 'China', st: 'active', stx: 'Flying', first: 2016, flights: '18 launches since 2016 (5 and 5B); 1 failure', reuse: 'Expendable', cls: 'Heavy',
+  blurb: 'China\'s heaviest rocket in service. Four kerosene boosters do most of the lifting; a hydrogen core and upper stage do the rest. The 5B leaves the upper stage off and carries space-station modules straight to low orbit. It launched Tianwen-1 to Mars and the Chang\'e 5 and 6 Moon sample missions.',
+  stages: [['Four boosters', '2 YF-100 each', 'k'], ['Core stage', '2 YF-77', 'h'], ['Upper stage (not on 5B)', '2 YF-75D', 'h'], ['YZ-2 kick stage (optional)', 'storable', 'y']],
+  cfg: [
+    { id: '5b', name: 'Long March 5B (no upper stage)', h: 53.7, d: 5, mass: 837.5, thrust: 10620, b: 4, stages: 1.5, pay: { LEO: 25 }, draw: 'cz5b', note: 'Without an upper stage it can reach low orbit only.' },
+    { id: '5', name: 'Long March 5', h: 57, d: 5, mass: 851.8, thrust: 10620, b: 4, stages: 2.5, pay: { GTO: 14, TLI: 9.4, MARS: 6 }, draw: 'cz5' },
+    { id: '5yz2', name: 'Long March 5 + YZ-2', h: 57, d: 5, mass: null, thrust: 10620, b: 4, stages: 3.5, pay: { GEO: 4.5 }, draw: 'cz5y', note: 'The YZ-2 stage rides under the fairing and places satellites straight into their final high orbit.' }] },
+
+{ id: 'cz3', name: 'Long March 3', maker: 'CASC', country: 'China', st: 'active', stx: '3B flying; 3A retired', first: 1994, flights: 'More than 150 launches across 3A, 3B and 3C', reuse: 'Expendable', cls: 'Medium',
+  blurb: 'One core, three sizes: the same storable-propellant core and hydrogen third stage fly with no boosters (3A), two (3C) or four (3B). The 3B is China\'s most-used rocket for high orbits.',
+  stages: [['Strap-on boosters', '0, 2 or 4, one YF-25 each', 'y'], ['First and second stages', 'YF-21C and YF-24E', 'y'], ['Third stage', '2 YF-75', 'h']],
+  cfg: [
+    { id: '3a', name: 'Long March 3A', h: 52.5, d: 3.35, mass: 241, thrust: 2962, b: 0, stages: 3, pay: { LEO: 6.0, GTO: 2.6 }, draw: 'cz3a' },
+    { id: '3c', name: 'Long March 3C', h: 54.8, d: 3.35, mass: 345, thrust: 4442, b: 2, stages: 3, pay: { LEO: 8.0, GTO: 3.8 }, draw: 'cz3c' },
+    { id: '3b', name: 'Long March 3B', h: 56.3, d: 3.35, mass: 459, thrust: 5923, b: 4, stages: 3, pay: { LEO: 11.5, SSO: 7.1, GTO: 5.5 }, draw: 'cz3b' }] },
+
+{ id: 'cz2f', name: 'Long March 2F', maker: 'CASC', country: 'China', st: 'active', stx: 'Flying every Shenzhou crew', first: 1999, flights: '30 launches since 1999, no failures', reuse: 'Expendable', cls: 'Medium',
+  blurb: 'China\'s crew launcher: every Shenzhou mission has flown on it, with an escape tower on top. It burns storable hypergolic propellants, which ignite on contact and can sit in the tanks for days.',
+  stages: [['Four boosters', 'storable', 'y'], ['First and second stages', 'YF-20B and YF-24B', 'y'], ['Shenzhou crew ship', 'with escape tower', 'c']],
+  cfg: [{ id: '2f', name: 'Long March 2F/G', h: 62, d: 3.35, mass: 480, thrust: 5923, b: 4, stages: 2, pay: { LEO: 8.4 }, est: ['thrust'],
+    draw: { segs: [[23.7, 3.35, 'y'], [1.6, 3.35, 'x'], [9.6, 3.35, 'y'], [11, 3.8, 'f'], [4, 3.8, 'f', 1.0, 'n'], [12.1, 0.9, 't']], boosters: { n: 4, l: 16.1, d: 2.25, k: 'y', nose: 'cone' } } }] },
+
+{ id: 'cz10', name: 'Long March 10', maker: 'CASC', country: 'China', st: 'dev', stx: 'In development; the single-core 10B flew in July 2026', first: 2026, flights: 'Long March 10B: 1 launch (July 2026)', reuse: 'First stage meant to be recovered', cls: 'Super heavy',
+  blurb: 'China\'s Moon rocket, in development: three 5 m kerosene cores with seven engines each, to send the Mengzhou crew ship and Lanyue lander toward the Moon around 2030. The single-core 10B reached orbit in July 2026, and its booster was caught by a cable system on a barge at sea.',
+  stages: [['Side cores (Long March 10 only)', '7 YF-100K each', 'k'], ['First stage', '7 YF-100K', 'k'], ['Upper stages', 'kerosene and hydrogen (10B: methane)', 'h']],
+  cfg: [
+    { id: '10b', name: 'Long March 10B', h: 70.2, d: 5, mass: null, thrust: 8750, b: 0, stages: 2, reuse: true, pay: { LEO: 16 }, draw: { segs: [[39, 5, 'k'], [15, 5, 'm'], [11, 5.2, 'f'], [5.2, 5.2, 'f']] }, note: 'A methane upper stage for satellites. Flew 10 July 2026.' },
+    { id: '10a', name: 'Long March 10A', h: 67.4, d: 5, mass: null, thrust: 8750, b: 0, stages: 2, dev: true, reuse: true, pay: { LEO: 18 }, draw: { segs: [[39, 5, 'k'], [12.4, 5, 'k'], [6, 5, 'c', 2.5], [10, 0.9, 't']] }, note: '18 t expendable, 14 t with the booster recovered. Carries Mengzhou to low orbit.' },
+    { id: '10', name: 'Long March 10 (three cores)', h: 92.5, d: 5, mass: 2189, thrust: 26250, cores: 3, stages: 3, dev: true, pay: { LEO: 70, TLI: 27 }, draw: { segs: [[39, 5, 'k'], [14, 5, 'k'], [11, 5, 'h'], [12, 5.2, 'f'], [4, 5.2, 'f', 1.0, 'n'], [12.5, 0.9, 't']], boosters: { n: 2, l: 43, d: 5, k: 'k', nose: 'ogive' } }, note: 'At least 27 t toward the Moon. First flight expected in 2027.' }] },
+
+{ id: 'zq3', name: 'Zhuque-3', maker: 'LandSpace', country: 'China', st: 'active', stx: 'Test flights; landed its booster in August 2026', first: 2025, flights: '2 launches since 2025, both reached orbit', reuse: 'First stage lands on legs', cls: 'Medium',
+  blurb: 'A stainless-steel, methane-burning rocket from the Chinese company LandSpace, built to be reused like Falcon 9. It reached orbit on its first flight in December 2025 and landed its booster on legs on the second, in August 2026.',
+  stages: [['First stage', '9 TQ-12A engines, lands on legs', 'm'], ['Second stage', '1 TQ-15A', 'm']],
+  cfg: [
+    { id: 'reuse', name: 'Booster recovered', h: 65.9, d: 4.5, mass: 550, thrust: 7200, stages: 2, reuse: true, pay: { LEO: 8.0 }, draw: 'zq3' },
+    { id: 'exp', name: 'Expendable', h: 65.9, d: 4.5, mass: 550, thrust: 7200, stages: 2, pay: { LEO: 11.8 }, draw: 'zq3' }] },
+
+{ id: 'soyuz2', name: 'Soyuz-2', maker: 'Progress (Roscosmos)', country: 'Russia', st: 'active', stx: 'Flying', first: 2004, flights: 'About 170 launches since 2004; the R-7 family has passed 2,000', reuse: 'Expendable', cls: 'Medium',
+  blurb: 'The latest of the R-7 family that launched Sputnik and Yuri Gagarin. Four tapered kerosene boosters fall away in the famous "Korolev cross". The family passed its 2,000th launch in December 2024. The 2.1v version flew without boosters at all.',
+  stages: [['Four boosters', '1 RD-107A each', 'k'], ['Core stage', '1 RD-108A', 'k'], ['Third stage', '1 RD-0124 (on 2.1b)', 'k'], ['Fregat upper stage (optional)', 'storable, up to 7 starts', 'y']],
+  cfg: [
+    { id: '21v', name: 'Soyuz-2.1v (no boosters)', h: 44, d: 2.95, mass: null, thrust: 1515, b: 0, stages: 2, pay: { LEO: 2.85 }, est: ['h'], draw: { segs: [[27.8, 2.95, 'k'], [6.7, 2.66, 'k'], [9.5, 3.7, 'f']] }, note: 'One NK-33 engine and no boosters. No longer flown.' },
+    { id: '21b', name: 'Soyuz-2.1b', h: 44, d: 2.95, mass: 312, thrust: 4147, b: 4, stages: 3, pay: { LEO: 8.2 }, est: ['h'], draw: 'soyuz', note: 'From Baikonur.' },
+    { id: '21bf', name: 'Soyuz-2.1b + Fregat', h: 46.3, d: 2.95, mass: 312, thrust: 4147, b: 4, stages: 4, pay: { SSO: 4.9, GTO: 3.06 }, draw: 'soyuzf', note: 'The Fregat fourth stage restarts up to seven times to reach high or exact orbits.' }] },
+
+{ id: 'proton', name: 'Proton-M', maker: 'Khrunichev', country: 'Russia', st: 'retiring', stx: 'Final flights; being replaced by Angara', first: 2001, flights: '116 launches since 2001', reuse: 'Expendable', cls: 'Heavy',
+  blurb: 'A Soviet-era heavy lifter burning toxic storable propellants. Six fuel tanks ring the oxidizer tank of its first stage. It launched Russia\'s space-station modules and many commercial satellites, and is now being retired in favour of Angara.',
+  stages: [['First stage', '6 RD-275M engines', 'y'], ['Second stage', '3 RD-0210 + 1 RD-0211', 'y'], ['Third stage', '1 RD-0212', 'y'], ['Briz-M (optional)', 'storable upper stage', 'y']],
+  cfg: [
+    { id: 'pm', name: 'Proton-M (3 stages)', h: 58.2, d: 7.4, mass: 705, thrust: 10500, stages: 3, pay: { LEO: 23 }, est: ['thrust'], draw: 'proton', note: 'Carried the Nauka station module in 2021.' },
+    { id: 'pmb', name: 'Proton-M + Briz-M', h: 58.2, d: 7.4, mass: 705, thrust: 10500, stages: 4, pay: { GTO: 6.35, GEO: 3.25 }, est: ['thrust'], draw: 'proton' }] },
+
+{ id: 'angara', name: 'Angara', maker: 'Khrunichev', country: 'Russia', st: 'active', stx: 'Flying', first: 2014, flights: '12 launches since 2014 (A1.2 and A5)', reuse: 'Expendable', cls: 'Light to heavy',
+  blurb: 'Russia\'s modular family: one Universal Rocket Module for Angara 1.2, five bundled together for Angara A5. The same kerosene module serves as both core and booster.',
+  stages: [['Universal Rocket Modules', '1 RD-191 each', 'k'], ['Second stage (URM-2)', '1 RD-0124A', 'k'], ['Briz-M (optional)', 'storable', 'y']],
+  cfg: [
+    { id: 'a12', name: 'Angara 1.2 (1 module)', h: 41.5, d: 2.9, mass: 171.5, thrust: 1920, b: 0, stages: 2, pay: { LEO: 3.8 }, draw: { segs: [[25.1, 2.9, 'k'], [6.9, 2.9, 'k'], [7, 3.0, 'f'], [2.5, 3.0, 'f', 0.6, 'n']] } },
+    { id: 'a5', name: 'Angara A5 (5 modules)', h: 55.4, d: 2.9, mass: 773, thrust: 9600, b: 4, stages: 3, pay: { LEO: 24.5, GTO: 5.4 }, draw: { segs: [[25.1, 2.9, 'k'], [6.9, 3.6, 'k'], [2.6, 4.1, 'y'], [20.8, 4.35, 'f']], boosters: { n: 4, l: 27, d: 2.9, k: 'k', nose: 'cone' } }, note: 'GTO figure with the Briz-M upper stage.' }] },
+
+{ id: 'lvm3', name: 'LVM3', maker: 'ISRO', country: 'India', st: 'active', stx: 'Flying', first: 2017, flights: '8 orbital launches since 2017, no failures', reuse: 'Expendable', cls: 'Medium',
+  blurb: 'India\'s heaviest rocket. Only its two giant solid boosters burn at liftoff; the liquid core lights high in the air about 110 seconds later. It sent Chandrayaan-3 to the Moon\'s south polar region and is being rated to carry India\'s first Gaganyaan astronauts.',
+  stages: [['Two S200 solid boosters', 'the only engines burning at liftoff', 's'], ['L110 core', '2 Vikas engines, lit in the air', 'y'], ['C25 upper stage', '1 CE-20', 'h']],
+  cfg: [{ id: 'lvm3', name: 'LVM3', h: 43.4, d: 4, mass: 640, thrust: 10300, b: 2, stages: 2.5, pay: { LEO: 10, GTO: 4.2, TLI: 3 },
+    draw: { segs: [[21.4, 4, 'y'], [11.3, 4, 'h'], [10.7, 5, 'f']], boosters: { n: 2, l: 25, d: 3.2, k: 's', nose: 'cone' } } }] },
+
+{ id: 'pslv', name: 'PSLV', maker: 'ISRO', country: 'India', st: 'paused', stx: 'Grounded after third-stage failures in 2025 and 2026; a redesigned third stage passed a ground test in November 2026', first: 1993, flights: '64 launches since 1993', reuse: 'Expendable', cls: 'Small to medium',
+  blurb: 'India\'s workhorse alternates solid and liquid stages (solid, liquid, solid, liquid) and comes with none, two, four or six strap-on boosters. It launched Chandrayaan-1 and the Mars Orbiter Mission, but two failures of its third stage, in May 2025 and January 2026, have kept it on the ground.',
+  stages: [['Strap-on boosters', '0, 2, 4 or 6 PSOM-XL', 's'], ['First stage', 'S139 solid', 's'], ['Second stage', '1 Vikas', 'y'], ['Third stage', 'S7 solid', 's'], ['Fourth stage', '2 small engines', 'y']],
+  cfg: [
+    { id: 'ca', name: 'PSLV-CA (no boosters)', h: 44, d: 2.8, mass: 230, thrust: 4847, b: 0, stages: 4, pay: { LEO: 2.1, SSO: 1.1 }, draw: 'pslv' },
+    { id: 'dl', name: 'PSLV-DL (2 boosters)', h: 44, d: 2.8, mass: 259, thrust: 6254, b: 2, stages: 4, pay: { SSO: 1.257 }, est: ['mass'], draw: 'pslv' },
+    { id: 'ql', name: 'PSLV-QL (4 boosters)', h: 44, d: 2.8, mass: 288, thrust: 7661, b: 4, stages: 4, pay: { SSO: 1.523 }, est: ['mass'], draw: 'pslv' },
+    { id: 'xl', name: 'PSLV-XL (6 boosters)', h: 44, d: 2.8, mass: 320, thrust: 7661, b: 6, stages: 4, pay: { LEO: 3.8, SSO: 1.75, GTO: 1.3 }, draw: 'pslv', note: 'Only four boosters light on the pad; the other two light in the air.' }] },
+
+{ id: 'vegac', name: 'Vega C', maker: 'Avio', country: 'Europe', st: 'active', stx: 'Flying', first: 2022, flights: '8 launches since 2022; 1 failure', reuse: 'Expendable', cls: 'Small',
+  blurb: 'Europe\'s small launcher: three solid stages and a small liquid upper stage, AVUM+, that places satellites precisely. Its first stage is the same P120C motor that Ariane 6 uses as a booster.',
+  stages: [['First stage', 'P120C solid', 's'], ['Second stage', 'Zefiro 40 solid', 's'], ['Third stage', 'Zefiro 9 solid', 's'], ['AVUM+ upper stage', 'storable', 'y']],
+  cfg: [{ id: 'c', name: 'Vega C', h: 34.8, d: 3.4, mass: 210, thrust: 4323, stages: 4, pay: { LEO: 3.3, SSO: 2.3 },
+    draw: { segs: [[13.4, 3.4, 's'], [1.0, 3.4, 'x', 2.4], [8.1, 2.4, 's'], [3.0, 1.9, 's'], [5.5, 3.3, 'f'], [3.8, 3.3, 'f', 0.5, 'n']] } }] },
+
+{ id: 'electron', name: 'Electron', maker: 'Rocket Lab', country: 'New Zealand, USA', st: 'active', stx: 'Flying', first: 2017, flights: '100 launches since 2017, counting suborbital HASTE flights; the 100th was in November 2026', reuse: 'Boosters recovered from the sea (trial)', cls: 'Small',
+  blurb: 'Rocket Lab\'s small launcher, made mostly of carbon composite. Its Rutherford engines use battery-powered electric pumps instead of a turbine. A Kick Stage on top places each satellite exactly; a beefed-up version called Photon took the CAPSTONE probe to the Moon in 2022.',
+  stages: [['First stage', '9 Rutherford engines', 'k'], ['Second stage', '1 Rutherford Vacuum', 'k'], ['Kick Stage or Photon', 'small third stage', 'y']],
+  cfg: [
+    { id: 'kick', name: 'Electron + Kick Stage', h: 18, d: 1.2, mass: 13, thrust: 224, stages: 3, pay: { LEO: 0.3, SSO: 0.2 }, draw: 'electron' },
+    { id: 'photon', name: 'Electron + Photon (Moon)', h: 18, d: 1.2, mass: 13, thrust: 224, stages: 3, pay: { TLI: 0.03 }, est: ['pay'], draw: 'electron', note: 'CAPSTONE, 25 kg, reached lunar orbit in 2022 after Photon raised its orbit over several days.' }] },
+
+{ id: 'neutron', name: 'Neutron', maker: 'Rocket Lab', country: 'USA', st: 'dev', stx: 'In development; first launch expected in 2027', first: 2027, flights: 'Not yet flown', reuse: 'First stage meant to land', cls: 'Medium',
+  blurb: 'Rocket Lab\'s reusable medium launcher: a tapered carbon-composite first stage whose built-in "Hungry Hippo" fairing opens to release the second stage, then closes and flies home. Its first launch has slipped to 2027.',
+  stages: [['First stage', '9 Archimedes engines, fairing built in', 'm'], ['Second stage', '1 Archimedes Vacuum', 'm']],
+  cfg: [
+    { id: 'rtls', name: 'Booster flies home', h: 42.8, d: 7, mass: 480, thrust: 6600, stages: 2, reuse: true, dev: true, pay: { LEO: 8.5, SSO: 6.0 }, draw: 'neutron' },
+    { id: 'ship', name: 'Booster lands on a ship', h: 42.8, d: 7, mass: 480, thrust: 6600, stages: 2, reuse: true, dev: true, pay: { LEO: 13, SSO: 9.7, GTO: 1.8 }, draw: 'neutron' },
+    { id: 'exp', name: 'Expendable', h: 42.8, d: 7, mass: 480, thrust: 6600, stages: 2, dev: true, pay: { LEO: 15, SSO: 11.5, GTO: 2.8, MARS: 1.5 }, draw: 'neutron' }] }
+];
+
+/* Shared drawings, referred to by name above */
+const SHAPES = {
+  f9: { segs: [[40, 3.7, 'k'], [4.5, 3.7, 'x'], [12.4, 3.7, 'k'], [13.1, 5.2, 'f']], legs: true },
+  fh: { segs: [[40, 3.7, 'k'], [4.5, 3.7, 'x'], [12.4, 3.7, 'k'], [13.1, 5.2, 'f']], boosters: { n: 2, l: 44.5, d: 3.7, k: 'k', nose: 'ogive', legs: true }, legs: true },
+  vulcan: { segs: [[33.3, 5.4, 'm'], [1.1, 5.4, 'x'], [11.7, 5.4, 'h'], [15.5, 5.4, 'f']], boosters: { l: 22, d: 1.6, k: 's', nose: 'cone' } },
+  atlas4: { segs: [[32.5, 3.8, 'k'], [3.1, 3.8, 'x', 3.05], [10.5, 3.05, 'h'], [12.2, 4.2, 'f']], boosters: { l: 20.1, d: 1.6, k: 's', nose: 'cone' } },
+  atlas5: { segs: [[32.5, 3.8, 'k'], [2.4, 3.8, 'x', 5.4], [24.8, 5.4, 'f']], boosters: { l: 20.1, d: 1.6, k: 's', nose: 'cone' } },
+  d4m: { segs: [[40.8, 5.1, 'h'], [3, 5.1, 'x', 4.0], [6, 4.0, 'h'], [13.2, 4.0, 'f']], boosters: { l: 13.2, d: 1.5, k: 's', nose: 'cone' } },
+  d4m5: { segs: [[40.8, 5.1, 'h'], [3, 5.1, 'x'], [7.5, 5.1, 'h'], [14.3, 5.1, 'f']], boosters: { l: 13.2, d: 1.5, k: 's', nose: 'cone' } },
+  d4h: { segs: [[40.8, 5.1, 'h'], [3, 5.1, 'x'], [7.5, 5.1, 'h'], [19.4, 5.1, 'f']], boosters: { n: 2, l: 44.3, d: 5.1, k: 'h', nose: 'ogive' } },
+  a62: { segs: [[31, 5.4, 'h'], [12, 5.4, 'h'], [14, 5.4, 'f']], boosters: { l: 19.3, d: 3.4, k: 's', nose: 'cone' } },
+  a64: { segs: [[31, 5.4, 'h'], [12, 5.4, 'h'], [20, 5.4, 'f']], boosters: { l: 19.3, d: 3.4, k: 's', nose: 'cone' } },
+  a5eca: { segs: [[30.5, 5.4, 'h'], [4.7, 5.4, 'h'], [1.6, 5.4, 'x'], [15.2, 5.4, 'f']], boosters: { n: 2, l: 31.6, d: 3.06, k: 's', nose: 'cone' } },
+  a5es: { segs: [[30.5, 5.4, 'h'], [3.4, 5.4, 'y'], [1.6, 5.4, 'x'], [15, 5.4, 'f']], boosters: { n: 2, l: 31.6, d: 3.06, k: 's', nose: 'cone' } },
+  h3s: { segs: [[37.2, 5.2, 'h'], [9.4, 5.2, 'h'], [10.4, 5.2, 'f']], boosters: { l: 14.6, d: 2.5, k: 's', nose: 'cone' } },
+  h3l: { segs: [[37.2, 5.2, 'h'], [9.4, 5.2, 'h'], [16.4, 5.2, 'f']], boosters: { l: 14.6, d: 2.5, k: 's', nose: 'cone' } },
+  h2a: { segs: [[35, 4, 'h'], [7, 4, 'h'], [11, 4.07, 'f']], boosters: { l: 15.2, d: 2.5, k: 's', nose: 'cone' } },
+  cz5: { segs: [[33.2, 5, 'h'], [11.5, 5, 'h'], [12.3, 5.2, 'f']], boosters: { n: 4, l: 27.6, d: 3.35, k: 'k', nose: 'cone' } },
+  cz5y: { segs: [[33.2, 5, 'h'], [11.5, 5, 'h'], [2.4, 5, 'y'], [9.9, 5.2, 'f']], boosters: { n: 4, l: 27.6, d: 3.35, k: 'k', nose: 'cone' } },
+  cz5b: { segs: [[33.2, 5, 'h'], [20.5, 5.2, 'f']], boosters: { n: 4, l: 27.6, d: 3.35, k: 'k', nose: 'cone' } },
+  cz3a: { segs: [[23.3, 3.35, 'y'], [1.6, 3.35, 'x'], [9.9, 3.35, 'y'], [7.9, 3.0, 'h'], [9.8, 3.35, 'f']] },
+  cz3c: { segs: [[23.3, 3.35, 'y'], [1.6, 3.35, 'x'], [9.9, 3.35, 'y'], [7.9, 3.0, 'h'], [12.1, 4.0, 'f']], boosters: { n: 2, l: 16.1, d: 2.25, k: 'y', nose: 'cone' } },
+  cz3b: { segs: [[23.3, 3.35, 'y'], [1.6, 3.35, 'x'], [9.9, 3.35, 'y'], [7.9, 3.0, 'h'], [13.6, 4.2, 'f']], boosters: { n: 4, l: 16.1, d: 2.25, k: 'y', nose: 'cone' } },
+  zq3: { segs: [[40, 4.5, 'm'], [12, 4.5, 'm'], [13.9, 5.2, 'f']], legs: true },
+  soyuz: { segs: [[27.8, 2.95, 'k'], [6.7, 2.66, 'k'], [9.5, 3.7, 'f']], boosters: { n: 4, l: 19.6, d: 2.68, k: 'k', nose: 'taper' } },
+  soyuzf: { segs: [[27.8, 2.95, 'k'], [6.7, 2.66, 'k'], [1.5, 3.35, 'y'], [10.3, 4.1, 'f']], boosters: { n: 4, l: 19.6, d: 2.68, k: 'k', nose: 'taper' } },
+  proton: { segs: [[21.2, 4.1, 'y'], [17.1, 4.1, 'y'], [4.1, 4.1, 'y'], [2.6, 4.1, 'y'], [13.2, 4.35, 'f']], pods: { n: 6, l: 21.2, d: 1.6, k: 'y' } },
+  pslv: { segs: [[20.3, 2.8, 's'], [12.8, 2.8, 'y'], [2.9, 2.0, 's'], [8.0, 3.2, 'f']], boosters: { l: 13.5, d: 1.0, k: 's', nose: 'cone' } },
+  electron: { segs: [[12.1, 1.2, 'k'], [2.4, 1.2, 'k'], [3.5, 1.2, 'f']] },
+  neutron: { segs: [[28, 7, 'm', 5.0], [14.8, 5.0, 'f', 0.8, 'n']], legs: true }
+};
+
+const PROP = {
+  k: { name: 'Kerosene', full: 'Refined kerosene (RP-1) with liquid oxygen', css: 'pk', why: 'Dense and punchy: lots of thrust from compact tanks. Burns a little sooty, which complicates reuse.' },
+  h: { name: 'Hydrogen', full: 'Liquid hydrogen with liquid oxygen', css: 'ph', why: 'The most efficient chemical propellant (highest exhaust speed), but very light, so the tanks are huge and must be kept at -253 °C.' },
+  m: { name: 'Methane', full: 'Liquid methane with liquid oxygen', css: 'pm', why: 'Between the two: denser than hydrogen, more efficient than kerosene, and burns clean, which suits reusable engines.' },
+  s: { name: 'Solid', full: 'Solid propellant: aluminium powder and an oxidizer in a rubbery binder', css: 'ps', why: 'Simple, storable and very powerful for its size, but less efficient, and once lit it cannot be shut down.' },
+  y: { name: 'Storable', full: 'Storable (hypergolic) liquids such as UDMH with nitrogen tetroxide', css: 'py', why: 'Ignite on contact and keep for long periods at room temperature, so they are reliable and restartable, but toxic.' }
+};
+
+const ORBITS = [
+  { id: 'LEO', most: 'Most to low Earth orbit', name: 'Low Earth orbit', short: 'Low orbit', alt: '160 to 2,000 km', speed: '7.8 km/s at 200 km', period: 'About 90 minutes', dv: 9.4, past: 0,
+    what: 'The space stations (ISS at about 420 km, Tiangong), Starlink and most crewed flights. Every journey further out usually starts with a low parking orbit.' },
+  { id: 'SSO', most: 'Most to sun-synchronous orbit', name: 'Sun-synchronous orbit', short: 'Sun-sync', alt: '500 to 800 km, almost over the poles', speed: '7.5 km/s', period: 'About 100 minutes', dv: 9.9, past: 0.5,
+    what: 'Earth-watching satellites. The orbit\'s plane swings round once a year, so each place is passed at the same local time every day. Launching toward the poles gets no help from Earth\'s spin.' },
+  { id: 'GTO', most: 'Most to geostationary transfer orbit', name: 'Geostationary transfer orbit', short: 'Transfer', alt: 'An ellipse from about 200 km up to 35,786 km', speed: '10.2 km/s at the low point', period: 'About 10.5 hours', dv: 11.9, past: 2.4,
+    what: 'Where most communication satellites are dropped off. Each satellite then fires its own engine at the high point to make the orbit round.' },
+  { id: 'GEO', most: 'Most delivered straight to geostationary orbit', name: 'Geostationary orbit', short: 'Geostationary', alt: '35,786 km above the equator', speed: '3.1 km/s', period: '23 h 56 min: once round per day', dv: 13.8, past: 4.2,
+    what: 'Weather and TV satellites that hang over one spot. Only a few rockets deliver straight here; it takes an upper stage that can coast for hours and fire again.' },
+  { id: 'TLI', most: 'Most sent toward the Moon', name: 'Toward the Moon', short: 'Moon', alt: 'Out to 384,400 km', speed: '10.9 km/s at departure', period: 'About 3 days to get there', dv: 12.5, past: 3.1,
+    what: 'Trans-lunar injection: the burn that sends a spacecraft from Earth orbit to the Moon. Apollo, Artemis, Chang\'e and Chandrayaan all left this way.' },
+  { id: 'MARS', most: 'Most sent toward Mars', name: 'Toward Mars', short: 'Mars', alt: 'Escape from Earth', speed: 'About 11.5 km/s at departure', period: 'About 7 months to Mars', dv: 13.0, past: 3.6,
+    what: 'Leaving Earth for good. Launch windows to Mars open every 26 months, when the planets line up.' }
+];
+
+/* Lessons: each sets a view and a state, and says what to notice. */
+const LESSONS = [
+  { title: 'Lined up to scale', view: 'lineup', set: { sort: 'h', show: 'all', pick: 'starship' },
+    text: 'Every rocket here is drawn to the same scale, on one ground line. <b>Starship</b> (124 m) and <b>Saturn V</b> (111 m) tower over the rest; <b>Electron</b> is 18 m. Height says little about what a rocket can lift: the next lessons show why.' },
+  { title: 'Thrust lifts the rocket, not the payload', view: 'compare', set: { cmp: ['n1', 'saturn5', 'sls', 'starship'] },
+    text: 'The <b>N1</b> had more thrust than <b>Saturn V</b> but never reached orbit. Thrust only has to beat the rocket\'s own weight; what reaches orbit depends on how efficiently the stages turn propellant into speed. Look at the "share of liftoff mass" row.' },
+  { title: 'Thrust-to-weight: why rockets leave slowly', view: 'compare', set: { cmp: ['atlas5:401', 'atlas5:551', 'falcon9:exp', 'lvm3:lvm3'] },
+    text: 'An <b>Atlas V 401</b> lifts off with only 1.17 times its own weight in thrust, so it creeps away from the pad. Every second spent climbing slowly is a second of thrust spent holding the rocket up against gravity, not making it faster. Boosters fix that.' },
+  { title: 'Higher orbits cost payload', view: 'orbits', set: { orbit: 'GTO', hi: 'falconheavy' },
+    text: 'Reaching low orbit takes about <b>9.4 km/s</b> of delta-v. Going on to a transfer orbit takes another 2.4 km/s, the Moon 3.1, Mars 3.6, and each extra km/s costs a big share of the payload. Falcon Heavy: 63.8 t to low orbit, 26.7 t to transfer orbit, 16.8 t toward Mars.' },
+  { title: 'Why rockets have stages', view: 'lab', set: { preset: 'sat5' },
+    text: 'The rocket equation says speed grows only with the <b>logarithm</b> of how much heavier the full rocket is than the empty one. Dropping empty tanks resets that. Try removing Saturn V\'s third stage: it still carries a huge load to low orbit, but what it can send toward the Moon drops by nearly half, too little for Apollo\'s 44 t of spacecraft.' },
+  { title: 'Boosters, and diminishing returns', view: 'configure', set: { fam: 'atlas5', cfg: '551' },
+    text: 'Each solid booster on <b>Atlas V</b> adds thrust when the rocket is heaviest and slowest. The first adds 2,863 kg to low orbit (with the 5 m fairing); the fifth adds only 1,371 kg, because every booster is also 49 t more to lift.' },
+  { title: 'An extra stage opens new orbits', view: 'configure', set: { fam: 'cz5', cfg: '5' },
+    text: '<b>Long March 5B</b> has no upper stage: 25 t to low orbit, and nowhere higher. Add the hydrogen upper stage and the same rocket sends 14 t to transfer orbit and 9.4 t toward the Moon. A third stage, YZ-2, goes straight to geostationary orbit.' },
+  { title: 'Reuse costs payload', view: 'configure', set: { fam: 'falcon9', cfg: 'asds' },
+    text: 'A <b>Falcon 9</b> booster that flies back to the pad saves fuel for the trip home: 13 t to low orbit. Landing on a ship downrange: about 18.5 t. Thrown away: 22.8 t. Reuse pays off because the booster is the expensive part.' },
+  { title: 'Four ways to burn', view: 'lineup', set: { sort: 'first', show: 'all', pick: 'h3' },
+    text: 'The colours show what each stage burns. Old rockets lean on <b>kerosene</b> (orange) and <b>storable</b> liquids (red); hydrogen (blue) wins on efficiency for upper stages; <b>methane</b> (green) is the choice for new reusable rockets; <b>solids</b> (violet) give cheap, brute liftoff thrust.' }
+];
+
+/* Physics lab presets. Masses in kg, thrust in kN, Isp in seconds. Stage data mostly from published figures (see sources). */
+const LAB_PRESETS = {
+  f9: { name: 'Falcon 9 (Block 5)', fairing: 1900, area: 10.5, pub: { LEO: 22.8, GTO: 8.3, MARS: 4.02 }, recover: 'none',
+    stages: [{ name: 'First stage', k: 'k', prop: 410900, dry: 22200, thrustSL: 7607, thrustVac: 8227, isp: 311 }, { name: 'Second stage', k: 'k', prop: 107500, dry: 4000, thrustSL: 934, thrustVac: 934, isp: 348 }] },
+  a401: { name: 'Atlas V 401', fairing: 2100, area: 11.4, pub: { LEO: 9.797, GTO: 4.75 }, recover: 'none',
+    stages: [{ name: 'Common Core Booster', k: 'k', prop: 284090, dry: 21050, thrustSL: 3827, thrustVac: 4152, isp: 337.8 }, { name: 'Centaur III', k: 'h', prop: 20830, dry: 2316, thrustSL: 99.2, thrustVac: 99.2, isp: 450.5 }] },
+  sat5: { name: 'Saturn V', fairing: 4000, area: 80.1, pub: { TLI: 43.5 }, recover: 'none',
+    stages: [{ name: 'S-IC', k: 'k', prop: 2077000, dry: 137000, thrustSL: 34500, thrustVac: 38850, isp: 304 }, { name: 'S-II', k: 'h', prop: 443800, dry: 41400, thrustSL: 5141, thrustVac: 5141, isp: 421 }, { name: 'S-IVB', k: 'h', prop: 107000, dry: 13500, thrustSL: 1033, thrustVac: 1033, isp: 421 }] },
+  electron: { name: 'Electron', fairing: 50, area: 1.13, pub: { LEO: 0.3 }, recover: 'none',
+    stages: [{ name: 'First stage', k: 'k', prop: 9250, dry: 950, thrustSL: 224, thrustVac: 232, isp: 330 }, { name: 'Second stage', k: 'k', prop: 2050, dry: 250, thrustSL: 25.8, thrustVac: 25.8, isp: 343 }] }
+};
+/* Strap-on booster types for the lab: gross and propellant mass (kg), vacuum Isp (s), burn time (s); 'core' copies stage 1. */
+const LAB_BOOSTERS = {
+  gem63: { name: 'Solid booster, GEM 63 size (49 t)', gross: 49342, prop: 44087, isp: 279, burn: 97.6, d: 1.6 },
+  p120: { name: 'Big solid, P120C size (155 t)', gross: 155027, prop: 142000, isp: 279, burn: 132, d: 3.4 },
+  gem40: { name: 'Small solid, GEM 40 size (13 t)', gross: 12962, prop: 11770, isp: 274, burn: 63.3, d: 1.03 },
+  core: { name: 'Liquid side core (a copy of stage 1)', core: true }
+};
+/* Typical values when a stage's propellant is changed: vacuum Isp as an upper stage, Isp and sea-level/vacuum thrust ratio as a first stage, structure as a share of propellant. */
+const LAB_PROP = {
+  k: { upper: 348, first: 311, sl: 0.92, dry1: 0.055, dryU: 0.045 },
+  h: { upper: 450, first: 412, sl: 0.88, dry1: 0.13, dryU: 0.11 },
+  m: { upper: 375, first: 350, sl: 0.92, dry1: 0.065, dryU: 0.055 },
+  s: { upper: 290, first: 279, sl: 0.9, dry1: 0.11, dryU: 0.09 },
+  y: { upper: 325, first: 316, sl: 0.9, dry1: 0.07, dryU: 0.07 }
+};
+
+</script>
+<script id="physics-src">
+/* Rocket Atlas physics lab: a launch flown step by step, in the spirit of Orbital Breeze's
+   Launch page (launch/js/ascent.js), extended to strap-on boosters and any number of stages.
+   The first stage rises, tips over by a small kick and flies a gravity turn. Upper stages steer
+   so they level off at 200 km just as they reach orbital speed. Whatever propellant is left then
+   is delta-v for going further (transfer orbit, Moon, Mars). SI units. No DOM. */
+(function (G) {
+  'use strict';
+  const MU = 3.986004418e14, RE = 6371e3, G0 = 9.80665;
+  const SPIN = 408;                    // m/s eastward ground speed at Cape Canaveral, flying due east
+  const ALT = 200e3, rT = RE + ALT;
+  const VCIRC = Math.sqrt(MU / rT);
+  const BEYOND = { LEO: 0, GTO: 2440, TLI: 3130, MARS: 3600 };   // delta-v past a 200 km parking orbit
+  const P = { HELD: 0.015, CD: 0.5, HS: 7200, MAXQ: 60e3, DT: 0.5, SHAPE: 0.6 };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const air = (h) => (h > 150e3 ? 0 : 1.225 * Math.exp(-Math.max(h, 0) / P.HS));
+  const mdotOf = (u) => u.thrustVac / (u.ispVac * G0);
+  const thrustAt = (u, h) => u.thrustVac - (u.thrustVac - u.thrustSL) * Math.exp(-Math.max(h, 0) / P.HS);
+
+  /* r: { stages:[{prop,dry,thrustSL,thrustVac,ispVac}], boosters:{n,prop,dry,thrustSL,thrustVac,ispVac,liquid}|null,
+          throttle: core share while boosters burn, fairing: kg, area: m^2,
+          landing: share of stage-1 propellant kept to land it, landingDry: kg of legs and fins } */
+  /* Seconds until the first stage (and any boosters) burn out. */
+  function firstBurn(r) {
+    const s = r.stages[0], b = r.boosters && r.boosters.n > 0 ? r.boosters : null, thr = b ? (r.throttle ?? 1) : 1;
+    const use = s.prop * (1 - P.HELD - (r.landing || 0));
+    if (!b) return use / mdotOf(s);
+    const tb = b.prop * (1 - (b.liquid ? P.HELD : 0)) / mdotOf(b), core = mdotOf(s) * thr * tb;
+    return core >= use ? use / (mdotOf(s) * thr) : tb + (use - core) / mdotOf(s);
+  }
+
+  function fly(r, payload, kickDeg) {
+    const st = r.stages.map((s, i) => ({ ...s, left: s.prop * (1 - P.HELD - (i === 0 ? (r.landing || 0) : 0)) }));
+    const dead = (i) => r.stages[i].prop * (P.HELD + (i === 0 ? (r.landing || 0) : 0));   // propellant that rides along unburned
+    const b = r.boosters && r.boosters.n > 0 ? { ...r.boosters } : null;
+    if (b) b.left = b.prop * (1 - (b.liquid ? P.HELD : 0));
+    const dryOf = (i) => st[i].dry + (i === 0 ? (r.landingDry || 0) : 0);
+    let m = payload + (r.fairing || 0);
+    st.forEach((s, i) => { m += dryOf(i) + s.prop; });
+    if (b) m += b.n * (b.dry + b.prop);
+    const thr0 = b ? (r.throttle ?? 1) : 1;
+    const F0 = thrustAt(st[0], 0) * thr0 + (b ? b.n * thrustAt(b, 0) : 0);
+    const out = { ok: false, twr: F0 / (m * G0), m0: m, F0, kick: kickDeg };
+    if (out.twr <= 1.02) { out.why = 'pad'; return out; }
+
+    // Pitch programme: tilt from vertical grows with the share of the first stage's delta-v already used,
+    // reaching 'kickDeg' at first-stage burnout. Boosters make that share grow faster, so the turn keeps pace.
+    const tilt = (Array.isArray(kickDeg) ? kickDeg[0] : kickDeg) * Math.PI / 180, shape = Array.isArray(kickDeg) ? kickDeg[1] : P.SHAPE;
+    let dv1 = 0;
+    {
+      const s = st[0]; let mm = m, use = s.left;
+      if (b) {
+        const tb = b.left / mdotOf(b), core = Math.min(use, mdotOf(s) * thr0 * tb);
+        const F = s.thrustVac * thr0 + b.n * b.thrustVac, md = mdotOf(s) * thr0 + b.n * mdotOf(b);
+        const burnt = b.n * b.left + core;
+        dv1 += (F / md) * Math.log(mm / (mm - burnt)); mm -= burnt + b.n * b.dry; use -= core;
+      }
+      if (use > 0) dv1 += s.ispVac * G0 * Math.log(mm / (mm - use));
+    }
+    let rr = RE, vr = 0, vt = SPIN, t = 0, k = 0, boost = !!b, fairing = r.fairing || 0;
+    let phase = 'rise', kickedAt = 0, pitch = 0, spent = 0, drag = 0, maxQ = 0;
+    const steps = []; out.steps = steps;
+    for (let n = 0; n < 20000; n++) {
+      const s = st[k], h = rr - RE;
+      if (phase === 'rise' && h > 250) { phase = 'turn'; kickedAt = t; }
+      if (fairing && h > 110e3) { m -= fairing; fairing = 0; }
+      const thr = (k === 0 && boost) ? thr0 : 1;
+      let md = 0, burn = P.DT;
+      if (s.left > 0) { md += mdotOf(s) * thr; burn = Math.min(burn, s.left / (mdotOf(s) * thr)); }
+      if (boost) { md += b.n * mdotOf(b); burn = Math.min(burn, b.left / mdotOf(b)); }
+      if (md <= 0 || burn <= 1e-9) {
+        if (boost && b.left <= 1e-6) { boost = false; m -= b.n * (b.dry + (b.prop - b.prop * (1 - (b.liquid ? P.HELD : 0)))); continue; }
+        if (s.left <= 1e-6 && k < st.length - 1) { m -= dryOf(k) + dead(k); k++; if (k === 1) phase = 'guide'; continue; }
+        out.why = 'short'; out.end = { h, v: Math.hypot(vr, vt), t }; return out;
+      }
+      if (k >= 1 || phase === 'guide') {
+        // Upper-stage steering (as in Orbital Breeze): level off at 200 km just as orbital speed is reached
+        const aT = (thrustAt(s, h) * thr) / m, go = VCIRC - vt;
+        if (go <= 0) break;
+        const ve = s.ispVac * G0;
+        const tgo = Math.max(6, (m / mdotOf(s)) * (1 - Math.exp(-go / ve)) / Math.max(0.5, Math.cos(pitch)));
+        const up = (6 * (rT - rr) - 4 * vr * tgo) / (tgo * tgo);
+        pitch = Math.asin(clamp((up + MU / (rr * rr) - vt * vt / rr) / aT, -0.7, 0.92));
+        burn = Math.min(burn, go / (aT * Math.cos(pitch)) + 1e-6);
+        if (h < 40e3 && vr < 0) { out.why = 'fall'; return out; }
+      }
+      // RK4 over the step, mass falling as it goes
+      const deriv = (y, mass) => {
+        const [R, VR, VT] = y, hh = R - RE;
+        const ar = VR, at = VT - SPIN * R / RE, va = Math.hypot(ar, at);
+        const q = 0.5 * air(hh) * va * va, Dm = q * P.CD * r.area / mass;
+        let T = 0;
+        if (st[k].left > 0) T += thrustAt(st[k], hh) * thr;
+        if (boost) T += b.n * thrustAt(b, hh);
+        T /= mass;
+        let ur = 1, ut = 0;
+        if (k >= 1 || phase === 'guide') { ur = Math.sin(pitch); ut = Math.cos(pitch); }
+        else if (phase === 'turn') { const th = tilt * Math.pow(clamp(spent / dv1, 0, 1), shape); ur = Math.cos(th); ut = Math.sin(th); }
+        const g = MU / (R * R);
+        return { d: [VR, VT * VT / R - g + T * ur - (va > 0 ? Dm * ar / va : 0), -VR * VT / R + T * ut - (va > 0 ? Dm * at / va : 0)], T, Dm, q };
+      };
+      const y0 = [rr, vr, vt], mm = m - md * burn / 2, me = m - md * burn;
+      const k1 = deriv(y0, m), y1 = y0.map((x, i) => x + k1.d[i] * burn / 2);
+      const k2 = deriv(y1, mm), y2 = y0.map((x, i) => x + k2.d[i] * burn / 2);
+      const k3 = deriv(y2, mm), y3 = y0.map((x, i) => x + k3.d[i] * burn);
+      const k4 = deriv(y3, me);
+      [rr, vr, vt] = y0.map((x, i) => x + burn / 6 * (k1.d[i] + 2 * k2.d[i] + 2 * k3.d[i] + k4.d[i]));
+      spent += k2.T * burn; drag += k2.Dm * burn; maxQ = Math.max(maxQ, k2.q);
+      m = me; t += burn;
+      if (s.left > 0) s.left -= mdotOf(s) * thr * burn;
+      if (boost) b.left -= mdotOf(b) * burn;
+      if (rr < RE - 1) { out.why = 'fall'; return out; }
+      if (n % 8 === 0) steps.push({ t, h: rr - RE, v: Math.hypot(vr, vt), k, vr, boost, m });
+    }
+    if (k === 0 && phase !== 'guide') { out.why = 'short'; return out; }
+    const h = rr - RE, v = Math.hypot(vr, vt);
+    // still bound to a low orbit? its low point must clear the air
+    const en = v * v / 2 - MU / rr, hm = rr * vt, a = -MU / (2 * en), e = Math.sqrt(Math.max(0, 1 + 2 * en * hm * hm / (MU * MU)));
+    if (a * (1 - e) - RE < 120e3) { out.why = 'fall'; return out; }
+    if (fairing) { m -= fairing; fairing = 0; }
+    // Delta-v still in the tanks: the rest of this stage, then any stages above it
+    let dv = 0, mass = m;
+    const left = Math.max(0, st[k].left);
+    dv += st[k].ispVac * G0 * Math.log(mass / (mass - left)); mass -= left;
+    for (let j = k + 1; j < st.length; j++) {
+      mass -= dryOf(j - 1) + dead(j - 1);
+      const burnable = st[j].prop * (1 - P.HELD);
+      dv += st[j].ispVac * G0 * Math.log(mass / (mass - burnable)); mass -= burnable;
+    }
+    const speed = VCIRC;
+    return Object.assign(out, { ok: true, dvLeft: dv, t, h, spent, drag, gravity: spent - (speed - SPIN) - drag, maxQ, steps, stageAtOrbit: k });
+  }
+
+  // Pitch programmes to try: [tilt from vertical at first-stage burnout (deg), how early the turn comes]
+  const KICKS = [];
+  for (const tilt of [66, 74, 80, 85, 89]) for (const shape of [0.3, 0.45, 0.6, 0.8]) KICKS.push([tilt, shape]);
+  const GUESS = { LEO: 0.03, GTO: 0.013, TLI: 0.01, MARS: 0.008 };
+
+  /* Heaviest payload to a target. Each pitch programme is scored with one trial flight, then the
+     payload is found by bisection for the three best. */
+  function best(r, target, opts) {
+    const need = BEYOND[target] || 0, o = opts || {};
+    const m0 = fly(r, 0, [80, 0.45]).m0;
+    const probe = o.guess || GUESS[target] * m0;
+    const score = (f) => f.ok ? f.dvLeft - need : f.why === 'short' && f.end ? -(VCIRC - f.end.v) - 200 : -9e9;
+    const ranked = (o.kicks || KICKS).map((k) => ({ k, s: score(fly(r, probe, k)) })).sort((a, b) => b.s - a.s).slice(0, o.keep || 3);
+    let top = { payload: -1 };
+    for (const { k } of ranked) {
+      const okAt = (p) => { const f = fly(r, p, k); return f.ok && f.dvLeft >= need ? f : null; };
+      let lo = -1, good = null;
+      for (const f of [probe / m0, 0, 0.003, 0.008, 0.015, 0.025, 0.04, 0.06]) { const g = okAt(f * m0); if (g) { lo = f * m0; good = g; break; } }
+      if (!good) continue;
+      let hi = Math.max(lo * 1.3, lo + 500);
+      while (hi < 5e6) { const g = okAt(hi); if (!g) break; lo = hi; good = g; hi *= 1.3; }
+      for (let i = 0; i < (o.steps || 15); i++) { const mid = (lo + hi) / 2; const g = okAt(mid); if (g) { lo = mid; good = g; } else hi = mid; }
+      if (lo > top.payload) top = { payload: lo, flight: good, kick: k };
+    }
+    if (top.payload < 0) { const f = fly(r, 0, [80, 0.45]); return { payload: 0, flight: f, kick: [80, 0.45] }; }
+    return top;
+  }
+
+  const api = { G0, SPIN, VCIRC, BEYOND, P, fly, best, thrustAt, mdotOf, KICKS, firstBurn };
+  if (typeof module !== 'undefined') module.exports = api; else G.RocketPhysics = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const G0 = 9.80665;
+const ORB_KEYS = ['LEO', 'SSO', 'GTO', 'GEO', 'TLI', 'MARS'];
+const ORB_NAME = { LEO: 'Low orbit', SSO: 'Sun-synchronous', GTO: 'Transfer orbit', GEO: 'Geostationary', TLI: 'Toward the Moon', MARS: 'Toward Mars' };
+const DEF = { falcon9: 'asds', falconheavy: 'exp', newglenn: '7x2', vulcan: 'vc4', atlas5: '551', delta4: 'heavy', ariane6: 'a64', ariane5: 'eca', h3: 'h22', h2a: '202', cz5: '5', cz3: '3b', cz10: '10b', zq3: 'reuse', soyuz2: '21b', proton: 'pmb', angara: 'a5', pslv: 'xl', electron: 'kick', neutron: 'ship', saturn5: 'apollo', sls: 'b1' };
+
+/* Resolve shared drawings and give every config a link to its family */
+for (const r of ROCKETS) for (const c of r.cfg) {
+  if (typeof c.draw === 'string') c.draw = JSON.parse(JSON.stringify(SHAPES[c.draw]));
+  const b = c.draw.boosters;
+  if (b && b.n == null) b.n = c.b || 0;
+  if (b && !b.n) delete c.draw.boosters;
+  c.fam = r; c.est = c.est || [];
+}
+const FAM = Object.fromEntries(ROCKETS.map((r) => [r.id, r]));
+const cfgOf = (r, id) => r.cfg.find((c) => c.id === id) || r.cfg.find((c) => c.id === DEF[r.id]) || r.cfg[r.cfg.length - 1];
+
+/* ---------- state ---------- */
+const store = { get(k, d) { try { const v = localStorage.getItem('rocketatlas.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('rocketatlas.' + k, JSON.stringify(v)); } catch (e) { /* storage may be unavailable */ } } };
+const S = {
+  view: 'lineup', sort: 'h', show: 'all', pick: 'falcon9', sel: {},
+  cmp: ['saturn5', 'starship', 'sls', 'falconheavy'], orbit: 'GTO', hi: 'falconheavy',
+  fam: 'atlas5', cfg: '551', units: store.get('units', 'metric'), lesson: -1
+};
+const cur = (r) => cfgOf(r, S.sel[r.id]);
+
+/* ---------- units ---------- */
+const us = () => S.units === 'us';
+const trim = (x, d) => { const s = x.toFixed(d); return d ? s.replace(/\.?0+$/, '') : s; };
+const comma = (x) => Math.round(x).toLocaleString('en-US');
+const F = {
+  len(m) { if (m == null) return '–'; return us() ? comma(m * 3.28084) + ' ft' : (m >= 100 ? trim(m, 1) : trim(m, 1)) + ' m'; },
+  mass(t) { if (t == null) return 'not published'; if (us()) { const lb = t * 2204.62; return lb >= 1e6 ? trim(lb / 1e6, 2) + ' million lb' : comma(lb) + ' lb'; } return t >= 100 ? comma(t) + ' t' : trim(t, 1) + ' t'; },
+  pay(t) { if (t == null) return '–'; if (us()) { const lb = t * 2204.62; return comma(lb >= 1000 ? Math.round(lb / 10) * 10 : lb) + ' lb'; } if (t < 1) return comma(t * 1000) + ' kg'; return (t >= 100 ? comma(t) : t >= 10 ? trim(t, 1) : trim(t, 2)) + ' t'; },
+  thrust(kN) { if (kN == null) return 'not published'; if (us()) { const l = kN * 224.809; return l >= 1e6 ? trim(l / 1e6, 2) + ' million lbf' : comma(Math.round(l / 1000) * 1000) + ' lbf'; } return kN >= 10000 ? trim(kN / 1000, 1) + ' MN' : comma(kN) + ' kN'; },
+  pct(x) { return (x * 100).toFixed(x < 0.1 ? 1 : 0) + '%'; },
+  twr(x) { return x == null ? '–' : x.toFixed(2) + '×'; }
+};
+const twrOf = (c) => (c.mass && c.thrust ? c.thrust / (c.mass * G0) : null);
+const est = (c, f) => (c.est.includes(f) ? '≈ ' : '');
+const statusLabel = { active: 'Flying', paused: 'Paused', retiring: 'Retiring', retired: 'Retired', dev: 'In development' };
+const pill = (r) => `<span class="pill st-${r.st}">${statusLabel[r.st]}</span>`;
+const propChip = (k) => `<i class="${PROP[k] ? PROP[k].css : ''}" style="${PROP[k] ? '' : 'background:var(--capsule);border:1.5px solid var(--fair-edge)'}"></i>`;
+
+/* ---------- drawing a rocket ---------- */
+const KCOL = { k: 'var(--pk)', h: 'var(--ph)', m: 'var(--pm)', s: 'var(--ps)', y: 'var(--py)', x: 'var(--struct)', f: 'var(--fair)', c: 'var(--capsule)', t: 'var(--ink2)' };
+function widthOf(draw) {
+  let w = Math.max(...draw.segs.map((s) => Math.max(s[1], s[3] || 0)));
+  const b = draw.boosters;
+  if (b && b.n && b.layout !== 'front') w = Math.max(w, draw.segs[0][1] + 2 * b.d);
+  if (draw.pods) w = Math.max(w, draw.segs[0][1] + 2 * draw.pods.d);
+  if (draw.orbiter) w += 7.5 + 5.5;
+  return w;
+}
+/* SVG for one rocket: x is the centre line, y0 the ground (px), k pixels per metre. */
+function rocketSVG(c, x, y0, k, o = {}) {
+  const d = c.draw, dev = c.dev, out = [];
+  const Y = (z) => y0 - z * k;
+  const dash = dev ? ' stroke-dasharray="4 3"' : '';
+  const op = dev ? ' fill-opacity="0.55"' : '';
+  const edge = 'var(--ink)';
+  const sw = Math.max(0.6, Math.min(1.3, k * 0.25));
+  const shapePath = (z, l, d1, d2, nose, cx) => {
+    const a = (d1 / 2) * k, b = (d2 / 2) * k, yb = Y(z), yt = Y(z + l);
+    if (nose) { const ym = yb - (yb - yt) * 0.15; return `M${cx - a},${yb} L${cx - a},${ym} Q${cx - a},${yt + (yb - yt) * 0.25} ${cx - b},${yt} L${cx + b},${yt} Q${cx + a},${yt + (yb - yt) * 0.25} ${cx + a},${ym} L${cx + a},${yb} Z`; }
+    return `M${cx - a},${yb} L${cx - b},${yt} L${cx + b},${yt} L${cx + a},${yb} Z`;
+  };
+  const seg = (z, l, d1, d2, kind, nose, cx) => {
+    const p = shapePath(z, l, d1, d2, nose, cx);
+    const stroke = kind === 'f' || kind === 'c' ? 'var(--fair-edge)' : 'none';
+    out.push(`<path d="${p}" fill="${KCOL[kind]}"${op} stroke="${dev ? edge : stroke}" stroke-width="${dev ? 1.2 : sw}"${dash}/>`);
+    if (kind !== 't') out.push(`<path d="${p}" fill="url(#shade)"/>`);
+  };
+  const bells = (cx, z, dd) => {
+    const h = Math.min(2.6, Math.max(0.5, dd * 0.55)) * k, w1 = dd * 0.32 * k, w2 = dd * 0.44 * k, yb = Y(z);
+    if (h < 1.2) return;
+    out.push(`<path d="M${cx - w1},${yb - h * 0.15} L${cx - w2},${yb + h * 0.85} L${cx + w2},${yb + h * 0.85} L${cx + w1},${yb - h * 0.15} Z" fill="var(--ink)" opacity="0.85"/>`);
+  };
+  const stick = (cx, b, ring) => {           // one booster at centre cx
+    const l = b.l, dd = b.d, z = b.z || 0;
+    const noseL = b.nose === 'ogive' ? Math.min(5, dd * 1.3) : b.nose === 'cone' ? Math.min(4, dd * 1.25) : 0;
+    if (b.nose === 'taper') {
+      const p = `M${cx - dd / 2 * k},${Y(z)} L${cx - dd * 0.18 * k},${Y(z + l)} L${cx + dd * 0.18 * k},${Y(z + l)} L${cx + dd / 2 * k},${Y(z)} Z`;
+      out.push(`<path d="${p}" fill="${KCOL[b.k]}"${op}${ring ? ' opacity="0.78"' : ''}/><path d="${p}" fill="url(#shade)"/>`);
+    } else {
+      seg(z, l - noseL, dd, dd, b.k, false, cx);
+      if (noseL) seg(z + l - noseL, noseL, dd, b.nose === 'ogive' ? 0.3 : 0.15, b.k === 'h' || b.k === 'k' || b.k === 'm' ? b.k : 's', b.nose === 'ogive', cx);
+      if (ring) out.push(`<path d="M${cx - dd / 2 * k},${Y(z)} h${dd * k} v${-l * k} h${-dd * k} Z" fill="var(--panel)" opacity="0.28"/>`);
+    }
+    bells(cx, z, dd);
+    if (b.legs) legs(cx, z, l, dd);
+  };
+  const legs = (cx, z, l, dd) => {
+    const w = Math.max(1, 0.22 * k), h = Math.min(l * 0.22, 9) * k;
+    out.push(`<rect x="${cx - dd / 2 * k - w * 0.4}" y="${Y(z) - h}" width="${w}" height="${h}" fill="var(--ink)" opacity="0.8"/><rect x="${cx + dd / 2 * k - w * 0.6}" y="${Y(z) - h}" width="${w}" height="${h}" fill="var(--ink)" opacity="0.8"/>`);
+  };
+  const core0 = d.segs[0][1];
+  const place = (n, bd) => {                // [dx, ring] for n strap-ons around a core
+    const off = (core0 + bd) / 2, list = [];
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? 1 : -1, ring = Math.floor(i / 2);
+      if (ring === 0) list.push([side * off, 0]);
+      else if (ring === 1) list.push([side * off * 0.5, 1]);
+    }
+    return list;
+  };
+  // strap-ons and pods behind the core
+  const b = d.boosters, pods = d.pods;
+  if (pods) for (const [dx, ring] of place(Math.min(pods.n, 4), pods.d)) if (ring) stick(x + dx * k, { ...pods, nose: 'flat' }, 1);
+  if (b && b.n && b.layout !== 'front') for (const [dx, ring] of place(b.n, b.d)) if (ring) stick(x + dx * k, b, 1);
+  // the core stack
+  let z = d.z0 || 0;
+  d.segs.forEach((s, i) => {
+    const [l, d1, kind, d2, shape] = s;
+    const last = i === d.segs.length - 1;
+    if (kind === 'f' && last && !d2) { seg(z, l * 0.55, d1, d1, 'f', false, x); seg(z + l * 0.55, l * 0.45, d1, 0.4, 'f', true, x); }
+    else if (kind === 't') { out.push(`<rect x="${x - Math.max(0.8, d1 * k / 2)}" y="${Y(z + l)}" width="${Math.max(1.6, d1 * k)}" height="${l * k}" fill="var(--ink2)"/>`); }
+    else seg(z, l, d1, d2 == null ? d1 : d2, kind, shape === 'n', x);
+    if (i > 0 && kind !== 't' && kind !== 'f' && d.segs[i - 1][2] !== 'x' && kind !== 'x') out.push(`<line x1="${x - (d1 / 2) * k}" x2="${x + (d1 / 2) * k}" y1="${Y(z)}" y2="${Y(z)}" stroke="var(--panel)" stroke-width="${Math.max(0.8, k * 0.18)}" opacity="0.9"/>`);
+    z += l;
+  });
+  if (!(d.z0 > 0)) bells(x, 0, core0);
+  if (d.legs) legs(x, 0, d.segs[0][0], core0);
+  if (pods) for (const [dx, ring] of place(Math.min(pods.n, 4), pods.d)) if (!ring) stick(x + dx * k, { ...pods, nose: 'flat' }, 0);
+  if (b && b.n && b.layout !== 'front') for (const [dx, ring] of place(b.n, b.d)) if (!ring) stick(x + dx * k, b, 0);
+  if (b && b.n && b.layout === 'front') stick(x, b, 0);
+  if (d.orbiter) {
+    const ob = d.orbiter, xl = x + (core0 / 2 + 0.3) * k, w = 5.3 * k, zb = ob.z, zt = ob.z + ob.l;
+    const p = `M${xl},${Y(zb)} L${xl},${Y(zt - 3)} Q${xl},${Y(zt)} ${xl + w * 0.55},${Y(zt)} Q${xl + w},${Y(zt - 0.5)} ${xl + w},${Y(zt - 4)} L${xl + w},${Y(zb)} Z`;
+    out.push(`<path d="M${xl + w},${Y(zb + 1.5)} L${xl + w + 7 * k},${Y(zb + 0.2)} L${xl + w + 7 * k},${Y(zb + 3.5)} L${xl + w},${Y(zb + 12)} Z" fill="var(--fair)" stroke="var(--fair-edge)" stroke-width="${sw}"/>`);
+    out.push(`<path d="${p}" fill="var(--fair)" stroke="var(--fair-edge)" stroke-width="${sw}"/><path d="${p}" fill="url(#shade)"/>`);
+    out.push(`<rect x="${xl}" y="${Y(zt - 1)}" width="${w * 0.22}" height="${(ob.l - 2) * k}" fill="var(--ink)" opacity="0.75"/>`);
+    for (const f of [0.25, 0.5, 0.75]) out.push(`<path d="M${xl + w * f - 0.7 * k},${Y(zb)} L${xl + w * f - 1.1 * k},${Y(zb - 2.2)} L${xl + w * f + 1.1 * k},${Y(zb - 2.2)} L${xl + w * f + 0.7 * k},${Y(zb)} Z" fill="var(--ink)" opacity="0.85"/>`);
+  }
+  if (o.mark) out.push(`<circle cx="${x}" cy="${y0 + 9}" r="5" fill="var(--burn)" stroke="var(--panel)" stroke-width="2"/>`);
+  return out.join('');
+}
+/* A small view from above: core and strap-ons, to count them at a glance */
+function topView(c, size) {
+  const d = c.draw, core = d.segs[0][1], b = d.boosters, pods = d.pods;
+  const n = b && b.n ? b.n : pods ? pods.n : 0, bd = b && b.n ? b.d : pods ? pods.d : 0;
+  const span = core + 2 * bd + 1, k = (size - 6) / span, cx = size / 2;
+  let s = `<circle cx="${cx}" cy="${cx}" r="${core / 2 * k}" fill="${KCOL[d.segs[0][2]]}" stroke="var(--panel)" stroke-width="1.5"/>`;
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n, r = (core + bd) / 2 * k; s += `<circle cx="${cx + Math.cos(a) * r}" cy="${cx + Math.sin(a) * r}" r="${bd / 2 * k}" fill="${KCOL[(b && b.n ? b : pods).k]}" stroke="var(--panel)" stroke-width="1.5"/>`; }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Seen from above: ${n} strap-on ${n === 1 ? 'booster' : 'boosters'}">${s}</svg>`;
+}
+
+/* ---------- tooltip ---------- */
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+function showTip(html, ev) { tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14; tip.style.position = 'fixed'; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+const hideTip = () => { tip.hidden = true; };
+
+/* ---------- views ---------- */
+const VIEWS = ['lineup', 'compare', 'orbits', 'configure', 'lab'];
+function go(view) { if (location.hash !== '#' + view) location.hash = view; else route(); }
+function route() {
+  const v = location.hash.slice(1);
+  S.view = VIEWS.includes(v) ? v : 'lineup';
+  for (const id of VIEWS) $('#v-' + id).hidden = id !== S.view;
+  for (const a of $$('.views a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + S.view ? 'page' : 'false');
+  render();
+}
+function render() { ({ lineup: renderLineup, compare: renderCompare, orbits: renderOrbits, configure: renderConfigure, lab: renderLab })[S.view](); renderBrief(); }
+
+/* ---------- Lineup ---------- */
+function shown() {
+  let list = ROCKETS.filter((r) => S.show === 'all' || (S.show === 'active' ? ['active', 'paused', 'retiring'].includes(r.st) : r.st === S.show));
+  const key = { h: (r) => -cur(r).h, thrust: (r) => -(cur(r).thrust || 0), leo: (r) => -(cur(r).pay.LEO || 0), first: (r) => r.first }[S.sort];
+  return list.sort((a, b) => key(a) - key(b));
+}
+function renderLineup() {
+  const list = shown();
+  $('#lu-count').textContent = list.length + (list.length === 1 ? ' rocket' : ' rockets');
+  for (const b of $$('#lu-show button')) b.setAttribute('aria-pressed', b.dataset.v === S.show);
+  $('#lu-sort').value = S.sort;
+  const box = $('#lu-scroll'), axis = $('#lu-axis');
+  const H = box.clientHeight || 460, top = 26, bottom = 64, plotH = H - top - bottom;
+  const maxH = Math.max(125, ...list.map((r) => cur(r).h));
+  const k = plotH / maxH, y0 = top + plotH;
+  let x = 18, items = [];
+  for (const r of list) { const c = cur(r), w = widthOf(c.draw) * k; const slot = Math.max(w + 14, 50); items.push({ r, c, x: x + slot / 2, slot }); x += slot; }
+  const W = Math.max(x + 18, box.clientWidth);
+  if (W > x + 18) { const pad = (W - x - 18) / 2; items.forEach((it) => { it.x += pad; }); }
+  const grid = [];
+  for (let m = 0; m <= maxH; m += 25) grid.push(`<line x1="0" x2="${W}" y1="${y0 - m * k}" y2="${y0 - m * k}" stroke="var(--line)" stroke-width="1" ${m ? 'stroke-dasharray="2 5"' : ''}/>`);
+  const lib = 93;
+  grid.push(`<line x1="0" x2="${W}" y1="${y0 - lib * k}" y2="${y0 - lib * k}" stroke="var(--target)" stroke-width="1.2" stroke-dasharray="7 5" opacity="0.8"/>`);
+  const labels = items.map((it, i) => {
+    const row = i % 2, ly = y0 + 22 + row * 22, sel = it.r.id === S.pick;
+    return `<line x1="${it.x}" x2="${it.x}" y1="${y0 + 4}" y2="${ly - 13}" stroke="var(--line)"/>` +
+      `<text x="${it.x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${sel ? 800 : 600}" fill="${sel ? 'var(--ink)' : 'var(--ink2)'}">${esc(it.r.name)}</text>`;
+  }).join('');
+  const rockets = items.map((it) => `<g class="rk" data-id="${it.r.id}" tabindex="0" role="button" aria-label="${esc(it.r.name)}, ${esc(F.len(it.c.h))} tall">` +
+    `<rect class="hit" x="${it.x - it.slot / 2}" y="${top - 10}" width="${it.slot}" height="${plotH + 60}" fill="transparent" rx="8" ${it.r.id === S.pick ? 'stroke="var(--burn)" stroke-width="2" stroke-dasharray="3 4"' : ''}/>` +
+    rocketSVG(it.c, it.x, y0, k, { mark: it.r.id === S.pick }) + '</g>').join('');
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Rockets drawn to scale">${grid.join('')}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink3)" stroke-width="1.5"/>${rockets}${labels}</svg>`;
+  // the fixed ruler on the left
+  let ax = '';
+  for (let m = 0; m <= maxH; m += 25) ax += `<text x="38" y="${y0 - m * k + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${us() ? comma(m * 3.28084) : m}</text>`;
+  ax += `<text x="38" y="${top - 8}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink2)">${us() ? 'ft' : 'm'}</text>`;
+  axis.innerHTML = `<svg width="44" height="${H}" aria-hidden="true">${ax}</svg>`;
+  $('#lu-lib').textContent = `Dashed green line: the Statue of Liberty, ${us() ? '305 ft' : '93 m'} from ground to torch.`;
+  $('#lu-hint').hidden = W <= box.clientWidth + 4;
+  for (const g of $$('.rk', box)) {
+    const r = FAM[g.dataset.id], c = cur(r);
+    g.addEventListener('click', () => { S.pick = r.id; renderLineup(); });
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.pick = r.id; renderLineup(); $(`.rk[data-id="${r.id}"]`)?.focus(); } });
+    g.addEventListener('mousemove', (e) => showTip(`<b>${esc(r.name)}</b>${esc(r.cfg.length > 1 ? c.name : r.maker)}<br>${esc(F.len(c.h))} tall · ${esc(F.thrust(c.thrust))}<br>${c.pay.LEO ? 'Low orbit: ' + esc(F.pay(c.pay.LEO)) : c.pay.GTO ? 'Transfer orbit: ' + esc(F.pay(c.pay.GTO)) : ''}`, e));
+    g.addEventListener('mouseleave', hideTip);
+  }
+  renderDetail();
+}
+const ALLC = () => ROCKETS.map(cur);
+function rankOf(val, key) { const vals = ALLC().map(key).filter((v) => v != null).sort((a, b) => b - a); return vals.indexOf(val) + 1; }
+const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+function fact(label, val, txt, key, small) {
+  const vals = ALLC().map(key).filter((v) => v != null), max = Math.max(...vals);
+  const pct = val != null && max ? Math.max(2, (val / max) * 100) : 0;
+  const rk = val != null ? `${ordinal(rankOf(val, key))} of ${vals.length}` : small || '';
+  return `<div class="fact"><span>${label}</span><b>${txt}</b><div class="meter"><i style="width:${pct}%"></i></div><small>${esc(rk)}</small></div>`;
+}
+function renderDetail() {
+  const r = FAM[S.pick], c = cur(r), el = $('#lu-detail');
+  const t = twrOf(c);
+  const cfgChips = r.cfg.length > 1 ? `<div class="label" style="margin-top:14px">Versions</div><div class="chips">${r.cfg.map((x) => `<button class="chip" data-cfg="${x.id}" aria-pressed="${x === c}">${esc(x.name)}</button>`).join('')}</div>` : '';
+  el.innerHTML = `<div class="panel detail">
+      <h2>${esc(r.name)}</h2>
+      <div class="meta">${pill(r)}<span>${esc(r.maker)} · ${esc(r.country)}</span><span>${esc(r.stx)}</span></div>
+      <p class="blurb">${esc(r.blurb)}</p>
+      <ul class="stages">${r.stages.map((s) => `<li>${propChip(s[2])}<span><b>${esc(s[0])}</b>: ${esc(s[1])}${PROP[s[2]] ? ', ' + PROP[s[2]].name.toLowerCase() : ''}</span></li>`).join('')}</ul>
+      ${cfgChips}
+      <div class="row-acts"><button id="d-cmp">${S.cmp.some((e) => e.split(':')[0] === r.id) ? 'In the comparison' : 'Add to Compare'}</button>${r.cfg.length > 1 ? '<button id="d-cfg">Open in Configure</button>' : ''}<button id="d-orb" class="quiet">Payload by orbit</button></div>
+    </div>
+    <div class="panel">
+      <div class="facts">
+        ${fact('Height', c.h, est(c, 'h') + F.len(c.h), (x) => x.h)}
+        ${fact('Liftoff mass', c.mass, est(c, 'mass') + F.mass(c.mass), (x) => x.mass, 'not published')}
+        ${fact('Liftoff thrust', c.thrust, est(c, 'thrust') + F.thrust(c.thrust), (x) => x.thrust, 'not published')}
+        ${fact('Thrust ÷ weight', t, F.twr(t), twrOf, 'needs the mass')}
+        ${fact('To low orbit', c.pay.LEO ?? null, F.pay(c.pay.LEO), (x) => x.pay.LEO ?? null, 'no figure published')}
+        ${fact('To transfer orbit', c.pay.GTO ?? null, F.pay(c.pay.GTO), (x) => x.pay.GTO ?? null, 'no figure published')}
+        ${fact('Toward the Moon', c.pay.TLI ?? null, F.pay(c.pay.TLI), (x) => x.pay.TLI ?? null, 'no figure published')}
+        <div class="fact"><span>Flights</span><b style="font-size:16px;white-space:normal">${esc(r.flights)}</b><small>${esc(r.reuse)}</small></div>
+      </div>
+      <p class="note" style="margin-top:12px">${r.cfg.length > 1 ? 'Shown: <b>' + esc(c.name) + '</b>. ' : ''}${esc(c.note || '')} ${c.est.length ? '≈ marks a figure worked out from published parts rather than published itself.' : ''}</p>
+    </div>`;
+  for (const b of $$('[data-cfg]', el)) b.addEventListener('click', () => { S.sel[r.id] = b.dataset.cfg; renderLineup(); });
+  $('#d-cmp', el).addEventListener('click', () => { if (!S.cmp.some((e) => e.split(':')[0] === r.id)) { S.cmp = [...S.cmp.slice(-3), r.id + ':' + c.id]; } go('compare'); });
+  $('#d-cfg', el)?.addEventListener('click', () => { S.fam = r.id; S.cfg = c.id; go('configure'); });
+  $('#d-orb', el).addEventListener('click', () => { S.hi = r.id; S.orbit = c.pay.LEO ? 'LEO' : Object.keys(c.pay)[0]; go('orbits'); });
+}
+
+/* ---------- Compare ---------- */
+const parsePick = (e) => { const [f, id] = e.split(':'); const r = FAM[f]; return { r, c: id ? cfgOf(r, id) : cur(r) }; };
+function renderCompare() {
+  const picks = S.cmp.map(parsePick);
+  const pk = $('#cmp-picks');
+  pk.innerHTML = picks.map((p, i) => `<div class="pick"><b>${esc(p.r.name)}</b>${p.r.cfg.length > 1 ? `<select data-i="${i}" aria-label="Version of ${esc(p.r.name)}">${p.r.cfg.map((c) => `<option value="${c.id}" ${c === p.c ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}<button class="icon" data-rm="${i}" aria-label="Remove ${esc(p.r.name)}" ${picks.length <= 2 ? 'disabled' : ''}>✕</button></div>`).join('') +
+    (picks.length < 4 ? `<select id="cmp-add" aria-label="Add a rocket"><option value="">Add a rocket…</option>${ROCKETS.filter((r) => !picks.some((p) => p.r === r)).map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>` : '<span class="note">Four at most: remove one to add another.</span>');
+  for (const s of $$('select[data-i]', pk)) s.addEventListener('change', () => { S.cmp[+s.dataset.i] = picks[+s.dataset.i].r.id + ':' + s.value; renderCompare(); });
+  for (const b of $$('[data-rm]', pk)) b.addEventListener('click', () => { S.cmp.splice(+b.dataset.rm, 1); renderCompare(); });
+  $('#cmp-add', pk)?.addEventListener('change', (e) => { if (e.target.value) { S.cmp.push(e.target.value); renderCompare(); } });
+  drawCompare(picks);
+  // the table
+  const n = picks.length;
+  const rows = [
+    ['Height', (p) => p.c.h, (p) => est(p.c, 'h') + F.len(p.c.h)],
+    ['Liftoff mass', (p) => p.c.mass, (p) => est(p.c, 'mass') + F.mass(p.c.mass)],
+    ['Liftoff thrust', (p) => p.c.thrust, (p) => est(p.c, 'thrust') + F.thrust(p.c.thrust)],
+    ['Thrust ÷ weight at liftoff', (p) => twrOf(p.c), (p) => F.twr(twrOf(p.c)), 'Above 1 or it cannot leave the pad'],
+    ['To low orbit', (p) => p.c.pay.LEO ?? null, (p) => F.pay(p.c.pay.LEO)],
+    ['To transfer orbit', (p) => p.c.pay.GTO ?? null, (p) => F.pay(p.c.pay.GTO)],
+    ['Toward the Moon', (p) => p.c.pay.TLI ?? null, (p) => F.pay(p.c.pay.TLI)],
+    ['Share of liftoff mass reaching low orbit', (p) => (p.c.pay.LEO && p.c.mass ? p.c.pay.LEO / p.c.mass : null), (p) => (p.c.pay.LEO && p.c.mass ? F.pct(p.c.pay.LEO / p.c.mass) : '–'), 'The rest is propellant and structure']
+  ];
+  const head = `<div class="crow" style="--n:${n}"><span></span>${picks.map((p) => `<span class="chead">${esc(p.r.name)}<small class="note" style="display:block;font-weight:600">${esc(p.r.cfg.length > 1 ? p.c.name : statusLabel[p.r.st])}</small></span>`).join('')}</div>`;
+  const body = rows.map(([label, val, txt, hint]) => {
+    const vals = picks.map(val), max = Math.max(...vals.filter((v) => v != null));
+    return `<div class="crow" style="--n:${n}"><span>${label}${hint ? `<small class="note" style="display:block;font-weight:500">${hint}</small>` : ''}</span>${picks.map((p, i) => { const v = vals[i]; return `<div class="cell ${v != null && v === max ? 'top' : ''}"><b>${esc(txt(p))}</b><div class="meter"><i style="width:${v != null && max > 0 ? Math.max(2, v / max * 100) : 0}%"></i></div></div>`; }).join('')}</div>`;
+  }).join('');
+  const kinds = `<div class="crow" style="--n:${n}"><span>What it burns</span>${picks.map((p) => `<div class="cell legend" style="flex-direction:column;align-items:flex-start;gap:2px">${[...new Set(p.r.stages.map((s) => s[2]).filter((k) => PROP[k]))].map((k) => `<span>${propChip(k)}${PROP[k].name}</span>`).join('')}</div>`).join('')}</div>`;
+  const misc = `<div class="crow" style="--n:${n}"><span>Stages</span>${picks.map((p) => `<div class="cell"><b>${p.c.stages}</b><small>${p.c.b ? p.c.b + ' strap-on boosters' : p.c.cores ? p.c.cores + ' cores side by side' : p.c.draw.boosters ? (p.c.draw.boosters.d >= p.c.draw.segs[0][1] * 0.9 ? p.c.draw.boosters.n + ' side cores' : p.c.draw.boosters.n + ' strap-ons') : 'no boosters'}</small></div>`).join('')}</div>` +
+    `<div class="crow" style="--n:${n}"><span>Reuse</span>${picks.map((p) => `<div class="cell"><small style="font-size:14px;color:var(--ink)">${esc(p.r.reuse)}</small></div>`).join('')}</div>` +
+    `<div class="crow" style="--n:${n}"><span>Flying</span>${picks.map((p) => `<div class="cell">${pill(p.r)}<small>since ${p.r.first}. ${esc(p.r.flights)}</small></div>`).join('')}</div>`;
+  $('#cmp-table').innerHTML = head + body + kinds + misc;
+  $('#cmp-insights').innerHTML = insights(picks).map((s) => `<li>${s}</li>`).join('');
+}
+function drawCompare(picks) {
+  const box = $('#cmp-fig'), W = box.clientWidth || 600, H = box.clientHeight || 360;
+  const top = 18, bottom = 50, plotH = H - top - bottom;
+  const maxH = Math.max(...picks.map((p) => p.c.h)) * 1.04, totalW = picks.reduce((a, p) => a + widthOf(p.c.draw), 0);
+  const k = Math.min(plotH / maxH, (W * 0.8) / (totalW + picks.length * 4)), y0 = top + plotH;
+  const colW = W / picks.length;
+  let s = '';
+  for (let m = 0; m <= maxH; m += 25) s += `<line x1="0" x2="${W}" y1="${y0 - m * k}" y2="${y0 - m * k}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/><text x="4" y="${y0 - m * k - 4}" font-size="12" fill="var(--ink3)">${us() ? comma(m * 3.28084) + ' ft' : m + ' m'}</text>`;
+  const fs = colW < 110 ? 12 : 14;
+  picks.forEach((p, i) => { const x = colW * (i + 0.5); s += rocketSVG(p.c, x, y0, k) + `<text x="${x}" y="${y0 + 22}" text-anchor="middle" font-size="${fs}" font-weight="750" fill="var(--ink)">${esc(p.r.name)}</text><text x="${x}" y="${y0 + 40}" text-anchor="middle" font-size="12.5" fill="var(--ink2)">${esc(F.len(p.c.h))}</text>`; });
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="The rockets side by side, to scale"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink3)" stroke-width="1.5"/>${s}</svg>`;
+}
+function insights(picks) {
+  const out = [], name = (p) => `<b>${esc(p.r.name)}</b>`;
+  const th = picks.filter((p) => p.c.thrust).sort((a, b) => b.c.thrust - a.c.thrust);
+  if (th.length > 1) out.push(`${name(th[0])} makes ${(th[0].c.thrust / th[th.length - 1].c.thrust).toFixed(1)} times the liftoff thrust of ${name(th[th.length - 1])}.`);
+  const eff = picks.filter((p) => p.c.pay.LEO && p.c.mass).map((p) => ({ p, e: p.c.pay.LEO / p.c.mass })).sort((a, b) => b.e - a.e);
+  if (eff.length > 1) out.push(`For every 100 t on the pad, ${name(eff[0].p)} puts ${(eff[0].e * 100).toFixed(1)} t into low orbit, ${name(eff[eff.length - 1].p)} ${(eff[eff.length - 1].e * 100).toFixed(1)} t. Most of any rocket is propellant.`);
+  const tw = picks.filter((p) => twrOf(p.c)).sort((a, b) => twrOf(b.c) - twrOf(a.c));
+  if (tw.length > 1) out.push(`${name(tw[tw.length - 1])} leaves the pad with the least spare thrust (${F.twr(twrOf(tw[tw.length - 1].c))} its weight), so it accelerates slowest at first; ${name(tw[0])} has the most (${F.twr(twrOf(tw[0].c))}).`);
+  const n1 = picks.find((p) => p.r.id === 'n1'), sv = picks.find((p) => p.r.id === 'saturn5');
+  if (n1 && sv) out.push(`${name(n1)} out-thrust ${name(sv)} by a third, yet all four of its launches failed: the 30 first-stage engines had to work in step.`);
+  const moon = picks.filter((p) => p.c.pay.TLI);
+  if (moon.length && moon.length < picks.length) out.push(`Published Moon figures: ${moon.map((p) => `${name(p)} ${F.pay(p.c.pay.TLI)}`).join(', ')}.`);
+  return out.slice(0, 4);
+}
+
+/* ---------- Orbits ---------- */
+function bestFor(r, key) { let b = null; for (const c of r.cfg) if (c.pay[key] != null && (!b || c.pay[key] > b.pay[key])) b = c; return b; }
+function renderOrbits() {
+  const o = ORBITS.find((x) => x.id === S.orbit);
+  $('#orb-key').innerHTML = ORBITS.map((x) => `<button data-o="${x.id}" aria-pressed="${x.id === S.orbit}">${esc(x.short)}</button>`).join('');
+  for (const b of $$('#orb-key button')) b.addEventListener('click', () => { S.orbit = b.dataset.o; renderOrbits(); });
+  drawOrbits();
+  $('#orb-info').innerHTML = `<h2 style="font-size:26px;letter-spacing:-.02em;line-height:1.1">${esc(o.name)}</h2>
+    <div class="facts" style="margin-top:12px">
+      <div class="fact"><span>Height</span><b style="font-size:16px;white-space:normal">${esc(o.alt)}</b></div>
+      <div class="fact"><span>Speed</span><b style="font-size:16px;white-space:normal">${esc(o.speed)}</b></div>
+      <div class="fact"><span>Once round</span><b style="font-size:16px;white-space:normal">${esc(o.period)}</b></div>
+      <div class="fact"><span>Delta-v from the ground</span><b>≈ ${o.dv} km/s</b><small>${o.past ? '+' + o.past + ' km/s beyond low orbit' : 'including losses on the way up'}</small></div>
+    </div>
+    <p style="margin-top:12px">${esc(o.what)}</p>`;
+  // who can take the most there
+  const rows = ROCKETS.map((r) => ({ r, c: bestFor(r, S.orbit) })).filter((x) => x.c).sort((a, b) => b.c.pay[S.orbit] - a.c.pay[S.orbit]);
+  const max = rows.length ? rows[0].c.pay[S.orbit] : 1;
+  $('#orb-who-h').textContent = rows.length ? o.most + ': published figures' : 'No published figures';
+  const nShow = S.orbAll ? rows.length : 8;
+  $('#orb-all').hidden = rows.length <= 8;
+  $('#orb-all').textContent = S.orbAll ? 'Show fewer' : `Show all ${rows.length}`;
+  $('#orb-who').innerHTML = rows.slice(0, nShow).map(({ r, c }) => `<div class="brow ${r.id === S.hi ? 'hot' : ''}" data-id="${r.id}" style="cursor:pointer"><span><b style="text-align:left;font-weight:700">${esc(r.name)}</b><small>${esc(r.cfg.length > 1 ? c.name : statusLabel[r.st])}</small></span><span class="track"><i style="width:${Math.max(1, c.pay[S.orbit] / max * 100)}%"></i></span><b>${esc(F.pay(c.pay[S.orbit]))}</b></div>`).join('') || '<p class="small">No rocket in the atlas publishes a figure for this orbit.</p>';
+  for (const row of $$('#orb-who .brow')) row.addEventListener('click', () => { S.hi = row.dataset.id; renderOrbits(); });
+  // the payload cliff
+  const sel = $('#orb-hi');
+  const cands = ROCKETS.map((r) => ({ r, c: cliffCfg(r) })).filter((x) => x.c);
+  sel.innerHTML = cands.map(({ r }) => `<option value="${r.id}" ${r.id === S.hi ? 'selected' : ''}>${esc(r.name)}</option>`).join('');
+  if (!cands.some((x) => x.r.id === S.hi)) S.hi = 'falconheavy';
+  sel.value = S.hi;
+  drawCliff(cands);
+}
+function cliffCfg(r) {
+  let best = null;
+  for (const c of r.cfg) { const n = ['GTO', 'TLI', 'MARS'].filter((k) => c.pay[k]).length; if (c.pay.LEO && n && (!best || n > best.n || (n === best.n && c.pay.LEO > best.c.pay.LEO))) best = { c, n }; }
+  return best ? best.c : null;
+}
+function drawOrbits() {
+  const box = $('#orb-fig'), W = box.clientWidth || 600, H = box.clientHeight || 480;
+  const narrow = W < 520, cx = W * 0.44, cy = H * 0.56, R = Math.min(W, H) * 0.075;
+  const rLEO = R * 1.28, rMEO = R * 2.4, rGEO = Math.min(W * 0.36, H * 0.4);
+  const sel = S.orbit, col = (id) => (id === sel ? 'var(--burn)' : 'var(--ink3)'), wd = (id) => (id === sel ? 3.2 : 1.6);
+  const a = (rLEO + rGEO) / 2, c = a - rLEO, bb = Math.sqrt(rLEO * rGEO);
+  const orb = (id, d, extra = '') => `<g class="orb" data-o="${id}" tabindex="0" role="button" aria-label="${esc(ORBITS.find((o) => o.id === id).name)}"><path d="${d}" fill="none" stroke="transparent" stroke-width="16"/><path d="${d}" fill="none" stroke="${col(id)}" stroke-width="${wd(id)}" ${extra}/></g>`;
+  const circ = (r) => `M${cx - r},${cy} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0`;
+  const mx = W - 18 - R * 0.32, my = H * 0.13;
+  let s = '';
+  s += orb('GEO', circ(rGEO));
+  s += orb('GTO', `M${cx + rLEO},${cy} A${a},${bb} 0 1,1 ${cx + rLEO - 2 * a},${cy} A${a},${bb} 0 1,1 ${cx + rLEO},${cy}`, 'stroke-dasharray="6 5"');
+  s += orb('SSO', `M${cx},${cy - rLEO * 1.08} A${rLEO * 0.32},${rLEO * 1.08} 0 1,0 ${cx},${cy + rLEO * 1.08} A${rLEO * 0.32},${rLEO * 1.08} 0 1,0 ${cx},${cy - rLEO * 1.08}`);
+  s += orb('TLI', `M${cx},${cy + rLEO} C${cx + rGEO * 0.9},${cy + rLEO * 1.6} ${mx - 60},${my + 110} ${mx - 14},${my + 14}`);
+  s += orb('MARS', `M${cx - rLEO * 0.7},${cy - rLEO * 0.75} C${cx - rGEO * 0.4},${cy - rGEO * 1.2} ${W * 0.1},${H * 0.02} ${W * 0.04},${H * 0.03}`, 'marker-end="url(#arr)"');
+  s += `<circle cx="${cx}" cy="${cy}" r="${rMEO}" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="2 4"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--earth)"/><path d="M${cx - R * 0.55},${cy - R * 0.35} q${R * 0.3},${-R * 0.35} ${R * 0.6},${-R * 0.1} q${R * 0.1},${R * 0.35} ${-R * 0.25},${R * 0.4} q${-R * 0.3},${R * 0.05} ${-R * 0.35},${-R * 0.3}Z M${cx + R * 0.1},${cy + R * 0.2} q${R * 0.4},${-R * 0.1} ${R * 0.5},${R * 0.3} q${-R * 0.1},${R * 0.35} ${-R * 0.45},${R * 0.25}Z" fill="var(--land)"/>`;
+  s += orb('LEO', circ(rLEO));
+  s += `<circle cx="${mx}" cy="${my}" r="${R * 0.32}" fill="var(--ink3)"/><text x="${mx - R * 0.5}" y="${my + 4}" text-anchor="end" font-size="13" fill="var(--ink2)">${narrow ? 'Moon' : 'Moon, 384,400 km away'}</text>`;
+  const lab = (x, y, t, id, anchor = 'start') => `<text x="${x}" y="${y}" font-size="13.5" font-weight="${id === sel ? 800 : 600}" fill="${id === sel ? 'var(--ink)' : 'var(--ink2)'}" text-anchor="${anchor}">${t}</text>`;
+  s += lab(cx + rLEO + 6, cy - 6, 'Low orbit', 'LEO');
+  s += lab(cx, cy - rLEO * 1.08 - 8, 'Sun-synchronous', 'SSO', 'middle');
+  s += lab(cx + rLEO - a, cy + bb + 18, 'Transfer orbit', 'GTO', 'middle');
+  s += lab(cx + rGEO * 0.72, cy + rGEO * 0.72 + 16, 'Geostationary', 'GEO');
+  if (!narrow) s += lab(cx + rMEO * 0.72 + 6, cy - rMEO * 0.72, 'GPS satellites', 'none');
+  s += lab(narrow ? mx : mx - 40, narrow ? my + 46 : my + 90, 'To the Moon', 'TLI', 'end');
+  s += lab(W * 0.04, H * 0.03 + 30, 'To Mars', 'MARS');
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Diagram of the main orbits, not to scale"><defs><marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col('MARS')}"/></marker></defs>${s}</svg>`;
+  for (const g of $$('.orb', box)) { const pickO = () => { S.orbit = g.dataset.o; renderOrbits(); }; g.addEventListener('click', pickO); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickO(); } }); }
+}
+function drawCliff(cands) {
+  const box = $('#orb-cliff'), W = box.clientWidth || 600, H = box.clientHeight || 300;
+  const keys = ['LEO', 'GTO', 'TLI', 'MARS'], names = W < 520 ? ['Low', 'Transfer', 'Moon', 'Mars'] : ['Low orbit', 'Transfer orbit', 'Toward the Moon', 'Toward Mars'];
+  const L = 48, R = W < 520 ? 24 : 120, T = 28, B = 34, pw = W - L - R, ph = H - T - B;
+  const X = (i) => L + (i / 3) * pw, Yv = (v) => T + ph - v * ph;
+  let s = '';
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) s += `<line x1="${L}" x2="${L + pw}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Yv(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${v * 100}%</text>`;
+  keys.forEach((k, i) => { s += `<text x="${X(i)}" y="${H - 10}" text-anchor="${i === 0 ? 'start' : i === 3 ? 'end' : 'middle'}" font-size="12.5" fill="var(--ink2)">${names[i]}</text>`; });
+  const line = (c, hot) => { const pts = keys.map((k, i) => (c.pay[k] != null ? [X(i), Yv(c.pay[k] / c.pay.LEO), k] : null)).filter(Boolean); return { pts, d: pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ',' + p[1]).join(' ') }; };
+  const hiC = cands.find((x) => x.r.id === S.hi);
+  for (const { r, c } of cands) if (r.id !== S.hi) { const l = line(c); s += `<path d="${l.d}" fill="none" stroke="var(--ink3)" stroke-width="1.6" opacity="0.6"/>` + l.pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--ink3)" opacity="0.7" data-tip="${esc(r.name)}: ${esc(ORB_NAME[p[2]])} ${esc(F.pay(c.pay[p[2]]))} (${Math.round(c.pay[p[2]] / c.pay.LEO * 100)}% of low orbit)"/>`).join(''); }
+  if (hiC) { const l = line(hiC.c); s += `<path d="${l.d}" fill="none" stroke="var(--burn)" stroke-width="3"/>` + l.pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--burn)" stroke="var(--panel)" stroke-width="2" data-tip="${esc(hiC.r.name)}: ${esc(ORB_NAME[p[2]])} ${esc(F.pay(hiC.c.pay[p[2]]))}"/>` + (W >= 520 ? `<text x="${p[0] + (p[2] === 'MARS' ? 10 : 8)}" y="${p[1] - 9}" font-size="12.5" font-weight="700" fill="var(--ink)">${esc(F.pay(hiC.c.pay[p[2]]))}</text>` : '')).join(''); const last = l.pts[l.pts.length - 1]; if (W >= 520) s += `<text x="${last[0] + 10}" y="${last[1] + 16}" font-size="13" font-weight="800" fill="var(--ink)">${esc(hiC.r.name)}</text>`; }
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Payload to each destination as a share of payload to low orbit">${s}</svg>`;
+  for (const c of $$('circle[data-tip]', box)) { c.addEventListener('mousemove', (e) => showTip(esc(c.dataset.tip), e)); c.addEventListener('mouseleave', hideTip); }
+  // the finding, worked out from the data
+  const ratio = (kind) => { const v = cands.filter(({ r, c }) => c.pay.GTO && r.stages[r.stages.length - 1][2] === kind).map(({ c }) => c.pay.GTO / c.pay.LEO); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
+  const rh = ratio('h'), rk = ratio('k');
+  $('#orb-find').innerHTML = rh && rk ? `Rockets whose top stage burns <b>hydrogen</b> keep about ${Math.round(rh * 100)}% of their low-orbit payload when they go on to transfer orbit; those with a <b>kerosene</b> top stage keep about ${Math.round(rk * 100)}%. Hydrogen's higher exhaust speed pays off most on the long final push.` : '';
+}
+
+/* ---------- Configure ---------- */
+const WHY = {
+  atlas5: 'Solid boosters add their thrust at the start, when the rocket is heaviest and slowest and gravity steals the most. But each one is 49 t more to carry, and the core hauls the empty casings until they drop, so every extra booster adds a little less than the one before. The 5 m fairing (the 5xx versions) holds bigger satellites but weighs more, so a 501 carries less than a 401.',
+  vulcan: 'Two to four boosters adds 5.6 t to low orbit; four to six adds only 2.6 t. The gain to transfer orbit holds up better (3.3 t, then 2.7 t), because boosters help most on high-energy trips that need every bit of speed.',
+  ariane6: 'The two extra P120C boosters on Ariane 64 more than double what reaches low orbit (21.65 t against 10.35 t) and lift about 2.6 times as much to transfer orbit. Core and upper stage are the same; the boosters do the heavy lifting in the first two and a quarter minutes.',
+  delta4: 'Two ways to grow: strap on solid motors (Medium+) or strap on whole extra cores (Heavy). A bigger fairing and upper stage cost payload: compare Medium+ (4,2) with (5,2). Three hydrogen cores lift three times as much as one.',
+  h3: 'H3-30 drops the boosters and adds a third main engine, the cheapest way to fly modest payloads. Two boosters about double what reaches transfer orbit; four add another 60%.',
+  h2a: 'Two extra SRB-A boosters raise transfer-orbit payload from 4.1 t to 6.0 t, nearly half as much again.',
+  cz3: 'The cleanest booster experiment in the atlas: the same core and upper stages with none, two or four boosters. Transfer-orbit payload goes 2.6 t, 3.8 t, 5.5 t.',
+  pslv: 'PSLV\'s strap-ons are small, so gains come in steps: 1.10 t to sun-synchronous orbit with none, 1.26 t with two, 1.52 t with four, 1.75 t with six bigger XL boosters, two of which light in the air.',
+  soyuz2: 'Without its four boosters (the 2.1v, which also used a different main engine) only 2.85 t reaches orbit; with them, 8.2 t. The small Fregat stage on top then unlocks high orbits: about 3 t to transfer orbit.',
+  angara: 'The same module, one or five times. Five modules give about six times the low-orbit payload, because the four outer modules drop away when empty and the core flies on lighter.',
+  cz5: 'Without an upper stage, Long March 5B can reach only low orbit, but it carries 25 t there. Add the hydrogen upper stage and the same rocket reaches transfer orbit (14 t), the Moon (9.4 t) and Mars (6 t). The YZ-2 stage adds burns hours later, straight into geostationary orbit.',
+  cz10: 'Long March 10 is to 10A what Falcon Heavy is to Falcon 9: two extra first stages strapped alongside. Low-orbit payload grows from 18 t to 70 t, and a third stage reaches the Moon.',
+  saturn5: 'Saturn V needed its third stage for the Moon, not for Earth orbit. Skylab, a station of about 77 t, flew on just the first two stages in 1973. Try removing the third stage in the Physics lab.',
+  sls: 'A bigger upper stage is the cheapest way to send more to the Moon: the Exploration Upper Stage would have raised Moon payload from 27 t to about 38 t with a crew. NASA cancelled it in 2026 and plans to use a Centaur V upper stage after Artemis III.',
+  newglenn: 'Two ways to grow: more engines (9×4 has nine BE-4s and four BE-3Us, for over 70 t to low orbit) and a third stage (GS3) for high-energy trips: 14 t straight to geostationary orbit, 20 t toward the Moon.',
+  falcon9: 'Landing needs fuel kept back for the burns that slow and steer the booster, plus legs and grid fins. Flying back to the pad needs the most, because the booster must reverse its sideways speed. That fuel is payload the rocket cannot carry.',
+  falconheavy: 'Recovering all three cores cuts transfer-orbit payload from 26.7 t to about 8 t, under a third. Many missions land just the two side boosters, which costs less.',
+  proton: 'Proton-M\'s three stages take 23 t to low orbit. The Briz-M fourth stage then burns several times over hours to raise a satellite to transfer or geostationary orbit.',
+  zq3: 'Recovering the booster costs about a third of the low-orbit payload: 8.0 t against 11.8 t.',
+  neutron: 'The same trade as Falcon 9: 8.5 t if the booster flies home, 13 t if it lands on a ship, 15 t if it is thrown away.',
+  ariane5: 'Swapping the upper stage changed the job: the hydrogen ECA was built for transfer orbit; the storable, restartable ES delivered heavy ATV cargo ships to the space station.',
+  electron: 'A tiny rocket can still reach the Moon if the payload is tiny: the Photon stage spent days raising CAPSTONE\'s orbit before a final push.'
+};
+function renderConfigure() {
+  const fams = ROCKETS.filter((r) => r.cfg.length > 1);
+  if (!FAM[S.fam] || FAM[S.fam].cfg.length < 2) S.fam = 'atlas5';
+  const r = FAM[S.fam], c = cfgOf(r, S.cfg);
+  S.cfg = c.id;
+  $('#cfg-fams').innerHTML = fams.map((f) => `<button class="chip" data-f="${f.id}" aria-pressed="${f === r}">${esc(f.name)}</button>`).join('');
+  for (const b of $$('#cfg-fams .chip')) b.addEventListener('click', () => { S.fam = b.dataset.f; S.cfg = DEF[S.fam] || FAM[S.fam].cfg[0].id; renderConfigure(); });
+  $('#cfg-opts').innerHTML = r.cfg.map((x) => `<button data-c="${x.id}" aria-pressed="${x === c}">${esc(x.name.replace(r.name + ' ', ''))}</button>`).join('');
+  for (const b of $$('#cfg-opts button')) b.addEventListener('click', () => { S.cfg = b.dataset.c; renderConfigure(); });
+  // drawing, at the scale of the tallest version so the change is visible
+  const box = $('#cfg-draw'), W = box.clientWidth || 300, H = box.clientHeight || 460;
+  const maxH = Math.max(...r.cfg.map((x) => x.h)), maxW = Math.max(...r.cfg.map((x) => widthOf(x.draw)));
+  const k = Math.min((H - 70) / maxH, (W - 40) / maxW), y0 = H - 40;
+  const tv = c.draw.boosters || c.draw.pods ? `<g transform="translate(${W - 92},10)"><rect width="84" height="104" rx="12" fill="var(--soft)"/>${topView(c, 72).replace('<svg ', '<svg x="6" y="6" ')}<text x="42" y="96" text-anchor="middle" font-size="11.5" fill="var(--ink2)">from above</text></g>` : '';
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(c.name)} drawn to scale"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink3)" stroke-width="1.5"/>${rocketSVG(c, W / 2 - (tv ? 30 : 0), y0, k)}<text x="${W / 2 - (tv ? 30 : 0)}" y="${y0 + 24}" text-anchor="middle" font-size="14" font-weight="750" fill="var(--ink)">${esc(c.name)}</text>${tv}</svg>`;
+  // numbers and what changed
+  const base = c.b != null ? r.cfg.filter((x) => x.b != null && x.fair === c.fair && x.id !== 'n22').sort((p, q) => p.b - q.b)[0] || r.cfg[0] : r.cfg[0];
+  const delta = (k2) => { const a = base.pay[k2], b = c.pay[k2]; if (b == null) return '<small>no published figure</small>'; if (c === base || a == null) return '<small>&nbsp;</small>'; const d = b - a; return `<small class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '+' : '−'}${esc(F.pay(Math.abs(d)))} vs ${esc(base.name.replace(r.name + ' ', ''))}</small>`; };
+  const keys = ORB_KEYS.filter((k2) => r.cfg.some((x) => x.pay[k2] != null));
+  $('#cfg-title').textContent = c.name;
+  $('#cfg-meta').innerHTML = `${pill(r)}${c.dev ? '<span class="pill st-dev">' + (c.gone ? 'Cancelled' : 'Not yet flown') + '</span>' : ''}<span>${esc(F.thrust(c.thrust))} at liftoff · ${esc(F.mass(c.mass))}${twrOf(c) ? ' · thrust ÷ weight ' + F.twr(twrOf(c)) : ''}</span>`;
+  $('#cfg-nums').innerHTML = keys.map((k2) => `<div class="fact"><span>${ORB_NAME[k2]}</span><b>${esc(F.pay(c.pay[k2]))}</b>${delta(k2)}</div>`).join('');
+  $('#cfg-why').innerHTML = `${c.note ? '<p style="margin-bottom:8px"><b>' + esc(c.name) + ':</b> ' + esc(c.note) + '</p>' : ''}<p>${esc(WHY[r.id] || '')}</p>`;
+  drawFamilyChart(r, c, keys);
+}
+function drawFamilyChart(r, c, keys) {
+  const box = $('#cfg-chart'), W = box.clientWidth || 600, H = box.clientHeight || 300;
+  const boosterFam = ['atlas5', 'vulcan', 'h3', 'cz3', 'pslv'].includes(r.id);   // families whose versions differ only in strap-on count
+  let s = '';
+  const L = 52, Rm = 24, T = 18, B = 40, pw = W - L - Rm, ph = H - T - B;
+  if (boosterFam) {
+    // payload against the number of strap-on boosters; Atlas V splits by fairing
+    const group = r.cfg.filter((x) => x.b != null && (x.fair == null || x.fair === c.fair) && x.id !== 'n22');
+    const series = ['LEO', 'GTO', 'SSO'].filter((k2) => group.filter((x) => x.pay[k2] != null).length >= 2).slice(0, 2);
+    const nmax = Math.max(...group.map((x) => x.b)), vmax = Math.max(...group.flatMap((x) => series.map((k2) => x.pay[k2] || 0))) * 1.12;
+    const X = (n) => L + (nmax ? n / nmax : 0.5) * pw, Y = (v) => T + ph - (v / vmax) * ph;
+    const step = vmax > 20 ? 10 : vmax > 8 ? 2 : vmax > 3 ? 1 : 0.5;
+    for (let v = 0; v <= vmax; v += step) s += `<line x1="${L}" x2="${L + pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${us() ? comma(v * 2.20462) + 'k' : trim(v, 1)}</text>`;
+    s += `<text x="${L - 8}" y="${T - 4}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink2)">${us() ? 'lb' : 't'}</text>`;
+    for (let n = 0; n <= nmax; n++) if (group.some((x) => x.b === n)) s += `<text x="${X(n)}" y="${H - 18}" text-anchor="middle" font-size="12.5" fill="var(--ink2)">${n}</text>`;
+    s += `<text x="${L + pw / 2}" y="${H - 2}" text-anchor="middle" font-size="12.5" font-weight="650" fill="var(--ink2)">strap-on boosters</text>`;
+    series.forEach((k2, si) => {
+      const pts = group.filter((x) => x.pay[k2] != null).sort((a, b) => a.b - b.b);
+      const color = si === 0 ? 'var(--ink)' : 'var(--earth)';
+      s += `<path d="${pts.map((x, i) => (i ? 'L' : 'M') + X(x.b) + ',' + Y(x.pay[k2])).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
+      pts.forEach((x, i) => {
+        const on = x === c;
+        s += `<circle cx="${X(x.b)}" cy="${Y(x.pay[k2])}" r="${on ? 7 : 5}" fill="${on ? 'var(--burn)' : color}" stroke="var(--panel)" stroke-width="2" data-tip="${esc(x.name)}: ${esc(ORB_NAME[k2])} ${esc(F.pay(x.pay[k2]))}"/>`;
+        if (i && W >= 420) { const p = pts[i - 1], d = x.pay[k2] - p.pay[k2]; s += `<text x="${(X(x.b) + X(p.b)) / 2}" y="${(Y(x.pay[k2]) + Y(p.pay[k2])) / 2 - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="${si === 0 ? 'var(--target-ink)' : 'var(--earth)'}">+${esc(F.pay(d))}</text>`; }
+      });
+      const last = pts[pts.length - 1];
+      if (W >= 420) s += `<text x="${X(last.b) - 4}" y="${Y(last.pay[k2]) + 20}" text-anchor="end" font-size="12.5" font-weight="750" fill="var(--ink)">${ORB_NAME[k2]}</text>`;
+    });
+    $('#cfg-chart-h').textContent = r.id === 'atlas5' ? `Payload against boosters, ${c.fair} m fairing: each booster adds less` : 'Payload against boosters: each pair adds less';
+  } else {
+    // payload to each destination for every version
+    const vmax = Math.max(...r.cfg.flatMap((x) => keys.map((k2) => x.pay[k2] || 0)));
+    const rowH = 22;
+    const lab = Math.min(170, W * 0.32);
+    let y = T;
+    for (const x of r.cfg) {
+      s += `<text x="0" y="${y + 12}" font-size="13" font-weight="${x === c ? 800 : 650}" fill="${x === c ? 'var(--ink)' : 'var(--ink2)'}">${esc(x.name.replace(r.name + ' ', '').slice(0, 34))}</text>`;
+      y += 18;
+      for (const k2 of keys) {
+        const v = x.pay[k2];
+        const w = v ? Math.max(2, (v / vmax) * (W - lab - 80)) : 0;
+        s += `<text x="12" y="${y + rowH * 0.62}" font-size="12" fill="var(--ink2)">${ORB_NAME[k2]}</text>`;
+        s += v ? `<rect x="${lab}" y="${y + 3}" width="${w}" height="${rowH - 8}" rx="4" fill="${x === c ? 'var(--burn)' : 'var(--ink3)'}" data-tip="${esc(x.name)}: ${esc(ORB_NAME[k2])} ${esc(F.pay(v))}"/><text x="${lab + w + 6}" y="${y + rowH * 0.62}" font-size="12.5" font-weight="700" fill="var(--ink)">${esc(F.pay(v))}</text>` : `<text x="${lab}" y="${y + rowH * 0.62}" font-size="12" fill="var(--ink3)">${x.pay.LEO && !x.pay.GTO && k2 !== 'LEO' && r.id === 'cz5' ? 'cannot reach' : '–'}</text>`;
+        y += rowH;
+      }
+      y += 8;
+    }
+    box.style.minHeight = Math.max(240, y + 10) + 'px';
+    $('#cfg-chart-h').textContent = 'Payload by destination, every version';
+  }
+  box.innerHTML = `<svg width="${W}" height="${Math.max(H, box.clientHeight)}" role="img" aria-label="Payload for each version">${s}</svg>`;
+  for (const el of $$('[data-tip]', box)) { el.addEventListener('mousemove', (e) => showTip(esc(el.dataset.tip), e)); el.addEventListener('mouseleave', hideTip); }
+}
+
+/* ---------- Physics lab ---------- */
+const P = window.RocketPhysics;
+let lab = null, labPristine = true, labJob = 0;
+function labLoad(id) {
+  const p = LAB_PRESETS[id];
+  lab = { preset: id, fairing: p.fairing, area: p.area, recover: 'none', bn: 0, bt: 'gem63', throttle: 0.6, stages: p.stages.map((s) => ({ ...s })) };
+  labPristine = true;
+}
+function labRocket(d) {
+  const st = d.stages.map((s) => ({ prop: s.prop, dry: s.dry, thrustSL: s.thrustSL * 1000, thrustVac: s.thrustVac * 1000, ispVac: s.isp }));
+  let boosters = null, area = d.area;
+  if (d.bn > 0) {
+    const bt = LAB_BOOSTERS[d.bt];
+    if (bt.core) { boosters = { ...st[0], n: d.bn, liquid: true, dry: st[0].dry * 1.06 }; area += d.bn * d.area; }
+    else { const tv = bt.prop * bt.isp * G0 / bt.burn; boosters = { n: d.bn, prop: bt.prop, dry: bt.gross - bt.prop, thrustVac: tv, thrustSL: tv * 0.9, ispVac: bt.isp }; area += d.bn * Math.PI * (bt.d / 2) ** 2; }
+  }
+  const rec = { none: [0, 0], ship: [0.08, 0.005], pad: [0.16, 0.005] }[d.recover];
+  return { stages: st, boosters, throttle: d.bt === 'core' && d.bn ? d.throttle : 1, fairing: d.fairing, area, landing: rec[0], landingDry: rec[1] * d.stages[0].prop };
+}
+/* Work runs in a background worker so the page stays responsive; if a worker cannot start, it runs here. */
+let worker = null;
+try {
+  const src = $('#physics-src').textContent + `\nself.onmessage = (e) => { const { id, rocket, targets, sweep } = e.data; const P = self.RocketPhysics;
+    const res = {}; for (const t of targets) { const b = P.best(rocket, t); res[t] = { payload: b.payload, kick: b.kick, f: b.flight ? { ok: b.flight.ok, why: b.flight.why, twr: b.flight.twr, m0: b.flight.m0, spent: b.flight.spent, gravity: b.flight.gravity, drag: b.flight.drag, t: b.flight.t, dvLeft: b.flight.dvLeft } : null }; }
+    self.postMessage({ id, kind: 'main', res });
+    if (sweep) for (const n of sweep.ns) { const r = JSON.parse(JSON.stringify(rocket)); if (sweep.base) { if (n === 0) r.boosters = null; else { r.boosters = Object.assign({}, sweep.base, { n }); r.area = sweep.area0 + n * sweep.areaEach; } }
+      const out = {}; for (const t of sweep.targets) out[t] = P.best(r, t, { steps: 11, keep: 2 }).payload; self.postMessage({ id, kind: 'sweep', n, out }); } };`;
+  worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+} catch (e) { worker = null; }
+const sweepData = {};
+function labCompute() {
+  const id = ++labJob, rocket = labRocket(lab), targets = ['LEO', 'GTO', 'TLI', 'MARS'];
+  const bt = LAB_BOOSTERS[lab.bt], maxN = bt.core ? 4 : 8;
+  const r1 = labRocket({ ...lab, bn: 1 });
+  const sweep = { ns: [...Array(maxN + 1).keys()], targets: ['LEO', 'GTO'], base: r1.boosters ? { ...r1.boosters, n: 1 } : null, area0: labRocket({ ...lab, bn: 0 }).area, areaEach: r1.area - labRocket({ ...lab, bn: 0 }).area };
+  sweepData.id = id; sweepData.points = {};
+  $('#lab-out').classList.add('busy');
+  if (worker) { worker.onmessage = (e) => { if (e.data.id !== labJob) return; if (e.data.kind === 'main') showLab(e.data.res, rocket); else { sweepData.points[e.data.n] = e.data.out; drawSweep(); } }; worker.postMessage({ id, rocket, targets, sweep }); }
+  else setTimeout(() => {
+    const res = {}; for (const t of targets) { const b = P.best(rocket, t); res[t] = { payload: b.payload, kick: b.kick, f: b.flight }; }
+    if (id === labJob) showLab(res, rocket);
+    let i = 0; const next = () => { if (id !== labJob || i >= sweep.ns.length) return; const n = sweep.ns[i++]; const r = JSON.parse(JSON.stringify(rocket)); if (n === 0) r.boosters = null; else if (sweep.base) { r.boosters = { ...sweep.base, n }; r.area = sweep.area0 + n * sweep.areaEach; } sweepData.points[n] = { LEO: P.best(r, 'LEO', { steps: 11, keep: 2 }).payload, GTO: P.best(r, 'GTO', { steps: 11, keep: 2 }).payload }; drawSweep(); setTimeout(next, 0); }; next();
+  }, 20);
+}
+function renderLab() {
+  if (!lab) labLoad('f9');
+  $('#lab-preset').value = lab.preset;
+  const st = $('#lab-stages');
+  st.innerHTML = lab.stages.map((s, i) => `<div class="srow"><i class="${PROP[s.k].css}"></i><div><div class="name">${esc(s.name)}</div><div class="sub">${i === 0 ? 'Lights on the pad' : 'Upper stage'} · Isp ${Math.round(s.isp)} s · structure ${F.pay(s.dry / 1000)}</div></div>
+      <select data-k="${i}" aria-label="Propellant for ${esc(s.name)}">${Object.entries(PROP).map(([k, p]) => `<option value="${k}" ${k === s.k ? 'selected' : ''}>${p.name}</option>`).join('')}</select>
+      <div class="full"><label class="field"><span>Propellant (t)</span><input type="number" min="0.1" step="any" data-p="${i}" value="${+(s.prop / 1000).toPrecision(4)}"></label><label class="field"><span>${i === 0 ? 'Thrust at liftoff (kN)' : 'Thrust (kN)'}</span><input type="number" min="1" step="any" data-t="${i}" value="${+(i === 0 ? s.thrustSL : s.thrustVac).toPrecision(4)}"></label></div></div>`).join('');
+  for (const el of $$('[data-k]', st)) el.addEventListener('change', () => { const s = lab.stages[+el.dataset.k], i = +el.dataset.k, q = LAB_PROP[el.value]; s.k = el.value; s.isp = i === 0 ? q.first : q.upper; s.dry = s.prop * (i === 0 ? q.dry1 : q.dryU); if (i === 0) s.thrustSL = s.thrustVac * q.sl; labChanged(); });
+  for (const el of $$('[data-p]', st)) el.addEventListener('change', () => { const s = lab.stages[+el.dataset.p], v = Math.max(0.1, +el.value || 0.1) * 1000; s.dry *= v / s.prop; s.prop = v; labChanged(); });
+  for (const el of $$('[data-t]', st)) el.addEventListener('change', () => { const s = lab.stages[+el.dataset.t], v = Math.max(1, +el.value || 1); if (+el.dataset.t === 0) { s.thrustVac *= v / s.thrustSL; s.thrustSL = v; } else { s.thrustSL = v; s.thrustVac = v; } labChanged(); });
+  $('#lab-rm').disabled = lab.stages.length < 2;
+  $('#lab-add').disabled = lab.stages.length > 4;
+  $('#lab-bn').textContent = lab.bn;
+  $('#lab-bt').value = lab.bt;
+  $('#lab-thr-row').hidden = !(lab.bt === 'core' && lab.bn > 0);
+  $('#lab-thr').value = Math.round(lab.throttle * 100);
+  $('#lab-thr-v').textContent = Math.round(lab.throttle * 100) + '%';
+  for (const b of $$('#lab-rec button')) b.setAttribute('aria-pressed', b.dataset.v === lab.recover);
+  drawLabRocket();
+  labCompute();
+}
+function labChanged() { labPristine = false; renderLab(); }
+function drawLabRocket() {
+  const dens = { k: 1030, h: 360, m: 830, s: 1800, y: 1180 }, preset = LAB_PRESETS[lab.preset];
+  const d0 = Math.sqrt(lab.area / Math.PI) * 2;
+  const segs = lab.stages.map((s, i) => { const dd = i === 0 ? d0 : Math.min(d0, d0 * 0.95); return [Math.max(1.2, (s.prop / dens[s.k]) * 1.2 / (Math.PI * (dd / 2) ** 2)), dd, s.k]; });
+  segs.push([Math.max(3, d0 * 2.2), d0 * 1.05, 'f']);
+  const bt = LAB_BOOSTERS[lab.bt];
+  let boosters = null;
+  if (lab.bn) boosters = bt.core ? { n: lab.bn, l: segs[0][0] + d0 * 1.1, d: d0, k: lab.stages[0].k, nose: 'ogive' } : { n: lab.bn, l: Math.max(4, (bt.prop / 1800) * 1.25 / (Math.PI * (bt.d / 2) ** 2)), d: bt.d, k: 's', nose: 'cone' };
+  const c = { draw: { segs, boosters, legs: lab.recover !== 'none' }, est: [] };
+  const box = $('#lab-draw'), W = box.clientWidth || 220, H = box.clientHeight || 360;
+  const h = segs.reduce((a, s) => a + s[0], 0), k = Math.min((H - 40) / h, (W - 20) / widthOf(c.draw)), y0 = H - 26;
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Your rocket, roughly to scale"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink3)" stroke-width="1.5"/>${rocketSVG(c, W / 2, y0, k)}<text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="12.5" fill="var(--ink2)">about ${esc(F.len(h))} tall</text></svg>`;
+}
+function showLab(res, rocket) {
+  $('#lab-out').classList.remove('busy');
+  const pub = labPristine && lab.recover === 'none' && lab.bn === 0 ? LAB_PRESETS[lab.preset].pub : null;
+  const L = res.LEO, f = L.f;
+  const twr = f ? f.twr : 0;
+  let html = '';
+  if (!f || (!f.ok && L.payload === 0)) {
+    const why = !f ? '' : f.why === 'pad' ? `Too heavy to leave the pad: its thrust is only ${F.twr(twr)} its weight. Add thrust or boosters, or take propellant out.` : 'It cannot reach orbit even empty. Add propellant to an upper stage, or another stage.';
+    html = `<p class="warn">${why}</p>`;
+    $('#lab-big').textContent = '0';
+    $('#lab-big-pub').textContent = '';
+    $('#lab-budget').innerHTML = '';
+  } else {
+    $('#lab-big').textContent = F.pay(L.payload / 1000);
+    $('#lab-big-pub').innerHTML = pub && pub.LEO ? `Published: ${esc(F.pay(pub.LEO))} (model ${L.payload / 1000 / pub.LEO >= 1 ? '+' : ''}${Math.round((L.payload / 1000 / pub.LEO - 1) * 100)}%)` : `Thrust ÷ weight at liftoff ${F.twr(twr)}`;
+    // where the delta-v went on the way to low orbit
+    const v = P.VCIRC / 1000, spin = P.SPIN / 1000, g = f.gravity / 1000, dr = f.drag / 1000, sum = f.spent / 1000, mx = Math.max(v, sum);
+    const row = (n, val, cls, sign) => `<tr><td>${n}</td><td>${sign}${val.toFixed(2)}</td><td><span class="dvbar ${cls}" style="width:${Math.max(1, Math.abs(val) / mx * 100)}%"></span></td></tr>`;
+    $('#lab-budget').innerHTML = row('Orbital speed at 200 km', v, 'speed', '') + row('Earth\'s spin (launching east from Florida)', -spin, 'help', '') + row('Lost to gravity and steering', g, 'cost', '+') + row('Lost to air drag', dr, 'hurt', '+') + `<tr class="sum"><td>The rocket supplies</td><td>${sum.toFixed(2)}</td><td>km/s of delta-v</td></tr>`;
+  }
+  const more = ['GTO', 'TLI', 'MARS'].map((t) => { const p = res[t].payload / 1000, pb = pub && pub[t]; return `<div class="brow"><span><b style="text-align:left">${ORB_NAME[t]}</b><small>${pb ? 'published ' + esc(F.pay(pb)) : '+' + (P.BEYOND[t] / 1000).toFixed(1) + ' km/s past low orbit'}</small></span><span class="track"><i style="width:${L.payload ? Math.max(1, p / (L.payload / 1000) * 100) : 0}%"></i></span><b>${p > 0 ? esc(F.pay(p)) : 'cannot'}</b></div>`; }).join('');
+  $('#lab-more').innerHTML = html + more;
+  // rocket equation, stage by stage, carrying the low-orbit payload
+  const pay = L.payload, st = rocket.stages;
+  let above = pay + (rocket.fairing || 0);
+  const rowsEq = [];
+  for (let i = st.length - 1; i >= 0; i--) { const s = st[i], m0 = above + s.dry + s.prop, m1 = above + s.dry; rowsEq.unshift({ i, m0, m1, isp: s.ispVac, dv: s.ispVac * G0 * Math.log(m0 / m1) }); above = m0; }
+  if (rocket.boosters) { const b = rocket.boosters; rowsEq[0].note = `${b.n} booster${b.n > 1 ? 's' : ''} add ${F.mass(b.n * (b.prop + b.dry) / 1000)} at liftoff`; }
+  $('#lab-eq').innerHTML = `<table class="data"><thead><tr><th>Stage</th><th class="n">Full</th><th class="n">Empty</th><th class="n">Isp</th><th class="n">Delta-v</th></tr></thead><tbody>${rowsEq.map((x) => `<tr><td>${esc(lab.stages[x.i].name)}${x.note ? `<br><small class="note">${esc(x.note)}</small>` : ''}</td><td class="n">${esc(F.mass(x.m0 / 1000))}</td><td class="n">${esc(F.mass(x.m1 / 1000))}</td><td class="n">${Math.round(x.isp)} s</td><td class="n">${(x.dv / 1000).toFixed(2)} km/s</td></tr>`).join('')}<tr><td><b>Total, ideal</b></td><td></td><td></td><td></td><td class="n"><b>${(rowsEq.reduce((a, x) => a + x.dv, 0) / 1000).toFixed(2)} km/s</b></td></tr></tbody></table><p class="note" style="margin-top:6px">Each stage's delta-v is Isp × 9.81 × ln(full ÷ empty), with everything above it counted as payload. Boosters burn alongside stage 1, so the flight itself is simulated rather than added up.</p>`;
+  drawSweep();
+}
+function drawSweep() {
+  const box = $('#lab-sweep'); if (!box || !lab) return;
+  const W = box.clientWidth || 500, H = box.clientHeight || 240;
+  const pts = Object.entries(sweepData.points || {}).map(([n, v]) => ({ n: +n, ...v })).sort((a, b) => a.n - b.n);
+  const bt = LAB_BOOSTERS[lab.bt], nmax = bt.core ? 4 : 8;
+  const L = 52, R = 20, T = 16, B = 40, pw = W - L - R, ph = H - T - B;
+  const vmax = Math.max(1, ...pts.map((p) => p.LEO)) * 1.12 / 1000;
+  const X = (n) => L + (n / nmax) * pw, Y = (v) => T + ph - (v / vmax) * ph;
+  const raw = vmax / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s2) => s2 >= raw);
+  let s = '';
+  for (let v = 0; v <= vmax + 1e-9; v += step) s += `<line x1="${L}" x2="${L + pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${us() ? comma(v * 2.20462) + 'k' : trim(v, 2)}</text>`;
+  s += `<text x="${L - 8}" y="${T - 3}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink2)">${us() ? 'lb' : 't'}</text>`;
+  for (let n = 0; n <= nmax; n++) s += `<text x="${X(n)}" y="${H - 20}" text-anchor="middle" font-size="12.5" fill="${n === lab.bn ? 'var(--ink)' : 'var(--ink2)'}" font-weight="${n === lab.bn ? 800 : 500}">${n}</text>`;
+  s += `<text x="${L + pw / 2}" y="${H - 3}" text-anchor="middle" font-size="12.5" font-weight="650" fill="var(--ink2)">number of ${bt.core ? 'side cores' : 'boosters'} (model)</text>`;
+  [['LEO', 'var(--ink)'], ['GTO', 'var(--earth)']].forEach(([k2, col]) => {
+    const p2 = pts.filter((p) => p[k2] > 0);
+    if (p2.length > 1) s += `<path d="${p2.map((p, i) => (i ? 'L' : 'M') + X(p.n) + ',' + Y(p[k2] / 1000)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+    for (const p of p2) s += `<circle cx="${X(p.n)}" cy="${Y(p[k2] / 1000)}" r="${p.n === lab.bn ? 6.5 : 4.5}" fill="${p.n === lab.bn ? 'var(--burn)' : col}" stroke="var(--panel)" stroke-width="2" data-tip="${p.n} ${bt.core ? 'side cores' : 'boosters'}: ${esc(ORB_NAME[k2])} ${esc(F.pay(p[k2] / 1000))}"/>`;
+    const last = p2[p2.length - 1];
+    if (last && W > 420) s += `<text x="${X(last.n) + 2}" y="${Y(last[k2] / 1000) - 10}" text-anchor="end" font-size="12.5" font-weight="750" fill="var(--ink)">${ORB_NAME[k2]}</text>`;
+  });
+  if (pts.length <= nmax) s += `<text x="${L + pw}" y="${T + 12}" text-anchor="end" font-size="12.5" fill="var(--ink2)">working out ${pts.length} of ${nmax + 1}…</text>`;
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Model payload against number of boosters">${s}</svg>`;
+  for (const el of $$('[data-tip]', box)) { el.addEventListener('mousemove', (e) => showTip(esc(el.dataset.tip), e)); el.addEventListener('mouseleave', hideTip); }
+}
+
+/* ---------- lessons ---------- */
+function applyLesson(i) {
+  S.lesson = i;
+  const l = LESSONS[i], s = l.set || {};
+  if (s.sort) S.sort = s.sort; if (s.show) S.show = s.show; if (s.pick) S.pick = s.pick;
+  if (s.cmp) S.cmp = s.cmp.slice();
+  if (s.orbit) S.orbit = s.orbit; if (s.hi) S.hi = s.hi;
+  if (s.fam) { S.fam = s.fam; S.cfg = s.cfg; }
+  if (s.preset) { labLoad(s.preset); }
+  go(l.view);
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+function renderBrief() {
+  const b = $('#brief');
+  if (S.lesson < 0) { b.hidden = true; return; }
+  const l = LESSONS[S.lesson];
+  b.hidden = false;
+  $('#brief-count').textContent = `Lesson ${S.lesson + 1} of ${LESSONS.length}`;
+  $('#brief-title').textContent = l.title;
+  $('#brief-text').innerHTML = l.text;
+  $('#brief-prev').disabled = S.lesson === 0;
+  $('#brief-next').disabled = S.lesson === LESSONS.length - 1;
+  $('#brief-onward').textContent = S.lesson === LESSONS.length - 1 ? 'Finish' : 'Next lesson';
+}
+
+/* ---------- wiring ---------- */
+$('#lu-sort').addEventListener('change', (e) => { S.sort = e.target.value; renderLineup(); });
+for (const b of $$('#lu-show button')) b.addEventListener('click', () => { S.show = b.dataset.v; const list = shown(); if (!list.some((r) => r.id === S.pick) && list.length) S.pick = list[0].id; renderLineup(); });
+$('#orb-hi').addEventListener('change', (e) => { S.hi = e.target.value; renderOrbits(); });
+$('#orb-all').addEventListener('click', () => { S.orbAll = !S.orbAll; renderOrbits(); });
+$('#lab-preset').addEventListener('change', (e) => { labLoad(e.target.value); renderLab(); });
+$('#lab-add').addEventListener('click', () => { const top = lab.stages[lab.stages.length - 1]; const prop = Math.max(200, top.prop * 0.22); lab.stages.push({ name: 'Stage ' + (lab.stages.length + 1), k: 'h', prop, dry: prop * 0.11, thrustSL: Math.max(5, top.thrustVac * 0.12), thrustVac: Math.max(5, top.thrustVac * 0.12), isp: 450 }); labChanged(); });
+$('#lab-rm').addEventListener('click', () => { if (lab.stages.length > 1) { lab.stages.pop(); labChanged(); } });
+$('#lab-bminus').addEventListener('click', () => { lab.bn = Math.max(0, lab.bn - 1); labChanged(); });
+$('#lab-bplus').addEventListener('click', () => { lab.bn = Math.min(LAB_BOOSTERS[lab.bt].core ? 4 : 8, lab.bn + 1); labChanged(); });
+$('#lab-bt').addEventListener('change', (e) => { lab.bt = e.target.value; if (LAB_BOOSTERS[lab.bt].core) lab.bn = Math.min(lab.bn, 4); labChanged(); });
+$('#lab-thr').addEventListener('change', (e) => { lab.throttle = +e.target.value / 100; labChanged(); });
+$('#lab-thr').addEventListener('input', (e) => { $('#lab-thr-v').textContent = e.target.value + '%'; });
+for (const b of $$('#lab-rec button')) b.addEventListener('click', () => { lab.recover = b.dataset.v; labChanged(); });
+$('#lab-reset').addEventListener('click', () => { labLoad(lab.preset); renderLab(); });
+$('#start-lessons').addEventListener('click', () => applyLesson(S.lesson < 0 ? 0 : S.lesson));
+$('#brief-prev').addEventListener('click', () => applyLesson(Math.max(0, S.lesson - 1)));
+$('#brief-next').addEventListener('click', () => applyLesson(Math.min(LESSONS.length - 1, S.lesson + 1)));
+$('#brief-onward').addEventListener('click', () => { if (S.lesson === LESSONS.length - 1) { S.lesson = -1; renderBrief(); } else applyLesson(S.lesson + 1); });
+$('#brief-close').addEventListener('click', () => { S.lesson = -1; renderBrief(); });
+for (const b of $$('#units button')) b.addEventListener('click', () => { S.units = b.dataset.v; store.set('units', S.units); for (const x of $$('#units button')) x.setAttribute('aria-pressed', x.dataset.v === S.units); b.closest('details').open = false; render(); });
+for (const x of $$('#units button')) x.setAttribute('aria-pressed', x.dataset.v === S.units);
+$('#legend').innerHTML = Object.values(PROP).map((p) => `<span title="${esc(p.full)}"><i class="${p.css}"></i>${p.name}</span>`).join('');
+$('#prop-notes').innerHTML = Object.values(PROP).map((p) => `<li><i class="${p.css}"></i><span><b>${p.name}</b>: ${esc(p.why)}</span></li>`).join('');
+addEventListener('hashchange', route);
+let rz = 0, lastW = 0;
+const ro = new ResizeObserver((entries) => {
+  const w = Math.round(entries[0].contentRect.width);
+  if (w === lastW) return;            // only a change of width needs a redraw
+  lastW = w;
+  cancelAnimationFrame(rz);
+  rz = requestAnimationFrame(() => { if (S.view === 'lab') { drawLabRocket(); drawSweep(); } else render(); });
+});
+ro.observe(document.body);
+route();
+}
+
+</script>
+</body>
+</html>
