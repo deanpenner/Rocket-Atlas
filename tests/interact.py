@@ -14,8 +14,8 @@ async def main():
         await pg.goto(URL + '#lineup'); await pg.wait_for_timeout(600)
         await pg.click('.rk[data-id="saturn5"]'); await pg.wait_for_timeout(200)
         print('detail:', await pg.inner_text('#lu-detail h2'))
-        await pg.click('#lu-detail [data-cfg="skylab"]'); await pg.wait_for_timeout(200)
-        print('skylab chip pressed:', await pg.get_attribute('#lu-detail [data-cfg="skylab"]', 'aria-pressed'))
+        await pg.click('#lu-detail .vpick [data-v="skylab"]'); await pg.wait_for_timeout(200)
+        print('skylab chip pressed:', await pg.get_attribute('#lu-detail .vpick [data-v="skylab"]', 'aria-pressed'))
         for sort in ['thrust', 'leo', 'first', 'h']:
             await pg.select_option('#lu-sort', sort); await pg.wait_for_timeout(120)
         for show in ['active', 'retired', 'dev', 'all']:
@@ -48,9 +48,11 @@ async def main():
         fams = await pg.eval_on_selector_all('#cfg-fam option', 'els => els.map(e => e.value)')
         for f in fams:
             await pg.select_option('#cfg-fam', f); await pg.wait_for_timeout(80)
-            opts = await pg.eval_on_selector_all('#cfg-opts button', 'els => els.map(e => e.dataset.c)')
+            opts = await pg.eval_on_selector_all('#cfg-opts button, #cfg-opts option', 'els => els.map(e => e.dataset.v || e.value)')
             for o in opts:
-                await pg.click(f'#cfg-opts button[data-c="{o}"]'); await pg.wait_for_timeout(40)
+                if await pg.query_selector('#cfg-vsel'): await pg.select_option('#cfg-vsel', o)
+                else: await pg.click(f'#cfg-opts button[data-v="{o}"]')
+                await pg.wait_for_timeout(40)
         print('configure families walked:', len(fams))
         await pg.goto(URL + '#orbits'); await pg.wait_for_timeout(300)
         for o in ['LEO', 'SSO', 'GTO', 'GEO', 'TLI', 'MARS']:
@@ -59,7 +61,7 @@ async def main():
         await pg.goto(URL + '#compare'); await pg.wait_for_timeout(300)
         await pg.click('[data-rm="0"]'); await pg.wait_for_timeout(150)
         await pg.select_option('#cmp-add', label='Electron'); await pg.wait_for_timeout(200)
-        print('compare picks:', await pg.eval_on_selector_all('.pick b', 'els => els.map(e => e.textContent)'))
+        print('compare picks:', await pg.eval_on_selector_all('.pick:not(.add) b', 'els => els.map(e => e.textContent)'))
         print('ERRORS:', errs)
         await b.close()
 asyncio.run(main())

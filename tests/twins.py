@@ -21,7 +21,7 @@ async def run(w, h, tag):
         print(tag, 'groups after 1st New Glenn:', groups)
         print(tag, 'placeholder:', await pg.inner_text('#cmp-add option[value=""]'))
         await pg.select_option('#cmp-add', 'newglenn:9x4'); await pg.wait_for_timeout(300)
-        print(tag, 'picks:', await pg.eval_on_selector_all('#cmp-picks .pick', 'ps => ps.map(p => p.querySelector("b").textContent + " / " + (p.querySelector("select") ? p.querySelector("select").selectedOptions[0].textContent : "-"))'))
+        print(tag, 'picks:', await pg.eval_on_selector_all('#cmp-picks .pick:not(.add)', 'ps => ps.map(p => p.querySelector("b").textContent + " / " + (p.querySelector("select") ? p.querySelector("select").selectedOptions[0].textContent : "-"))'))
         print(tag, 'fig labels:', await pg.eval_on_selector_all('#cmp-fig text', 'ts => ts.map(t => t.textContent).filter(t => !/^\\d+ (m|ft)$/.test(t))'))
         print(tag, 'table head:', await pg.eval_on_selector_all('#cmp-table .chead', 'hs => hs.map(h => h.innerText.replace(/\\n/g, " / "))'))
         print(tag, 'insights:'); [print('   -', t) for t in await pg.eval_on_selector_all('#cmp-insights li', 'ls => ls.map(l => l.innerText)')]
@@ -34,7 +34,7 @@ async def run(w, h, tag):
         await pg.goto(URL + '#lineup'); await pg.wait_for_timeout(400)
         await pg.click('.rk[data-id="newglenn"]'); await pg.wait_for_timeout(200)
         print(tag, 'detail button (7x2 shown):', await pg.inner_text('#d-cmp'))
-        await pg.click('#lu-detail [data-cfg="9x4"]'); await pg.wait_for_timeout(200)
+        await pg.click('#lu-detail .vpick [data-v="9x4"]'); await pg.wait_for_timeout(200)
         print(tag, 'detail button (9x4 shown):', await pg.inner_text('#d-cmp'))
         print(tag, 'ERRORS:', errs)
         await b.close()

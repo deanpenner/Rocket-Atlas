@@ -42,6 +42,28 @@ const F = {
 };
 const twrOf = (c) => (c.mass && c.thrust && !c.noTwr ? c.thrust / (c.mass * G0) : null);
 // why a figure is missing: a reason from the data if there is one, else an honest generic one
+const SHORT = {
+  'never flown to transfer orbit: it was built for the Moon': 'Moon only',
+  'flown once, to put Skylab into low orbit': 'Low orbit only',
+  'the orbiter never left low orbit; probes went further on their own upper stages, and none to the Moon': 'Low orbit only',
+  'flew only twice, both times aiming for low orbit': 'Low orbit only',
+  'not offered: SLS flies to the Moon and deep space': 'Not offered',
+  'reaching the Moon needs refuelling in orbit first, so there is no single-launch figure': 'Needs refuelling',
+  'the mass estimate assumes it, so it would only repeat the guess': 'Assumed in estimate',
+  'used only to launch Starliner to the space station': 'Starliner only',
+  'this version flies straight to geostationary orbit': 'Geostationary only',
+  'needs the liftoff mass': 'No mass figure',
+  'needs the liftoff thrust': 'No thrust figure',
+  'dropped before it flew': 'Never flew',
+  'not worked out': 'Not worked out'
+};
+function whyShort(c, f) {
+  const w = why(c, f);
+  if (SHORT[w]) return SHORT[w];
+  if (/^not released/.test(w)) return 'Not released';
+  return 'Not published';
+}
+const naCell = (c, f) => `<span title="${esc(why(c, f))}">– ${esc(whyShort(c, f))}</span>`;
 function why(c, f) {
   if (c.why && c.why[f]) return c.why[f];
   if (f === 'share') return c.pay.LEO == null ? why(c, 'LEO') : why(c, 'twr');
@@ -53,7 +75,7 @@ function why(c, f) {
 }
 const est = (c, f) => (c.est.includes(f) ? '≈ ' : '');
 const statusLabel = { active: 'Flying', paused: 'Paused', retiring: 'Retiring', retired: 'Retired', dev: 'In development' };
-const pill = (r) => `<span class="pill st-${r.st}">${statusLabel[r.st]}</span>`;
+const pill = (r) => `<span class="status st-${r.st}"><i></i>${statusLabel[r.st]}</span>`;
 const propChip = (k) => `<i class="${PROP[k] ? PROP[k].css : ''}" style="${PROP[k] ? '' : 'background:var(--capsule);border:1.5px solid var(--fair-edge)'}"></i>`;
 
 /* ---------- drawing a rocket ---------- */
@@ -200,7 +222,7 @@ function renderLineup() {
   const labels = items.map((it, i) => {
     const row = i % 2, ly = y0 + 22 + row * 22, sel = it.r.id === S.pick;
     return `<line x1="${it.x}" x2="${it.x}" y1="${y0 + 4}" y2="${ly - 13}" stroke="var(--line)"/>` +
-      `<text x="${it.x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${sel ? 800 : 600}" fill="${sel ? 'var(--ink)' : 'var(--ink2)'}">${esc(it.r.name)}</text>`;
+      `<text x="${it.x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${sel ? 500 : 400}" fill="${sel ? 'var(--ink)' : 'var(--ink2)'}">${esc(it.r.name)}</text>`;
   }).join('');
   const rockets = items.map((it) => `<g class="rk" data-id="${it.r.id}" tabindex="0" role="button" aria-label="${esc(it.r.name)}, ${esc(F.len(it.c.h))} tall">` +
     `<rect class="hit" x="${it.x - it.slot / 2}" y="${top - 10}" width="${it.slot}" height="${plotH + 60}" fill="transparent" rx="4" ${it.r.id === S.pick ? 'stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4"' : ''}/>` +
@@ -211,7 +233,9 @@ function renderLineup() {
   for (let m = 0; m <= maxH; m += 25) ax += `<text x="38" y="${y0 - m * k + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${us() ? comma(m * 3.28084) : m}</text>`;
   ax += `<text x="38" y="${top - 8}" text-anchor="end" font-size="12" font-weight="500" fill="var(--ink2)">${us() ? 'ft' : 'm'}</text>`;
   axis.innerHTML = `<svg width="44" height="${H}" aria-hidden="true">${ax}</svg>`;
-  $('#lu-lib').textContent = `Dashed line: the Statue of Liberty, ${us() ? '305 ft' : '93 m'}.`;
+  const libEl = $('#lu-lib');
+  libEl.textContent = `Statue of Liberty, ${us() ? '305 ft' : '93 m'}`;
+  libEl.style.top = (y0 - lib * k - 22) + 'px';
   $('#lu-hint').hidden = W <= box.clientWidth + 4;
   for (const g of $$('.rk', box)) {
     const r = FAM[g.dataset.id], c = cur(r);
@@ -223,21 +247,32 @@ function renderLineup() {
   renderDetail();
 }
 const ALLC = () => ROCKETS.map(cur);
+const shortName = (r, x) => (x.name.startsWith(r.name + ' ') ? x.name.slice(r.name.length + 1) : x.name);
+function versionPicker(r, c, id) {
+  if (r.cfg.length > 7) return `<select class="vpick" id="${id}" aria-label="Version of ${esc(r.name)}">${r.cfg.map((x) => `<option value="${x.id}"${x === c ? ' selected' : ''}>${esc(shortName(r, x))}</option>`).join('')}</select>`;
+  return `<div class="seg vpick" role="group" aria-label="Version of ${esc(r.name)}">${r.cfg.map((x) => `<button data-v="${x.id}" aria-pressed="${x === c}">${esc(shortName(r, x))}</button>`).join('')}</div>`;
+}
+function bindVersionPicker(el, set) {
+  const p = $('.vpick', el);
+  if (!p) return;
+  if (p.tagName === 'SELECT') p.addEventListener('change', () => set(p.value));
+  else for (const b of $$('button', p)) b.addEventListener('click', () => set(b.dataset.v));
+}
 function rankOf(val, key) { const vals = ALLC().map(key).filter((v) => v != null).sort((a, b) => b - a); return vals.indexOf(val) + 1; }
 const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 function fact(label, val, txt, key, small) {
   const vals = ALLC().map(key).filter((v) => v != null), max = Math.max(...vals);
   const pct = val != null && max ? Math.max(2, (val / max) * 100) : 0;
-  if (val == null) return `<div class="fact"><span>${label}</span><b class="na">${esc(small || 'not published')}</b></div>`;
+  if (val == null) return `<div class="fact"><span>${label}</span><b class="na">${small || '– Not published'}</b></div>`;
   return `<div class="fact"><span>${label}</span><b>${txt}</b><div class="meter"><i style="width:${pct}%"></i></div><small>${esc(ordinal(rankOf(val, key)))} of ${vals.length}</small></div>`;
 }
 function renderDetail() {
   const r = FAM[S.pick], c = cur(r), el = $('#lu-detail');
   const t = twrOf(c), inCmp = S.cmp.some((e) => parsePick(e).c === c);
-  const cfgChips = r.cfg.length > 1 ? `<div class="group"><div class="label">Versions</div><div class="chips">${r.cfg.map((x) => `<button class="chip" data-cfg="${x.id}" aria-pressed="${x === c}">${esc(x.name.startsWith(r.name + ' ') ? x.name.slice(r.name.length + 1) : x.name)}</button>`).join('')}</div>${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div>` : '';
+  const cfgChips = r.cfg.length > 1 ? `<div class="group"><div class="label">Version</div>${versionPicker(r, c, 'd-ver')}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div>` : '';
   el.innerHTML = `<div class="panel detail">
       <h2>${esc(r.name)}</h2>
-      <div class="meta"><span class="st-${r.st}">${esc(r.stx)}</span><span>${esc(r.maker)}, ${esc(r.country)}</span></div>
+      <div class="meta"><span class="status st-${r.st}"><i></i>${esc(r.stx)}</span><span class="mk">${esc(r.maker)}, ${esc(r.country)}</span></div>
       <p class="blurb">${esc(r.blurb)}</p>
       <ul class="stages">${r.stages.map((s) => `<li>${propChip(s[2])}<span><b>${esc(s[0])}</b>: ${esc(s[1])}${PROP[s[2]] ? ', ' + PROP[s[2]].name.toLowerCase() : ''}</span></li>`).join('')}</ul>
       ${cfgChips}
@@ -246,18 +281,18 @@ function renderDetail() {
     <div class="panel">
       <div class="facts">
         ${fact('Height', c.h, est(c, 'h') + F.len(c.h), (x) => x.h)}
-        ${fact('Liftoff mass', c.mass, c.mass == null ? '–' : est(c, 'mass') + F.mass(c.mass), (x) => x.mass, why(c, 'mass'))}
-        ${fact('Liftoff thrust', c.thrust, c.thrust == null ? '–' : est(c, 'thrust') + F.thrust(c.thrust), (x) => x.thrust, why(c, 'thrust'))}
-        ${fact('Thrust ÷ weight', t, F.twr(t), twrOf, why(c, 'twr'))}
-        ${fact('To low orbit', c.pay.LEO ?? null, F.pay(c.pay.LEO), (x) => x.pay.LEO ?? null, why(c, 'LEO'))}
-        ${fact('To transfer orbit', c.pay.GTO ?? null, F.pay(c.pay.GTO), (x) => x.pay.GTO ?? null, why(c, 'GTO'))}
-        ${fact('Toward the Moon', c.pay.TLI ?? null, F.pay(c.pay.TLI), (x) => x.pay.TLI ?? null, why(c, 'TLI'))}
+        ${fact('Liftoff mass', c.mass, c.mass == null ? '–' : est(c, 'mass') + F.mass(c.mass), (x) => x.mass, naCell(c, 'mass'))}
+        ${fact('Liftoff thrust', c.thrust, c.thrust == null ? '–' : est(c, 'thrust') + F.thrust(c.thrust), (x) => x.thrust, naCell(c, 'thrust'))}
+        ${fact('Thrust ÷ weight', t, F.twr(t), twrOf, naCell(c, 'twr'))}
+        ${fact('To low orbit', c.pay.LEO ?? null, F.pay(c.pay.LEO), (x) => x.pay.LEO ?? null, naCell(c, 'LEO'))}
+        ${fact('To transfer orbit', c.pay.GTO ?? null, F.pay(c.pay.GTO), (x) => x.pay.GTO ?? null, naCell(c, 'GTO'))}
+        ${fact('Toward the Moon', c.pay.TLI ?? null, F.pay(c.pay.TLI), (x) => x.pay.TLI ?? null, naCell(c, 'TLI'))}
         <div class="fact wide"><span>Flights</span><b>${esc(r.flights)}</b></div>
         <div class="fact wide"><span>Reuse</span><b>${esc(r.reuse)}</b></div>
       </div>
       ${(r.cfg.length === 1 && c.note) || c.est.length ? `<p class="note">${r.cfg.length === 1 ? esc(c.note || '') : ''} ${c.est.length ? '≈ worked out from published parts, not published itself.' : ''}</p>` : ''}
     </div>`;
-  for (const b of $$('[data-cfg]', el)) b.addEventListener('click', () => { S.sel[r.id] = b.dataset.cfg; renderLineup(); });
+  bindVersionPicker(el, (id) => { S.sel[r.id] = id; renderLineup(); });
   $('#d-cmp', el).addEventListener('click', () => { if (!inCmp) { S.cmp = [...S.cmp.map((e) => pin(parsePick(e))).slice(-3), r.id + ':' + c.id]; } go('compare'); });
   $('#d-cfg', el)?.addEventListener('click', () => { S.fam = r.id; S.cfg = c.id; go('configure'); });
   $('#d-orb', el).addEventListener('click', () => { S.hi = r.id; S.orbit = c.pay.LEO ? 'LEO' : Object.keys(c.pay)[0] || 'LEO'; go('orbits'); });
@@ -277,8 +312,8 @@ function renderCompare() {
   const addOpts = more.length
     ? more.map((r) => `<optgroup label="More ${esc(r.name)} versions">${r.cfg.filter((c) => !used.has(c)).map((c) => `<option value="${r.id}:${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('') + `<optgroup label="Other rockets">${others}</optgroup>`
     : others;
-  pk.innerHTML = picks.map((p, i) => `<div class="pick"><b>${esc(p.r.name)}</b>${p.r.cfg.length > 1 ? `<select data-i="${i}" aria-label="Version of ${esc(p.r.name)}">${p.r.cfg.map((c) => `<option value="${c.id}" ${c === p.c ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}<button class="icon" data-rm="${i}" aria-label="Remove ${esc(p.r.name)}${p.r.cfg.length > 1 ? ' ' + esc(vname(p)) : ''}" ${picks.length <= 2 ? 'disabled' : ''}>✕</button></div>`).join('') +
-    (picks.length < 4 ? `<select id="cmp-add" aria-label="Add a rocket"><option value="">${more.length ? 'Add a rocket or version…' : 'Add a rocket…'}</option>${addOpts}</select>` : '<span class="note">Four at most.</span>');
+  pk.innerHTML = picks.map((p, i) => `<div class="pick"><b>${esc(p.r.name)}</b>${p.r.cfg.length > 1 ? `<select data-i="${i}" aria-label="Version of ${esc(p.r.name)}">${p.r.cfg.map((c) => `<option value="${c.id}" ${c === p.c ? 'selected' : ''}>${esc(shortName(p.r, c))}</option>`).join('')}</select>` : '<span></span>'}<button class="icon" data-rm="${i}" title="Remove" aria-label="Remove ${esc(p.r.name)}${p.r.cfg.length > 1 ? ' ' + esc(vname(p)) : ''}" ${picks.length <= 2 ? 'disabled' : ''}>✕</button></div>`).join('') +
+    `<div class="pick add"><b>Add</b>${picks.length < 4 ? `<select id="cmp-add" aria-label="Add a rocket"><option value="">${more.length ? 'A rocket or version' : 'A rocket'}</option>${addOpts}</select>` : '<span class="one">Four at most</span>'}<span></span></div>`;
   for (const s of $$('select[data-i]', pk)) s.addEventListener('change', () => { S.cmp = picks.map(pin); S.cmp[+s.dataset.i] = picks[+s.dataset.i].r.id + ':' + s.value; renderCompare(); });
   for (const b of $$('[data-rm]', pk)) b.addEventListener('click', () => { S.cmp.splice(+b.dataset.rm, 1); renderCompare(); });
   $('#cmp-add', pk)?.addEventListener('change', (e) => { if (e.target.value) { S.cmp = [...picks.map(pin), e.target.value]; renderCompare(); } });
@@ -295,16 +330,17 @@ function renderCompare() {
     ['Toward the Moon', (p) => p.c.pay.TLI ?? null, (p) => F.pay(p.c.pay.TLI), '', 'TLI'],
     ['Share of liftoff mass reaching low orbit', (p) => (p.c.pay.LEO && p.c.mass ? p.c.pay.LEO / p.c.mass : null), (p) => (est(p.c, 'mass') ? '≈ ' : '') + F.pct(p.c.pay.LEO / p.c.mass), 'The rest is propellant and structure', 'share']
   ];
-  const head = `<div class="crow" style="--n:${n}"><span></span>${picks.map((p) => `<span class="chead">${esc(p.r.name)}<small class="note" style="display:block;font-weight:500">${esc(p.r.cfg.length > 1 ? vname(p) : statusLabel[p.r.st])}</small></span>`).join('')}</div>`;
+  const head = `<div class="crow" style="--n:${n}"><span></span>${picks.map((p) => `<span class="chead">${esc(p.r.name)}${p.r.cfg.length > 1 ? `<small>${esc(vname(p))}</small>` : ''}</span>`).join('')}</div>`;
   const body = rows.map(([label, val, txt, hint, f]) => {
     const vals = picks.map(val), max = Math.max(...vals.filter((v) => v != null));
-    return `<div class="crow" style="--n:${n}"><span>${label}${hint ? `<small class="note" style="display:block;font-weight:500">${hint}</small>` : ''}</span>${picks.map((p, i) => { const v = vals[i]; return `<div class="cell ${v != null && v === max ? 'top' : ''}">${v == null ? `<b class="na">${esc(why(p.c, f))}</b>` : `<b>${esc(txt(p))}</b>`}<div class="meter"><i style="width:${v != null && max > 0 ? Math.max(2, v / max * 100) : 0}%"></i></div></div>`; }).join('')}</div>`;
+    return `<div class="crow" style="--n:${n}"><span>${label}${hint ? `<small class="note" style="display:block;font-weight:500">${hint}</small>` : ''}</span>${picks.map((p, i) => { const v = vals[i]; return `<div class="cell ${v != null && v === max ? 'top' : ''}">${v == null ? `<b class="na">${naCell(p.c, f)}</b>` : `<b>${esc(txt(p))}</b>`}<div class="meter"><i style="width:${v != null && max > 0 ? Math.max(2, v / max * 100) : 0}%"></i></div></div>`; }).join('')}</div>`;
   }).join('');
   const kinds = `<div class="crow" style="--n:${n}"><span>What it burns</span>${picks.map((p) => `<div class="cell legend" style="flex-direction:column;align-items:flex-start;gap:2px">${[...new Set(p.r.stages.map((s) => s[2]).filter((k) => PROP[k]))].map((k) => `<span>${propChip(k)}${PROP[k].name}</span>`).join('')}</div>`).join('')}</div>`;
   const misc = `<div class="crow" style="--n:${n}"><span>Stages</span>${picks.map((p) => `<div class="cell"><b>${p.c.stages}</b><small>${p.c.b ? p.c.b + ' strap-on boosters' : p.c.cores ? p.c.cores + ' cores side by side' : p.c.draw.boosters ? (p.c.draw.boosters.d >= p.c.draw.segs[0][1] * 0.9 ? p.c.draw.boosters.n + ' side cores' : p.c.draw.boosters.n + ' strap-ons') : 'no boosters'}</small></div>`).join('')}</div>` +
     `<div class="crow" style="--n:${n}"><span>Reuse</span>${picks.map((p) => `<div class="cell"><small style="font-size:14px;color:var(--ink)">${esc(p.r.reuse)}</small></div>`).join('')}</div>` +
     `<div class="crow" style="--n:${n}"><span>Status</span>${picks.map((p) => `<div class="cell">${pill(p.r)}<small>${esc(p.r.flights)}</small></div>`).join('')}</div>`;
   $('#cmp-table').innerHTML = head + body + kinds + misc;
+  $('#cmp-table').style.setProperty('--n', n);
   $('#cmp-insights').innerHTML = insights(picks).map((s) => `<li>${s}</li>`).join('');
 }
 function drawCompare(picks) {
@@ -384,7 +420,7 @@ function renderOrbits() {
     $('#orb-who-h').textContent = o.most;
     $('#orb-all').hidden = true;
     $('#orb-who').innerHTML = has.map((p) => `<div class="brow"><span><b style="text-align:left;font-weight:500">${esc(p.r.name)}</b><small>${esc(sub(p))}</small></span><span class="track"><i style="width:${Math.max(1, v(p) / max * 100)}%;background:${p.col}"></i></span><b>${esc(F.pay(v(p)))}</b></div>`).join('') +
-      not.map((p) => `<div class="brow"><span><b style="text-align:left;font-weight:500">${esc(p.r.name)}</b><small>${esc(sub(p))}</small></span><small style="font-size:13px">${esc(why(p.c, S.orbit))}</small><b style="color:var(--ink3)">–</b></div>`).join('');
+      not.map((p) => `<div class="brow"><span><b style="text-align:left;font-weight:500">${esc(p.r.name)}</b><small>${esc(sub(p))}</small></span><small style="font-size:13px">${naCell(p.c, S.orbit)}</small><b></b></div>`).join('');
     drawCliff([], picks.map((p) => ({ r: p.r, c: p.c, col: p.col, name: twin(p) ? `${p.r.name} ${vname(p)}` : p.r.name })));
     return;
   }
@@ -461,7 +497,7 @@ function drawCliff(cands, series) {
     if (W >= 520) { ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16; for (const e of ends) s += `<text x="${e.x + 10}" y="${e.y + 4}" font-size="12.5" font-weight="500" fill="var(--ink)">${esc(e.name)}</text>`; }
     $('#orb-cliff-legend').innerHTML = series.map((x) => `<span><i style="background:${drawn.includes(x) ? x.col : 'transparent'};border:2px solid ${x.col}"></i>${esc(x.name)}</span>`).join('');
     const left = series.filter((x) => !drawn.includes(x));
-    $('#orb-cliff-note').textContent = left.map((x) => `${x.name} has no line: ${x.c.pay.LEO ? 'no published figure beyond low orbit' : x.c.why && x.c.why.LEO ? x.c.why.LEO : 'no low-orbit figure to measure the drop from'}.`).join(' ');
+    $('#orb-cliff-note').textContent = left.map((x) => `${x.name} has no line: ${x.c.pay.LEO ? 'nothing published beyond low orbit' : x.c.why && x.c.why.LEO ? whyShort(x.c, 'LEO').toLowerCase() : 'no low-orbit figure'}.`).join(' ');
     box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Payload to each destination as a share of payload to low orbit, for the rockets in your comparison">${s}</svg>`;
     for (const c of $$('circle[data-tip]', box)) { c.addEventListener('mousemove', (e) => showTip(esc(c.dataset.tip), e)); c.addEventListener('mouseleave', hideTip); }
     const g = drawn.filter((x) => x.c.pay.GTO).map((x) => ({ x, k: x.c.pay.GTO / x.c.pay.LEO })).sort((a, b) => b.k - a.k);
@@ -512,8 +548,8 @@ function renderConfigure() {
   const fsel = $('#cfg-fam');
   fsel.innerHTML = fams.map((f) => `<option value="${f.id}"${f === r ? ' selected' : ''}>${esc(f.name)}</option>`).join('');
   fsel.onchange = () => { S.fam = fsel.value; S.cfg = DEF[S.fam] || FAM[S.fam].cfg[0].id; renderConfigure(); };
-  $('#cfg-opts').innerHTML = r.cfg.map((x) => `<button data-c="${x.id}" aria-pressed="${x === c}">${esc(x.name.replace(r.name + ' ', ''))}</button>`).join('');
-  for (const b of $$('#cfg-opts button')) b.addEventListener('click', () => { S.cfg = b.dataset.c; renderConfigure(); });
+  $('#cfg-opts').innerHTML = versionPicker(r, c, 'cfg-vsel');
+  bindVersionPicker($('#cfg-opts'), (id) => { S.cfg = id; renderConfigure(); });
   // drawing, at the scale of the tallest version so the change is visible
   const box = $('#cfg-draw'), W = box.clientWidth || 300, H = box.clientHeight || 460;
   const maxH = Math.max(...r.cfg.map((x) => x.h)), maxW = Math.max(...r.cfg.map((x) => widthOf(x.draw)));
@@ -524,10 +560,10 @@ function renderConfigure() {
   const base = c.b != null ? r.cfg.filter((x) => x.b != null && x.fair === c.fair && x.id !== 'n22').sort((p, q) => p.b - q.b)[0] || r.cfg[0] : r.cfg[0];
   const showD = c !== base, bname = base.name.replace(r.name + ' ', '');
   const delta = (k2) => { const a = base.pay[k2], b = c.pay[k2]; if (a == null) return '<td class="n"></td>'; const d = b - a; return `<td class="n ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '+' : '−'}${esc(F.pay(Math.abs(d)))}</td>`; };
-  const prow = (k2) => c.pay[k2] == null ? `<tr><td>${ORB_NAME[k2]}</td><td class="na" colspan="${showD ? 2 : 1}">${esc(why(c, k2))}</td></tr>` : `<tr><td>${ORB_NAME[k2]}</td><td class="n">${esc(F.pay(c.pay[k2]))}</td>${showD ? delta(k2) : ''}</tr>`;
+  const prow = (k2) => c.pay[k2] == null ? `<tr><td>${ORB_NAME[k2]}</td><td class="na" colspan="${showD ? 2 : 1}">${naCell(c, k2)}</td></tr>` : `<tr><td>${ORB_NAME[k2]}</td><td class="n">${esc(F.pay(c.pay[k2]))}</td>${showD ? delta(k2) : ''}</tr>`;
   const keys = ORB_KEYS.filter((k2) => r.cfg.some((x) => x.pay[k2] != null));
   $('#cfg-title').textContent = c.name;
-  $('#cfg-meta').innerHTML = `${c.dev ? '<span class="st-dev">' + (c.gone ? 'Cancelled' : 'Not yet flown') + '</span>' : pill(r)}<span>${c.mass == null ? '' : esc(est(c, 'mass') + F.mass(c.mass)) + ' and '}${esc(est(c, 'thrust') + F.thrust(c.thrust))} at liftoff</span>${twrOf(c) ? '<span>thrust ÷ weight ' + F.twr(twrOf(c)) + '</span>' : ''}`;
+  $('#cfg-meta').innerHTML = `${c.dev ? '<span class="status st-dev"><i></i>' + (c.gone ? 'Cancelled' : 'Not yet flown') + '</span>' : pill(r)}<span>${c.mass == null ? '' : esc(est(c, 'mass') + F.mass(c.mass)) + ' and '}${esc(est(c, 'thrust') + F.thrust(c.thrust))} at liftoff</span>${twrOf(c) ? '<span>thrust ÷ weight ' + F.twr(twrOf(c)) + '</span>' : ''}`;
   $('#cfg-lead').textContent = c.note || '';
   $('#cfg-lead').hidden = !c.note;
   $('#cfg-nums').innerHTML = `<table class="data"><thead><tr><th>Destination</th><th class="n">Payload</th>${showD ? `<th class="n">vs ${esc(bname)}</th>` : ''}</tr></thead><tbody>${keys.map(prow).join('')}</tbody></table>`;
@@ -680,6 +716,7 @@ function renderLab() {
   $('#lab-bt').value = lab.bt;
   $('#lab-thr-row').hidden = !(lab.bt === 'core' && lab.bn > 0);
   $('#lab-thr').value = Math.round(lab.throttle * 100);
+  $('#lab-thr').style.setProperty('--fill', ((lab.throttle * 100 - 40) / 60 * 100) + '%');
   $('#lab-thr-v').textContent = Math.round(lab.throttle * 100) + '%';
   for (const b of $$('#lab-rec button')) b.setAttribute('aria-pressed', b.dataset.v === lab.recover);
   drawLabRocket();
@@ -794,7 +831,7 @@ $('#lab-bminus').addEventListener('click', () => { lab.bn = Math.max(0, lab.bn -
 $('#lab-bplus').addEventListener('click', () => { lab.bn = Math.min(LAB_BOOSTERS[lab.bt].core ? 4 : 8, lab.bn + 1); labChanged(); });
 $('#lab-bt').addEventListener('change', (e) => { lab.bt = e.target.value; if (LAB_BOOSTERS[lab.bt].core) lab.bn = Math.min(lab.bn, 4); labChanged(); });
 $('#lab-thr').addEventListener('change', (e) => { lab.throttle = +e.target.value / 100; labChanged(); });
-$('#lab-thr').addEventListener('input', (e) => { $('#lab-thr-v').textContent = e.target.value + '%'; });
+$('#lab-thr').addEventListener('input', (e) => { $('#lab-thr-v').textContent = e.target.value + '%'; e.target.style.setProperty('--fill', ((e.target.value - 40) / 60 * 100) + '%'); });
 for (const b of $$('#lab-rec button')) b.addEventListener('click', () => { lab.recover = b.dataset.v; labChanged(); });
 $('#lab-reset').addEventListener('click', () => { labLoad(lab.preset); renderLab(); });
 $('#start-lessons').addEventListener('click', () => applyLesson(S.lesson < 0 ? 0 : S.lesson));
