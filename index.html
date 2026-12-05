@@ -65,7 +65,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 300 16px/1.
 button, input, select { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
 b, strong { font-weight: 500; }
-a { color: var(--accent-ink); text-underline-offset: 3px; }
+a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--ink); }
 .num, .tab { font-variant-numeric: tabular-nums; }
 
 /* Header: the dp/ logo and quiet text navigation in the content column; a short accent line under the logo */
@@ -78,18 +79,18 @@ a { color: var(--accent-ink); text-underline-offset: 3px; }
 .views::-webkit-scrollbar { display: none; }
 .views a { flex: none; padding: 10px 0 8px; font-weight: 400; font-size: 15px; color: var(--ink2); text-decoration: none; white-space: nowrap; }
 .views a:hover { color: var(--ink); }
-.views a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.views a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 8px; }
 .tools { display: flex; gap: 8px; align-items: center; }
 
 /* Controls: small corners, hairline outlines, no shadows, no pills */
-button, .btn { border: 1px solid var(--edge); background: var(--paper); border-radius: 4px; padding: 7px 13px; cursor: pointer; font-weight: 400; font-size: 14.5px; min-height: 40px; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+button, .btn { border: 1px solid var(--edge); background: var(--paper); border-radius: 0; padding: 7px 13px; cursor: pointer; font-weight: 400; font-size: 14.5px; min-height: 40px; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 button:hover, .btn:hover { border-color: var(--ink3); }
 button:disabled { opacity: .4; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 500; font-size: 15px; }
 button.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
-button.quiet { border-color: transparent; background: none; color: var(--accent-ink); padding-left: 2px; padding-right: 2px; }
-button.quiet:hover { text-decoration: underline; text-underline-offset: 6px; }
+button.quiet { border-color: transparent; background: none; color: var(--ink); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 6px; padding-left: 2px; padding-right: 2px; }
+button.quiet:hover { text-decoration-color: var(--ink); }
 button.icon { border: 0; background: none; padding: 6px; min-height: 36px; color: var(--ink2); }
 button.icon:hover { color: var(--ink); background: var(--soft); }
 /* text options: plain words, the chosen one in ink with a thin accent underline */
@@ -98,23 +99,23 @@ button.icon:hover { color: var(--ink); background: var(--soft); }
 .seg button:hover { color: var(--ink); }
 .seg button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
 /* folder tabs: switch the whole picture; the chosen tab joins the 3px rule beneath */
-.tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px; border-bottom: 3px solid var(--accent); }
-.tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; border-bottom: 3px solid var(--accent); }
+.tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px; border-bottom: 3px solid var(--ink); }
+.tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; border-bottom: 3px solid var(--ink); }
 .tabbar .tabs { border-bottom: 0; }
 .tabbar > .field { padding-bottom: 8px; }
 .tabs button { border: 0; border-radius: 0; padding: 9px 16px 7px; min-height: 42px; background: var(--soft); color: var(--ink2); font-size: 15px; }
 .tabs button:hover { color: var(--ink); }
-.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); padding-top: 12px; min-height: 46px; text-decoration: none; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); padding-top: 12px; min-height: 46px; text-decoration: none; }
 .tabs button .ct { font-family: var(--mono); font-size: 12.5px; opacity: .8; margin-left: 4px; }
-select { border: 1px solid var(--edge); background: var(--paper); border-radius: 4px; min-height: 40px; padding: 0 8px; font-weight: 400; font-size: 15px; max-width: 100%; }
-input[type=number] { border: 1px solid var(--edge); background: var(--paper); border-radius: 4px; height: 40px; padding: 0 9px; font-family: var(--mono); font-weight: 400; font-size: 15px; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
-input[type=number]:focus { outline: none; border-color: var(--accent); }
+select { border: 1px solid var(--edge); background: var(--paper); border-radius: 0; min-height: 40px; padding: 0 8px; font-weight: 400; font-size: 15px; max-width: 100%; }
+input[type=number] { border: 1px solid var(--edge); background: var(--paper); border-radius: 0; height: 40px; padding: 0 9px; font-family: var(--mono); font-weight: 400; font-size: 15px; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+input[type=number]:focus { outline: none; border-color: var(--ink); }
 input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: none; margin: 0; cursor: pointer; }
-input[type=range]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 0 / var(--fill, 50%) 100% no-repeat, var(--line); }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(var(--ink), var(--ink)) 0 0 / var(--fill, 50%) 100% no-repeat, var(--line); }
 input[type=range]::-moz-range-track { height: 2px; background: var(--line); }
-input[type=range]::-moz-range-progress { height: 2px; background: var(--accent); }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -7px; border-radius: 50%; background: var(--accent); border: 0; }
-input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 0; }
+input[type=range]::-moz-range-progress { height: 2px; background: var(--ink); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -7px; border-radius: 50%; background: var(--ink); border: 0; }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--ink); border: 0; }
 .slider { display: flex; align-items: center; gap: 14px; }
 .slider b { font: 400 14px var(--mono); min-width: 3.5em; text-align: right; color: var(--ink); }
 .stepper { display: inline-flex; align-items: center; gap: 8px; }
@@ -126,11 +127,11 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 .menu summary:hover { color: var(--ink); }
 .menu summary::-webkit-details-marker { display: none; }
 .menu[open] summary { color: var(--ink); }
-.menu-body { position: absolute; right: 0; top: calc(100% + 4px); width: 250px; background: var(--paper); border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; z-index: 30; }
+.menu-body { position: absolute; right: 0; top: calc(100% + 4px); width: 250px; background: var(--paper); border: 1px solid var(--line); border-radius: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; z-index: 30; }
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14.5px; }
 
 /* Lesson brief: one outlined box, set apart from the page */
-.brief { margin: 18px max(var(--pad), calc((100% - var(--colw)) / 2)) 0; border: 1px solid var(--line); border-radius: 8px; padding: 14px 20px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: start; }
+.brief { margin: 18px max(var(--pad), calc((100% - var(--colw)) / 2)) 0; border: 1px solid var(--line); border-radius: 4px; padding: 14px 20px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: start; }
 .brief-nav { display: flex; align-items: center; gap: 2px; margin-left: -8px; color: var(--ink2); font: 400 13px var(--mono); grid-column: 1 / -1; }
 .brief h2 { font-size: clamp(24px, 2.8vw, 32px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 200; }
 .brief p { color: var(--ink2); max-width: 75ch; grid-column: 1; }
@@ -141,7 +142,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 main { padding: 0 max(var(--pad), calc((100% - var(--colw)) / 2)); }
 .view { padding-top: 30px; }
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 28px; flex-wrap: wrap; margin-bottom: 22px; }
-.head h1 { font-size: clamp(36px, 5.2vw, 60px); line-height: 1.03; letter-spacing: -0.035em; font-weight: 200; text-wrap: balance; max-width: 20ch; }
+.head h1 { font-size: clamp(36px, 5.2vw, 56px); line-height: 1.03; letter-spacing: -0.035em; font-weight: 200; text-wrap: balance; max-width: 20ch; }
 .head p { color: var(--ink2); max-width: 62ch; margin-top: 12px; font-size: 18px; }
 .head p.small { font-size: 14.5px; margin-top: 4px; }
 .view h2 { font-weight: 200; letter-spacing: -0.025em; }
@@ -167,7 +168,6 @@ p.note { margin-top: 10px; }
 
 /* The lineup picture: no frame, just the ground line it stands on */
 .stage-wrap { margin-top: 14px; position: relative; overflow: hidden; }
-.stage-wrap.lineup { margin-right: calc(-1 * max(var(--pad), (100vw - var(--colw)) / 2)); }
 .figfoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; margin-top: 12px; }
 .figfoot p.note { margin: 0; }
 .scroller { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
@@ -176,9 +176,9 @@ p.note { margin-top: 10px; }
 .lineup .rk:focus { outline: none; }
 .lineup .rk:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
 svg text { font-family: var(--font); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
-.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 3px; padding: 8px 11px; font-size: 13.5px; line-height: 1.4; max-width: 260px; z-index: 5; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 0; padding: 8px 11px; font-size: 13.5px; line-height: 1.4; max-width: 260px; z-index: 5; }
 .tip b { display: block; font-size: 14.5px; font-weight: 500; }
-.scrollhint { position: absolute; right: var(--pad); top: 4px; font: 400 12px var(--mono); color: var(--ink2); background: var(--paper); padding: 2px 0 2px 8px; }
+.scrollhint { position: absolute; right: 0; top: 4px; font: 400 12px var(--mono); color: var(--ink2); background: var(--paper); padding: 2px 0 2px 8px; }
 
 /* Detail: a data sheet */
 .detail h2 { font-size: clamp(34px, 4.4vw, 52px); letter-spacing: -0.035em; line-height: 1.04; font-weight: 200; }
@@ -213,7 +213,7 @@ svg text { font-family: var(--font); paint-order: stroke; stroke: var(--paper); 
 .group p.note { margin-top: 4px; max-width: 60ch; }
 .chip { border: 0; border-radius: 0; background: none; padding: 6px 0; font-size: 15px; font-weight: 400; min-height: 38px; color: var(--ink2); cursor: pointer; }
 .chip:hover { color: var(--ink); }
-.chip[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.chip[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 8px; }
 .row-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--sp-group); }
 
 /* Compare: a data sheet with one column per rocket */
@@ -240,11 +240,11 @@ svg text { font-family: var(--font); paint-order: stroke; stroke: var(--paper); 
 .crow > span:first-child { font-size: 14.5px; font-weight: 400; color: var(--ink); }
 .crow > span:first-child small { color: var(--ink2); }
 .cell b { font: 400 14.5px var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cell.top b { color: var(--accent-ink); }
+.cell.top b { color: var(--ink); font-weight: 600; }
 .cell b.na { font: 300 14px/1.3 var(--font); display: block; color: var(--ink2); white-space: nowrap; }
 .cell small { font-size: 12.5px; color: var(--ink2); display: block; }
 .cell .meter i { background: var(--ink3); }
-.cell.top .meter i { background: var(--accent); }
+.cell.top .meter i { background: var(--ink); }
 .chead { font-weight: 500; font-size: 15.5px; }
 .chead small { display: block; font-weight: 300; font-size: 14px; color: var(--ink2); }
 .insights { padding-left: 18px; margin: 0; display: grid; gap: 8px; }
@@ -268,7 +268,7 @@ svg text { font-family: var(--font); paint-order: stroke; stroke: var(--paper); 
 .brow { display: grid; grid-template-columns: minmax(120px, 0.9fr) minmax(0, 2fr) 84px; gap: 12px; align-items: center; font-size: 15px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .brow .track { height: 6px; background: var(--soft); position: relative; }
 .brow .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink2); }
-.brow.hot .track i { background: var(--accent); }
+.brow.hot .track i { background: var(--ink); }
 .brow b { text-align: right; font: 400 14.5px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .brow small { color: var(--ink2); font-size: 12.5px; display: block; line-height: 1.25; }
 .brow > span > b { display: block; font: 500 1em/1.3 var(--font); text-align: left; }
@@ -286,7 +286,7 @@ svg text { font-family: var(--font); paint-order: stroke; stroke: var(--paper); 
 table.data td.na { color: var(--ink2); white-space: normal; text-align: right; font-size: 14px; }
 .cfg-draw { height: 470px; position: relative; }
 .cfg-draw svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.up { color: var(--accent-ink); }
+.up { color: var(--ink); }
 .down { color: var(--burn-ink); }
 .why { margin-bottom: 8px; font-size: 16px; max-width: 70ch; }
 .why b { font-weight: 500; }
@@ -321,7 +321,7 @@ details.more { margin-top: 26px; }
 details.more summary { cursor: pointer; font-weight: 400; font-size: 16px; }
 details.legend-more { margin-top: 6px; }
 details.legend-more summary { font-size: 14px; color: var(--ink2); }
-details.more summary:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
+details.more summary:hover { text-decoration: underline; text-decoration-color: var(--ink); text-underline-offset: 6px; }
 details.more p, details.more li { color: var(--ink2); font-size: 15px; max-width: 80ch; }
 .table-wrap { overflow-x: auto; }
 table.data { border-collapse: collapse; width: 100%; font-size: 14.5px; }
@@ -371,6 +371,19 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8p
 .seg button[aria-pressed="true"] { color: var(--ink); font-weight: 500; text-decoration: none; border-bottom-color: var(--ink); }
 .notes.sec { margin-top: 96px !important; }
 
+/* Interface in ink: cobalt is also hydrogen here, so only the primary button, the key-number block and the accent line
+   keep it. Header holds text only: views, Lessons, units and the light/dark switch. */
+.tools .hlink { border: 0; background: none; min-height: 40px; padding: 10px 0 8px; font-weight: 400; font-size: 15px; color: var(--ink2); }
+.tools .hlink:hover { color: var(--ink); }
+.tools { gap: 22px; }
+/* Fold-out sections: a thin plus at the right end that turns into a minus; the whole row is the tap target */
+details.more summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::after { content: ""; flex: none; width: 12px; height: 12px; background: linear-gradient(var(--ink), var(--ink)) center / 12px 1px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 1px 12px no-repeat; }
+details.more[open] > summary::after { background: linear-gradient(var(--ink), var(--ink)) center / 12px 1px no-repeat; }
+/* Phones: every control keeps a 44px tap area */
+@media (pointer: coarse) { button, .btn, select, input[type=number] { min-height: 44px; } }
+
 </style>
 </head>
 <body>
@@ -381,10 +394,11 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8p
     <a href="#lineup">Lineup</a><a href="#compare">Compare</a><a href="#orbits">Orbits</a><a href="#configure">Configure</a><a href="#lab">Physics lab</a>
   </nav>
   <div class="tools">
-    <button id="start-lessons" class="primary">Lessons</button>
+    <button id="start-lessons" class="hlink">Lessons</button>
     <details class="menu"><summary>Units</summary>
       <div class="menu-body"><div class="menu-row"><span>Show</span><div class="seg" id="units" role="group" aria-label="Units"><button data-v="metric">Metric</button><button data-v="us">US</button></div></div><p class="note">Speeds stay in km/s, as in most rocket science.</p></div>
     </details>
+    <button id="theme" class="hlink" type="button">Dark</button>
   </div>
 </header>
 <div class="accent-line" aria-hidden="true"></div>
@@ -415,7 +429,7 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8p
 </section>
 
 <section class="view" id="v-compare" hidden>
-  <div class="head"><div><h1>Side by side</h1><p>Two to four rockets, drawn to one scale. In each row the leader is marked in blue.</p></div></div>
+  <div class="head"><div><h1>Side by side</h1><p>Two to four rockets, drawn to one scale. In each row the leader is in bold.</p></div></div>
   <div class="picks" id="cmp-picks"></div>
   <div class="grid2">
     <div class="panel"><div class="cmp-fig fig" id="cmp-fig"></div></div>
@@ -1263,7 +1277,7 @@ function renderLineup() {
   const rockets = items.map((it) => `<g class="rk" data-id="${it.r.id}" tabindex="0" role="button" aria-label="${esc(it.r.name)}, ${esc(F.len(it.c.h))} tall">` +
     `<rect class="hit" x="${it.x - it.slot / 2}" y="${top - 10}" width="${it.slot}" height="${plotH + 60}" fill="transparent"/>` +
     // the selection outline hugs the rocket itself, from its tip to just below the ground line
-    (it.r.id === S.pick ? (() => { const bw = Math.max(it.w + 14, 24), ty = y0 - it.c.h * k - 8; return `<rect x="${it.x - bw / 2}" y="${ty}" width="${bw}" height="${y0 + 14 - ty}" fill="none" rx="3" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4" pointer-events="none"/>`; })() : '') +
+    (it.r.id === S.pick ? (() => { const bw = Math.max(it.w + 14, 24), ty = y0 - it.c.h * k - 8; return `<rect x="${it.x - bw / 2}" y="${ty}" width="${bw}" height="${y0 + 14 - ty}" fill="none" rx="0" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 4" pointer-events="none"/>`; })() : '') +
     rocketSVG(it.c, it.x, y0, k, { mark: it.r.id === S.pick }) + '</g>').join('');
   const ph = 1.8 * k, hr = Math.max(ph * 0.12, 0.9);
   const person = `<g aria-label="A person, ${us() ? '6 ft' : '1.8 m'} tall"><circle cx="${personX}" cy="${y0 - ph + hr}" r="${hr}" fill="var(--ink)"/><line x1="${personX}" x2="${personX}" y1="${y0 - ph + 2 * hr}" y2="${y0}" stroke="var(--ink)" stroke-width="${Math.max(ph * 0.14, 1.2)}" stroke-linecap="round"/></g>` +
@@ -1898,6 +1912,14 @@ const ro = new ResizeObserver((entries) => {
 });
 ro.observe(document.body);
 route();
+// Light and dark: starts from the device setting, then remembers the choice
+(() => {
+  const root = document.documentElement, btn = $('#theme');
+  const sys = () => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const apply = (t) => { root.dataset.theme = t; btn.textContent = t === 'dark' ? 'Light' : 'Dark'; btn.setAttribute('aria-label', t === 'dark' ? 'Switch to the light look' : 'Switch to the dark look'); };
+  apply(store.get('theme', null) || sys());
+  btn.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('theme', t); apply(t); render(); });
+})();
 }
 
 </script>

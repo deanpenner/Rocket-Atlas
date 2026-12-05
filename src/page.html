@@ -20,10 +20,11 @@
     <a href="#lineup">Lineup</a><a href="#compare">Compare</a><a href="#orbits">Orbits</a><a href="#configure">Configure</a><a href="#lab">Physics lab</a>
   </nav>
   <div class="tools">
-    <button id="start-lessons" class="primary">Lessons</button>
+    <button id="start-lessons" class="hlink">Lessons</button>
     <details class="menu"><summary>Units</summary>
       <div class="menu-body"><div class="menu-row"><span>Show</span><div class="seg" id="units" role="group" aria-label="Units"><button data-v="metric">Metric</button><button data-v="us">US</button></div></div><p class="note">Speeds stay in km/s, as in most rocket science.</p></div>
     </details>
+    <button id="theme" class="hlink" type="button">Dark</button>
   </div>
 </header>
 <div class="accent-line" aria-hidden="true"></div>
@@ -54,7 +55,7 @@
 </section>
 
 <section class="view" id="v-compare" hidden>
-  <div class="head"><div><h1>Side by side</h1><p>Two to four rockets, drawn to one scale. In each row the leader is marked in blue.</p></div></div>
+  <div class="head"><div><h1>Side by side</h1><p>Two to four rockets, drawn to one scale. In each row the leader is in bold.</p></div></div>
   <div class="picks" id="cmp-picks"></div>
   <div class="grid2">
     <div class="panel"><div class="cmp-fig fig" id="cmp-fig"></div></div>

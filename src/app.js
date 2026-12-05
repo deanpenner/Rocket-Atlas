@@ -226,7 +226,7 @@ function renderLineup() {
   const rockets = items.map((it) => `<g class="rk" data-id="${it.r.id}" tabindex="0" role="button" aria-label="${esc(it.r.name)}, ${esc(F.len(it.c.h))} tall">` +
     `<rect class="hit" x="${it.x - it.slot / 2}" y="${top - 10}" width="${it.slot}" height="${plotH + 60}" fill="transparent"/>` +
     // the selection outline hugs the rocket itself, from its tip to just below the ground line
-    (it.r.id === S.pick ? (() => { const bw = Math.max(it.w + 14, 24), ty = y0 - it.c.h * k - 8; return `<rect x="${it.x - bw / 2}" y="${ty}" width="${bw}" height="${y0 + 14 - ty}" fill="none" rx="3" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4" pointer-events="none"/>`; })() : '') +
+    (it.r.id === S.pick ? (() => { const bw = Math.max(it.w + 14, 24), ty = y0 - it.c.h * k - 8; return `<rect x="${it.x - bw / 2}" y="${ty}" width="${bw}" height="${y0 + 14 - ty}" fill="none" rx="0" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 4" pointer-events="none"/>`; })() : '') +
     rocketSVG(it.c, it.x, y0, k, { mark: it.r.id === S.pick }) + '</g>').join('');
   const ph = 1.8 * k, hr = Math.max(ph * 0.12, 0.9);
   const person = `<g aria-label="A person, ${us() ? '6 ft' : '1.8 m'} tall"><circle cx="${personX}" cy="${y0 - ph + hr}" r="${hr}" fill="var(--ink)"/><line x1="${personX}" x2="${personX}" y1="${y0 - ph + 2 * hr}" y2="${y0}" stroke="var(--ink)" stroke-width="${Math.max(ph * 0.14, 1.2)}" stroke-linecap="round"/></g>` +
@@ -861,4 +861,12 @@ const ro = new ResizeObserver((entries) => {
 });
 ro.observe(document.body);
 route();
+// Light and dark: starts from the device setting, then remembers the choice
+(() => {
+  const root = document.documentElement, btn = $('#theme');
+  const sys = () => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const apply = (t) => { root.dataset.theme = t; btn.textContent = t === 'dark' ? 'Light' : 'Dark'; btn.setAttribute('aria-label', t === 'dark' ? 'Switch to the light look' : 'Switch to the dark look'); };
+  apply(store.get('theme', null) || sys());
+  btn.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('theme', t); apply(t); render(); });
+})();
 }
