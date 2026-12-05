@@ -344,3 +344,19 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8p
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 #cfg-nums table.data th { white-space: normal; }
+
+/* Sections below the first screen: heading, one-line takeaway, a control bar right above the figure, then the figure
+   across the column. 64px of space above the heading is the only break between sections. */
+.view h3.sh { margin: var(--sp-block) 0 8px; }
+.sec > h3.sh:first-child { margin-top: 0; }
+.take { font-size: 17px; max-width: 62ch; margin: 0 0 4px; }
+.take b { font-weight: 500; }
+.cbar2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin: 18px 0 14px; }
+.cbar2 .field { flex-direction: row; align-items: center; gap: 10px; }
+.cbar2 .cl { font-size: 14px; font-weight: 400; color: var(--ink2); }
+.cbar2.group { margin-top: var(--sp-group); }
+/* Choices read as a control: options share one hairline, the chosen one in ink with a 2px ink rule */
+.seg { gap: 0 22px; border-bottom: 1px solid var(--line); }
+.seg button { border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 6px 0 7px; }
+.seg button[aria-pressed="true"] { color: var(--ink); font-weight: 500; text-decoration: none; border-bottom-color: var(--ink); }
+.notes.sec { margin-top: 96px !important; }

@@ -271,7 +271,7 @@ function fact(label, val, txt, key, small) {
 function renderDetail() {
   const r = FAM[S.pick], c = cur(r), el = $('#lu-detail');
   const t = twrOf(c), inCmp = S.cmp.some((e) => parsePick(e).c === c);
-  const cfgChips = r.cfg.length > 1 ? `<div class="group"><h4 class="subhead">Version</h4>${versionPicker(r, c, 'd-ver')}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div>` : '';
+  const cfgChips = r.cfg.length > 1 ? `<div class="cbar2 group"><span class="cl">Version</span>${versionPicker(r, c, 'd-ver')}</div>` : '';
   el.innerHTML = `<div class="panel detail">
       <h2>${esc(r.name)}</h2>
       <div class="meta"><span class="status st-${r.st}"><i></i>${esc(r.stx)}</span><span class="mk">${esc(r.maker)}, ${esc(r.country)}</span></div>
@@ -513,7 +513,7 @@ function drawCliff(cands, series) {
   // the finding, worked out from the data
   const ratio = (kind) => { const v = cands.filter(({ r, c }) => c.pay.GTO && r.stages[r.stages.length - 1][2] === kind).map(({ c }) => c.pay.GTO / c.pay.LEO); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
   const rh = ratio('h'), rk = ratio('k');
-  $('#orb-find').innerHTML = rh && rk ? `Rockets whose top stage burns <b>hydrogen</b> keep about ${Math.round(rh * 100)}% of their low-orbit payload when they go on to transfer orbit; those with a <b>kerosene</b> top stage keep about ${Math.round(rk * 100)}%. Hydrogen's higher exhaust speed pays off most on the long final push.` : '';
+  $('#orb-find').innerHTML = rh && rk ? `Rockets whose top stage burns <b>hydrogen</b> keep about ${Math.round(rh * 100)}% of their low-orbit payload when they go on to transfer orbit; those with a <b>kerosene</b> top stage keep about ${Math.round(rk * 100)}%.` : '';
 }
 
 /* ---------- Configure ---------- */
@@ -541,6 +541,13 @@ const WHY = {
   ariane5: 'Swapping the upper stage changed the job: the hydrogen ECA was built for transfer orbit; the storable, restartable ES delivered heavy ATV cargo ships to the space station.',
   electron: 'A tiny rocket can still reach the Moon if the payload is tiny: the Photon stage spent days raising CAPSTONE\'s orbit before a final push.'
 };
+// A section heading names the topic; the finding after its colon becomes the one-line takeaway under it
+function setCfgHead(t) {
+  const i = t.indexOf(':'), take = $('#cfg-take');
+  $('#cfg-chart-h').textContent = i > 0 ? t.slice(0, i) : t;
+  take.textContent = i > 0 ? t.slice(i + 1).trim().replace(/^./, (m) => m.toUpperCase()) + '.' : '';
+  take.hidden = i < 0;
+}
 function renderConfigure() {
   const fams = ROCKETS.filter((r) => r.cfg.length > 1);
   if (!FAM[S.fam] || FAM[S.fam].cfg.length < 2) S.fam = 'atlas5';
@@ -569,7 +576,7 @@ function renderConfigure() {
   $('#cfg-lead').hidden = !c.note;
   $('#cfg-nums').innerHTML = `<table class="data"><thead><tr><th>Destination</th><th class="n">Payload</th>${showD ? `<th class="n">vs ${esc(bname)}</th>` : ''}</tr></thead><tbody>${keys.map(prow).join('')}</tbody></table>`;
   $('#cfg-why').textContent = WHY[r.id] || '';
-  $('#cfg-why').hidden = !WHY[r.id];
+  $('#cfg-why-d').hidden = !WHY[r.id];
   drawFamilyChart(r, c, keys);
 }
 const VTITLE = { falcon9: 'Payload against recovery: every landing costs payload', falconheavy: 'Payload against recovery', zq3: 'Payload against recovery', neutron: 'Payload against recovery', newglenn: 'Payload for each version: more engines, then a third stage', saturn5: 'Payload with and without the third stage', sls: 'Payload with each upper stage' };
@@ -605,7 +612,7 @@ function drawFamilyChart(r, c, keys) {
       const last = pts[pts.length - 1];
       if (W >= 420) s += `<text x="${X(last.b) - 4}" y="${Y(last.pay[k2]) + 20}" text-anchor="end" font-size="12.5" font-weight="500" fill="var(--ink)">${ORB_NAME[k2]}</text>`;
     });
-    $('#cfg-chart-h').textContent = r.id === 'atlas5' ? `Payload against boosters, ${c.fair} m fairing: each booster adds less` : 'Payload against boosters: each pair adds less';
+    setCfgHead(r.id === 'atlas5' ? `Payload against boosters, ${c.fair} m fairing: each booster adds less` : 'Payload against boosters: each pair adds less');
   } else if (vser.length) {
     // the same kind of chart for any family: its versions along the bottom, payload up the side
     const vs = r.cfg, n = vs.length, Bv = 54, phv = H - T - Bv;
@@ -631,7 +638,7 @@ function drawFamilyChart(r, c, keys) {
       const last = pts[pts.length - 1];
       if (W >= 420) s += `<text x="${X(last.i) + (last.i === n - 1 ? -10 : 10)}" y="${Y(last.x.pay[k2]) + (si === 0 ? 24 : -12)}" text-anchor="${last.i === n - 1 ? 'end' : 'start'}" font-size="12.5" font-weight="500" fill="var(--ink)">${ORB_NAME[k2]}</text>`;
     });
-    $('#cfg-chart-h').textContent = VTITLE[r.id] || `Payload for each version of ${r.name}`;
+    setCfgHead(VTITLE[r.id] || `Payload for each version of ${r.name}`);
   } else {
     // payload to each destination for every version
     const vmax = Math.max(...r.cfg.flatMap((x) => keys.map((k2) => x.pay[k2] || 0)));
@@ -651,7 +658,7 @@ function drawFamilyChart(r, c, keys) {
       y += 8;
     }
     box.style.minHeight = Math.max(240, y + 10) + 'px';
-    $('#cfg-chart-h').textContent = 'Payload by destination, every version';
+    setCfgHead('Payload by destination, every version');
   }
   box.innerHTML = `<svg width="${W}" height="${Math.max(H, box.clientHeight)}" role="img" aria-label="Payload for each version">${s}</svg>`;
   for (const el of $$('[data-tip]', box)) { el.addEventListener('mousemove', (e) => showTip(esc(el.dataset.tip), e)); el.addEventListener('mouseleave', hideTip); }

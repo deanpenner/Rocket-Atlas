@@ -61,7 +61,7 @@
     <div class="panel"><div class="cmp-fig fig" id="cmp-fig"></div></div>
     <div class="panel"><h3>What stands out</h3><ul class="insights" id="cmp-insights"></ul></div>
   </div>
-  <div class="table-wrap sec"><div class="ctable" id="cmp-table"></div></div>
+  <div class="sec"><h3 class="sh">Every figure</h3><div class="table-wrap"><div class="ctable" id="cmp-table"></div></div></div>
 </section>
 
 <section class="view" id="v-orbits" hidden>
@@ -71,12 +71,12 @@
     <div class="panel"><div class="orbit-fig" id="orb-fig"></div></div>
     <div class="panel"><div id="orb-info"></div><h3 id="orb-who-h"></h3><div class="bars" id="orb-who"></div><button class="quiet" id="orb-all" style="margin-top:6px"></button></div>
   </div>
-  <div class="panel sec">
-    <div class="head" style="margin:0;align-items:flex-end"><div><h3>The payload cliff</h3><p class="small">Each rocket's payload as a share of its own payload to low orbit.</p></div><label class="field" id="orb-hi-wrap"><span>Highlight</span><select id="orb-hi"></select></label></div><div class="legend" id="orb-cliff-legend" style="margin-top:8px"></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 48px;align-items:start">
-      <div><div class="fig" id="orb-cliff" style="min-height:300px;margin-top:8px"></div><p class="small" id="orb-cliff-note"></p></div>
-      <p id="orb-find" style="max-width:52ch;margin-top:40px"></p>
-    </div>
+  <div class="sec">
+    <h3 class="sh">The payload cliff</h3>
+    <p class="take" id="orb-find"></p>
+    <div class="cbar2"><label class="field" id="orb-hi-wrap"><span>Highlight</span><select id="orb-hi"></select></label><div class="legend" id="orb-cliff-legend"></div></div>
+    <div class="fig" id="orb-cliff" style="min-height:320px"></div>
+    <p class="small" id="orb-cliff-note"></p>
   </div>
 </section>
 
@@ -90,9 +90,10 @@
       <div class="meta" id="cfg-meta"></div>
       <p class="lead" id="cfg-lead"></p>
       <div class="table-wrap" id="cfg-nums"></div>
-      <h3 id="cfg-chart-h"></h3>
-      <p class="why" id="cfg-why"></p>
+      <h3 class="sh" id="cfg-chart-h"></h3>
+      <p class="take" id="cfg-take"></p>
       <div class="fig" id="cfg-chart" style="min-height:280px"></div>
+      <details class="more" id="cfg-why-d"><summary>Why</summary><p class="why" id="cfg-why"></p></details>
     </div>
   </div>
 </section>
