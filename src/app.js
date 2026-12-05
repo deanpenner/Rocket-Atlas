@@ -408,7 +408,6 @@ function renderOrbits() {
   const cmp = !!S.orbCmp;
   $('#orb-mode').innerHTML = [['all', 'All rockets'], ['cmp', 'My comparison']].map(([m, t]) => `<button data-m="${m}" aria-pressed="${(m === 'cmp') === cmp}">${t}</button>`).join('');
   for (const b of $$('#orb-mode button')) b.addEventListener('click', () => { S.orbCmp = b.dataset.m === 'cmp'; renderOrbits(); });
-  $('#orb-who-note').textContent = cmp ? 'From your Compare tab, in the versions chosen there.' : 'Best published figure from any version. Tap one to trace it in the payload cliff.';
   $('#orb-hi-wrap').hidden = cmp;
   if (cmp) {
     const picks = S.cmp.map(parsePick).map((p, i) => ({ ...p, col: `var(--s${i + 1})`, i }));
