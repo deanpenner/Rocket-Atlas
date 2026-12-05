@@ -264,10 +264,6 @@ svg text { font-family: var(--font); paint-order: stroke; stroke: var(--paper); 
 .orbit-fig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .orb { cursor: pointer; }
 .orb:focus { outline: none; }
-.okey { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 12px; }
-.okey button { border: 0; border-radius: 0; background: none; padding: 6px 0; font-size: 15px; color: var(--ink2); min-height: 38px; }
-.okey button:hover { color: var(--ink); }
-.okey button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
 .bars { display: grid; gap: 0; border-top: 2px solid var(--ink); }
 .small + .bars { margin-top: 12px; }
 .brow { display: grid; grid-template-columns: minmax(120px, 0.9fr) minmax(0, 2fr) 84px; gap: 12px; align-items: center; font-size: 15px; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -343,9 +339,10 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8p
   :root { --pad: 20px; }
   .tabbar .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
   .tabbar > .field { order: -1; padding-bottom: 12px; }
+  .tabbar .tabs button { padding-left: 12px; padding-right: 12px; }
   .tabbar .tabs::-webkit-scrollbar { display: none; }
   .tabs button { flex: none; }
-  button, .btn, select, input[type=number], .seg button, .chip, .okey button, .views a, .menu summary { min-height: 44px; }
+  button, .btn, select, input[type=number], .seg button, .chip, .views a, .menu summary { min-height: 44px; }
   .views a { display: inline-flex; align-items: center; }
   .bar { gap: 6px 16px; padding-top: 16px; }
   .views { order: 3; width: 100%; gap: 4px 15px; }
@@ -415,8 +412,9 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8p
 
 <section class="view" id="v-orbits" hidden>
   <div class="head"><div><h1>Where rockets go, and what it costs</h1><p>Each step further from Earth needs more speed, and every extra kilometre per second costs payload.</p></div><div class="seg" id="orb-mode" role="group" aria-label="Which rockets to show"></div></div>
+  <div class="tabbar"><div class="tabs" id="orb-key" role="group" aria-label="Orbit"></div></div>
   <div class="grid2">
-    <div class="panel"><div class="orbit-fig" id="orb-fig"></div><div class="okey" id="orb-key"></div><p class="note">Not to scale. Geostationary orbit is 6.6 Earth radii out; the Moon, 60.</p></div>
+    <div class="panel"><div class="orbit-fig" id="orb-fig"></div><p class="note">Not to scale. Geostationary orbit is 6.6 Earth radii out; the Moon, 60.</p></div>
     <div class="panel"><div id="orb-info"></div><h3 id="orb-who-h"></h3><p class="small" id="orb-who-note"></p><div class="bars" id="orb-who"></div><button class="quiet" id="orb-all" style="margin-top:6px"></button></div>
   </div>
   <div class="panel sec">
