@@ -253,3 +253,6 @@ footer p + p { margin-top: 6px; }
   .srow { grid-template-columns: 16px minmax(0, 1fr) 100px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* dp/ logo */
+.dp-mark{font-family:"Geist",system-ui,sans-serif;font-weight:200;font-size:22px;letter-spacing:-0.01em;line-height:1;text-decoration:none;color:var(--ink);white-space:nowrap;display:block;}.dp-mark .dp-s{color:#e2541c}.dp-mark .dp-n{color:var(--ink2)}

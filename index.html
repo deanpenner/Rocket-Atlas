@@ -264,16 +264,17 @@ footer p + p { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
+/* dp/ logo */
+.dp-mark{font-family:"Geist",system-ui,sans-serif;font-weight:200;font-size:22px;letter-spacing:-0.01em;line-height:1;text-decoration:none;color:var(--ink);white-space:nowrap;display:block;}.dp-mark .dp-s{color:#e2541c}.dp-mark .dp-n{color:var(--ink2)}
+
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200&display=swap" rel="stylesheet">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="shade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.24"/><stop offset="0.42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.2"/></linearGradient></defs></svg>
 
 <header class="bar">
-  <a class="brand" href="#lineup" aria-label="Rocket Atlas, home">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><path d="M8 44 A26 9 -20 0 1 56 26" fill="none" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/><path d="M32 10 C37.5 16 38.5 25 37.5 37 L26.5 37 C25.5 25 26.5 16 32 10Z" fill="var(--ph)"/><path d="M26.5 37 h11 l3.5 8 h-18z" fill="var(--pk)"/><path d="M56 26 A26 9 -20 0 1 8 44" fill="none" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 0"/><circle cx="50.5" cy="30" r="4.6" fill="var(--burn)" stroke="var(--panel)" stroke-width="2"/></svg>
-    <span><b>Rocket Atlas</b><small>What makes rockets different</small></span>
-  </a>
+  <a class="brand dp-mark" href="#lineup" aria-label="Rocket Atlas, home">dp<span class="dp-s">/</span><span class="dp-n">rocket-atlas</span></a>
   <nav class="views" aria-label="Views">
     <a href="#lineup">Lineup</a><a href="#compare">Compare</a><a href="#orbits">Orbits</a><a href="#configure">Configure</a><a href="#lab">Physics lab</a>
   </nav>
