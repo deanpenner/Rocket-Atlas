@@ -212,7 +212,7 @@ function renderLineup() {
   const maxH = Math.max(125, ...list.map((r) => cur(r).h));
   const k = plotH / maxH, y0 = top + plotH;
   let x = 18, items = [];
-  for (const r of list) { const c = cur(r), w = widthOf(c.draw) * k; const slot = Math.max(w + 14, 50); items.push({ r, c, x: x + slot / 2, slot }); x += slot; }
+  for (const r of list) { const c = cur(r), w = widthOf(c.draw) * k; const slot = Math.max(w + 14, 50); items.push({ r, c, x: x + slot / 2, slot, w }); x += slot; }
   const W = Math.max(x + 18, box.clientWidth);
   if (W > x + 18) { const pad = (W - x - 18) / 2; items.forEach((it) => { it.x += pad; }); }
   const grid = [];
@@ -225,7 +225,9 @@ function renderLineup() {
       `<text x="${it.x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${sel ? 500 : 400}" fill="${sel ? 'var(--ink)' : 'var(--ink2)'}">${esc(it.r.name)}</text>`;
   }).join('');
   const rockets = items.map((it) => `<g class="rk" data-id="${it.r.id}" tabindex="0" role="button" aria-label="${esc(it.r.name)}, ${esc(F.len(it.c.h))} tall">` +
-    `<rect class="hit" x="${it.x - it.slot / 2}" y="${top - 10}" width="${it.slot}" height="${plotH + 60}" fill="transparent" rx="4" ${it.r.id === S.pick ? 'stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4"' : ''}/>` +
+    `<rect class="hit" x="${it.x - it.slot / 2}" y="${top - 10}" width="${it.slot}" height="${plotH + 60}" fill="transparent"/>` +
+    // the selection outline hugs the rocket itself, from its tip to just below the ground line
+    (it.r.id === S.pick ? (() => { const bw = Math.max(it.w + 14, 24), ty = y0 - it.c.h * k - 8; return `<rect x="${it.x - bw / 2}" y="${ty}" width="${bw}" height="${y0 + 14 - ty}" fill="none" rx="3" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4" pointer-events="none"/>`; })() : '') +
     rocketSVG(it.c, it.x, y0, k, { mark: it.r.id === S.pick }) + '</g>').join('');
   box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Rockets drawn to scale">${grid.join('')}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink3)" stroke-width="1.5"/>${rockets}${labels}</svg>`;
   // the fixed ruler on the left
