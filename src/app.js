@@ -269,7 +269,7 @@ function fact(label, val, txt, key, small) {
 function renderDetail() {
   const r = FAM[S.pick], c = cur(r), el = $('#lu-detail');
   const t = twrOf(c), inCmp = S.cmp.some((e) => parsePick(e).c === c);
-  const cfgChips = r.cfg.length > 1 ? `<div class="group"><div class="label">Version</div>${versionPicker(r, c, 'd-ver')}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div>` : '';
+  const cfgChips = r.cfg.length > 1 ? `<div class="group"><h4 class="subhead">Version</h4>${versionPicker(r, c, 'd-ver')}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div>` : '';
   el.innerHTML = `<div class="panel detail">
       <h2>${esc(r.name)}</h2>
       <div class="meta"><span class="status st-${r.st}"><i></i>${esc(r.stx)}</span><span class="mk">${esc(r.maker)}, ${esc(r.country)}</span></div>

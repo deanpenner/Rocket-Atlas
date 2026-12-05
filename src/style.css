@@ -197,7 +197,9 @@ svg text { font-family: var(--font); paint-order: stroke; stroke: var(--paper); 
 @media (max-width: 480px) { .facts { grid-template-columns: minmax(0, 1fr) auto auto; } .fact .meter { display: none; } .tabs button { padding: 9px 12px 7px; } }
 .meter i { display: block; height: 100%; background: var(--ink2); }
 .chips { display: flex; flex-wrap: wrap; gap: 2px 18px; }
-.group { margin-top: var(--sp-group); }
+.group { margin-top: 32px; }
+/* a heading for a group of choices: larger, lighter and in full ink, so it reads apart from the options under it */
+.subhead { font: 300 20px/1.2 var(--font); letter-spacing: -0.01em; color: var(--ink); margin: 0 0 6px; }
 .group p.note { margin-top: 4px; max-width: 60ch; }
 .chip { border: 0; border-radius: 0; background: none; padding: 6px 0; font-size: 15px; font-weight: 400; min-height: 38px; color: var(--ink2); cursor: pointer; }
 .chip:hover { color: var(--ink); }

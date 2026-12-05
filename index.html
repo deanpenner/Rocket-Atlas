@@ -208,7 +208,9 @@ svg text { font-family: var(--font); paint-order: stroke; stroke: var(--paper); 
 @media (max-width: 480px) { .facts { grid-template-columns: minmax(0, 1fr) auto auto; } .fact .meter { display: none; } .tabs button { padding: 9px 12px 7px; } }
 .meter i { display: block; height: 100%; background: var(--ink2); }
 .chips { display: flex; flex-wrap: wrap; gap: 2px 18px; }
-.group { margin-top: var(--sp-group); }
+.group { margin-top: 32px; }
+/* a heading for a group of choices: larger, lighter and in full ink, so it reads apart from the options under it */
+.subhead { font: 300 20px/1.2 var(--font); letter-spacing: -0.01em; color: var(--ink); margin: 0 0 6px; }
 .group p.note { margin-top: 4px; max-width: 60ch; }
 .chip { border: 0; border-radius: 0; background: none; padding: 6px 0; font-size: 15px; font-weight: 400; min-height: 38px; color: var(--ink2); cursor: pointer; }
 .chip:hover { color: var(--ink); }
@@ -1291,7 +1293,7 @@ function fact(label, val, txt, key, small) {
 function renderDetail() {
   const r = FAM[S.pick], c = cur(r), el = $('#lu-detail');
   const t = twrOf(c), inCmp = S.cmp.some((e) => parsePick(e).c === c);
-  const cfgChips = r.cfg.length > 1 ? `<div class="group"><div class="label">Version</div>${versionPicker(r, c, 'd-ver')}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div>` : '';
+  const cfgChips = r.cfg.length > 1 ? `<div class="group"><h4 class="subhead">Version</h4>${versionPicker(r, c, 'd-ver')}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div>` : '';
   el.innerHTML = `<div class="panel detail">
       <h2>${esc(r.name)}</h2>
       <div class="meta"><span class="status st-${r.st}"><i></i>${esc(r.stx)}</span><span class="mk">${esc(r.maker)}, ${esc(r.country)}</span></div>
