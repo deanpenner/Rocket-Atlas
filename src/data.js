@@ -10,24 +10,24 @@ const ROCKETS = [
   blurb: 'The Apollo Moon rocket. Five F-1 engines burned kerosene for the first two and a half minutes, then hydrogen stages took over. The third stage reached Earth orbit, waited, then fired again to send the astronauts to the Moon. No rocket has yet sent more toward the Moon: about 45 t per flight.',
   stages: [['S-IC first stage', '5 F-1 engines', 'k'], ['S-II second stage', '5 J-2 engines', 'h'], ['S-IVB third stage', '1 J-2 engine, restartable', 'h']],
   cfg: [
-    { id: 'apollo', name: 'Apollo (3 stages)', h: 110.6, d: 10.1, mass: 2940, thrust: 34500, pay: { LEO: 140, TLI: 43.5 }, stages: 3,
+    { id: 'apollo', why: { GTO: 'never flown to transfer orbit: it was built for the Moon' }, name: 'Apollo (3 stages)', h: 110.6, d: 10.1, mass: 2940, thrust: 34500, pay: { LEO: 140, TLI: 43.5 }, stages: 3,
       note: 'The 140 t to low orbit counts the third stage and the fuel it still carried for the Moon. Apollo 11 weighed about 2,940 t at liftoff.',
       draw: { segs: [[42, 10.1, 'k'], [24.9, 10.1, 'h'], [4, 10.1, 'x', 6.6], [13.8, 6.6, 'h'], [0.9, 6.6, 'x'], [8.5, 6.6, 'f', 3.9], [4.2, 3.9, 'c'], [3.2, 3.9, 'c', 0.8], [9.1, 0.9, 't']] } },
-    { id: 'skylab', name: 'Skylab launch (2 stages)', h: 101.7, d: 10.1, mass: null, thrust: 34500, pay: { LEO: 77 }, stages: 2, est: ['h'],
+    { id: 'skylab', why: { GTO: 'flown once, to put Skylab into low orbit', TLI: 'flown once, to put Skylab into low orbit' }, name: 'Skylab launch (2 stages)', h: 101.7, d: 10.1, mass: null, thrust: 34500, pay: { LEO: 77 }, stages: 2, est: ['h'],
       note: 'In 1973 the last Saturn V flew without its third stage. Skylab, about 77 t and itself built from a third-stage shell, went straight to a 434 km orbit. That was what it carried, not its limit.',
       draw: { segs: [[42, 10.1, 'k'], [24.9, 10.1, 'h'], [4, 10.1, 'x', 6.6], [14.6, 6.6, 'f'], [0.9, 6.6, 'x'], [15.3, 6.6, 'f']] } }] },
 
 { id: 'shuttle', name: 'Space Shuttle', maker: 'NASA', country: 'USA', st: 'retired', stx: 'Retired in 2011', first: 1981, flights: '135 launches, 1981 to 2011; two orbiters lost', reuse: 'Orbiter and booster casings reused', cls: 'Heavy',
   blurb: 'Half rocket, half spaceplane. Two solid boosters gave most of the push at liftoff, while the orbiter\'s three hydrogen engines drank from the big external tank, the only part thrown away each flight. The 78 t orbiter rode to orbit every time, which is why its cargo bay held only about 27.5 t.',
   stages: [['Two solid rocket boosters', 'recovered from the sea', 's'], ['External tank', 'feeds the orbiter\'s 3 RS-25 engines', 'h'], ['Orbiter', 'small storable-propellant engines for orbit changes', 'y']],
-  cfg: [{ id: 'sts', name: 'Shuttle stack', h: 56.1, d: 8.4, mass: 2030, thrust: 30200, pay: { LEO: 27.5, GTO: 4.94 }, stages: 1.5, est: ['thrust'],
+  cfg: [{ id: 'sts', why: { TLI: 'the orbiter never left low orbit; probes went further on their own upper stages, and none to the Moon' }, name: 'Shuttle stack', h: 56.1, d: 8.4, mass: 2030, thrust: 30200, pay: { LEO: 27.5, GTO: 4.94 }, stages: 1.5, est: ['thrust'],
     note: '27.5 t to a 204 km orbit; 16 t to the space station. GTO figure is with an Inertial Upper Stage in the bay.',
     draw: { z0: 9.2, segs: [[39, 8.4, 'h'], [7.9, 8.4, 'h', 0.6, 'n']], boosters: { n: 1, l: 45.5, d: 3.7, k: 's', nose: 'cone', layout: 'front' }, orbiter: { l: 37.2, z: 5.6 } } }] },
 
 { id: 'energia', name: 'Energia', maker: 'NPO Energia', country: 'USSR', st: 'retired', stx: 'Retired in 1988', first: 1987, flights: '2 launches, 1987 and 1988', reuse: 'Expendable (designed for later reuse)', cls: 'Super heavy',
   blurb: 'The Soviet answer to the Shuttle, built as a true rocket: four kerosene boosters around a hydrogen core, with the payload strapped to the side. It flew twice and worked both times: Polyus in 1987 (which then failed on its own) and the uncrewed Buran shuttle in 1988.',
   stages: [['Four strap-on boosters', '1 RD-170 each', 'k'], ['Core stage', '4 RD-0120 engines', 'h'], ['Payload on the side', 'Buran or Polyus', 'c']],
-  cfg: [{ id: 'buran', name: 'Energia-Buran', h: 58.8, d: 7.75, mass: 2400, thrust: 35800, pay: { LEO: 100 }, stages: 1.5, est: ['thrust'],
+  cfg: [{ id: 'buran', why: { GTO: 'flew only twice, both times aiming for low orbit', TLI: 'flew only twice, both times aiming for low orbit' }, name: 'Energia-Buran', h: 58.8, d: 7.75, mass: 2400, thrust: 35800, pay: { LEO: 100 }, stages: 1.5, est: ['thrust'],
     note: 'Around 100 t to low orbit, mounted on the side.',
     draw: { segs: [[50, 7.75, 'h'], [8.8, 7.75, 'h', 0.8, 'n']], boosters: { n: 4, l: 39.5, d: 3.9, k: 'k', nose: 'cone' }, orbiter: { l: 36.4, z: 7.5 } } }] },
 
@@ -42,7 +42,7 @@ const ROCKETS = [
   blurb: 'NASA\'s Moon rocket for Artemis, built from Shuttle parts: four RS-25 engines on a hydrogen core and two longer solid boosters. It launched four astronauts around the Moon on Artemis II in April 2026. In February 2026 NASA dropped the bigger Block 1B and Block 2; after Artemis III it plans to swap in a Centaur V upper stage.',
   stages: [['Two five-segment solid boosters', 'provide most of the liftoff thrust', 's'], ['Core stage', '4 RS-25 engines', 'h'], ['Upper stage (ICPS)', '1 RL10 engine', 'h'], ['Orion crew capsule', 'with escape tower', 'c']],
   cfg: [
-    { id: 'b1', name: 'Block 1', h: 98.3, d: 8.4, mass: 2610, thrust: 39144, pay: { LEO: 95, TLI: 27 }, stages: 2.5,
+    { id: 'b1', why: { GTO: 'not offered: SLS flies to the Moon and deep space' }, name: 'Block 1', h: 98.3, d: 8.4, mass: 2610, thrust: 39144, pay: { LEO: 95, TLI: 27 }, stages: 2.5,
       note: 'Flying today, with the ICPS upper stage.',
       draw: { segs: [[64.6, 8.4, 'h'], [8.6, 8.4, 'x', 5.0], [9.6, 5.0, 'h'], [1.5, 5.0, 'x'], [5.0, 5.0, 'c'], [4.0, 5.0, 'c', 1.0, 'n'], [5.0, 0.8, 't']], boosters: { n: 2, l: 54, d: 3.7, k: 's', nose: 'cone' } } },
     { id: 'b1b', name: 'Block 1B (cancelled)', h: 111, d: 8.4, mass: null, thrust: 39900, pay: { LEO: 105, TLI: 38 }, stages: 2.5, dev: true, gone: true,
@@ -52,7 +52,7 @@ const ROCKETS = [
 { id: 'starship', name: 'Starship', maker: 'SpaceX', country: 'USA', st: 'dev', stx: 'Test flights; reached orbit in 2026', first: 2023, flights: '15 test flights since 2023', reuse: 'Both stages meant to land and fly again', cls: 'Super heavy',
   blurb: 'Built never to be thrown away. Both stages burn methane and are meant to land and fly again; the upper stage is itself the spacecraft. Version 3 reached orbit in September 2026, and on Flight 15 in November 2026 the launch tower caught a ship returning from orbit for the first time.',
   stages: [['Super Heavy booster', '33 Raptor 3 engines', 'm'], ['Starship (ship)', '3 sea-level and 3 vacuum Raptors', 'm']],
-  cfg: [{ id: 'v3', name: 'Version 3', h: 124.4, d: 9, mass: 5000, thrust: 80800, pay: { LEO: 100 }, stages: 2, est: ['mass'],
+  cfg: [{ id: 'v3', why: { TLI: 'reaching the Moon needs refuelling in orbit first, so there is no single-launch figure' }, name: 'Version 3', h: 124.4, d: 9, mass: 5000, thrust: 80800, pay: { LEO: 100 }, stages: 2, est: ['mass'],
     note: 'SpaceX quotes more than 100 t to low orbit, fully reusable. Longer trips need refuelling in orbit by other Starships.',
     draw: { segs: [[70.3, 9, 'm'], [2, 9, 'x'], [37.1, 9, 'm'], [15, 9, 'm', 0.6, 'n']], legs: false } }] },
 
@@ -72,7 +72,11 @@ const ROCKETS = [
   stages: [['Two side boosters', '9 Merlin engines each', 'k'], ['Centre core', '9 Merlin engines, throttled down early', 'k'], ['Second stage', '1 Merlin Vacuum engine', 'k']],
   cfg: [
     { id: 'reuse', name: 'All three cores recovered', h: 70, d: 3.7, mass: 1421, thrust: 22819, pay: { GTO: 8.0 }, stages: 2, reuse: true,
-      note: 'SpaceX\'s price list quotes 8 t to transfer orbit with every core recovered.', draw: 'fh' },
+      why: { LEO: 'SpaceX quotes only a transfer-orbit figure for this mode', TLI: 'SpaceX quotes only a transfer-orbit figure for this mode' },
+      note: 'SpaceX\'s price list quotes 8 t to transfer orbit with every core recovered. All three cores tried to land on the first three flights (2018 and 2019); the centre core was lost each time, and since then it has always been thrown away.', draw: 'fh' },
+    { id: 'side', name: 'Side boosters recovered, core expended', h: 70, d: 3.7, mass: 1421, thrust: 22819, pay: {}, stages: 2, reuse: true,
+      why: { LEO: 'SpaceX publishes no figures for this mode', GTO: 'SpaceX publishes no figures for this mode', TLI: 'SpaceX publishes no figures for this mode', MARS: 'SpaceX publishes no figures for this mode' },
+      note: 'How most Falcon Heavy missions fly: the two side boosters land back at the Cape and the centre core is thrown away. SpaceX publishes no payload figures for it; they fall somewhere between the two versions either side.', draw: 'fh' },
     { id: 'exp', name: 'Fully expendable', h: 70, d: 3.7, mass: 1421, thrust: 22819, pay: { LEO: 63.8, GTO: 26.7, MARS: 16.8 }, stages: 2,
       note: 'The published maximums. No flight has used the full low-orbit figure.', draw: 'fh' }] },
 
@@ -80,13 +84,15 @@ const ROCKETS = [
   blurb: 'Blue Origin\'s reusable heavy lifter: seven methane BE-4 engines (the same engine as Vulcan) and a hydrogen upper stage under a 7 m fairing. Its booster landed on a ship on the second flight and flew again on the third. A nine-engine 9×4 version and a GS3 third stage are in development.',
   stages: [['First stage (GS1)', '7 BE-4 engines, lands on a ship', 'm'], ['Second stage (GS2)', '2 BE-3U engines', 'h']],
   cfg: [
-    { id: '7x2', name: 'New Glenn 7×2', h: 98, d: 7, mass: null, thrust: 17100, pay: { LEO: 45, GTO: 13.6, TLI: 7 }, stages: 2, reuse: true, est: ['thrust'],
-      note: 'The version flying today. Liftoff mass is not published.',
+    { id: '7x2', name: 'New Glenn 7×2', h: 98, d: 7, mass: 1500, thrust: 17100, pay: { LEO: 45, GTO: 13.6, TLI: 7 }, stages: 2, reuse: true, est: ['thrust', 'mass'], noTwr: true,
+      why: { twr: 'the mass estimate assumes it, so it would only repeat the guess' },
+      note: 'The version flying today. Blue Origin has not published the liftoff mass. About 1,500 t is worked out from the liftoff thrust (seven BE-4s, about 2,450 kN each), assuming it leaves the pad with 1.1 to 1.2 times its weight in thrust like most big liquid-fuelled rockets (Saturn V left at 1.20, Atlas V 401 at 1.17): that gives 1,450 to 1,590 t.',
       draw: { segs: [[57.5, 7, 'm'], [21.9, 7, 'h'], [18.6, 7, 'f']], legs: true } },
-    { id: '9x4', name: 'New Glenn 9×4', h: 120, d: 8.7, mass: null, thrust: 25622, pay: { LEO: 70 }, stages: 2, dev: true, reuse: true, est: ['h', 'd'],
-      note: 'Nine BE-4s and four BE-3Us: more than 70 t to low orbit. In development.',
+    { id: '9x4', name: 'New Glenn 9×4', h: 120, d: 8.7, mass: 2300, thrust: 25622, pay: { LEO: 70 }, stages: 2, dev: true, reuse: true, est: ['h', 'd', 'mass'], noTwr: true,
+      why: { twr: 'the mass estimate assumes it, so it would only repeat the guess' },
+      note: 'Nine BE-4s and four BE-3Us: more than 70 t to low orbit. In development. Liftoff mass is not published; about 2,300 t comes from the same thrust-based estimate as the 7×2 (2,180 to 2,380 t).',
       draw: { segs: [[66, 8.7, 'm'], [28, 8.7, 'h'], [26, 8.7, 'f']], legs: true } },
-    { id: '9x4gs3', name: '9×4 with GS3 third stage', h: 126, d: 8.7, mass: null, thrust: 25622, pay: { LEO: 70, GEO: 14, TLI: 20 }, stages: 3, dev: true, reuse: true, est: ['h', 'd'],
+    { id: '9x4gs3', name: '9×4 with GS3 third stage', why: { mass: 'not published; GS3\'s own mass is not known yet', GTO: 'not released yet: Blue Origin quotes geostationary orbit directly' }, h: 126, d: 8.7, mass: null, thrust: 25622, pay: { LEO: 70, GEO: 14, TLI: 20 }, stages: 3, dev: true, reuse: true, est: ['h', 'd'],
       note: 'GS3, announced November 2026, is a hydrogen stage with a BE-7 engine: 14 t straight to geostationary orbit, 20 t toward the Moon.',
       draw: { segs: [[66, 8.7, 'm'], [28, 8.7, 'h'], [6, 8.7, 'h'], [26, 8.7, 'f']], legs: true } }] },
 
@@ -105,7 +111,7 @@ const ROCKETS = [
     pay: { LEO: [9.797, 12.15, 14.067, 15.718][n], GTO: [4.75, 5.95, 6.89, 7.7][n] }, est: n ? ['mass'] : [], draw: 'atlas4' }))
     .concat([0, 1, 2, 3, 4, 5].map((n) => ({ id: '5' + n + '1', name: 'Atlas V 5' + n + '1', h: 59.7, d: 3.8, mass: +(343.5 + 49.3 * n).toFixed(1), thrust: 3827 + 1650 * n, b: n, fair: 5, stages: 2,
     pay: { LEO: [8.123, 10.986, 13.49, 15.575, 17.443, 18.814][n], GTO: [3.775, 5.25, 6.475, 7.475, 8.29, 8.9][n] }, est: n === 5 ? ['h'] : ['mass', 'h'], draw: 'atlas5' })))
-    .concat([{ id: 'n22', name: 'Atlas V N22 (Starliner)', h: 52.4, d: 3.8, mass: 433, thrust: 7127, b: 2, stages: 2, pay: { LEO: 13.25 }, est: ['mass'],
+    .concat([{ id: 'n22', why: { GTO: 'used only to launch Starliner to the space station', TLI: 'used only to launch Starliner to the space station' }, name: 'Atlas V N22 (Starliner)', h: 52.4, d: 3.8, mass: 433, thrust: 7127, b: 2, stages: 2, pay: { LEO: 13.25 }, est: ['mass'],
       note: 'No fairing: the crew capsule rides on top. 13.25 t to the space station\'s orbit.',
       draw: { segs: [[32.5, 3.8, 'k'], [3.1, 3.8, 'x', 3.05], [10.5, 3.05, 'h'], [2.0, 3.05, 'x', 4.56], [2.3, 4.56, 'c'], [2.0, 4.56, 'c', 2.4]], boosters: { n: 2, l: 20.1, d: 1.6, k: 's', nose: 'cone' } } }]) },
 
@@ -155,7 +161,7 @@ const ROCKETS = [
   cfg: [
     { id: '5b', name: 'Long March 5B (no upper stage)', h: 53.7, d: 5, mass: 837.5, thrust: 10620, b: 4, stages: 1.5, pay: { LEO: 25 }, draw: 'cz5b', note: 'Without an upper stage it can reach low orbit only.' },
     { id: '5', name: 'Long March 5', h: 57, d: 5, mass: 851.8, thrust: 10620, b: 4, stages: 2.5, pay: { GTO: 14, TLI: 9.4, MARS: 6 }, draw: 'cz5' },
-    { id: '5yz2', name: 'Long March 5 + YZ-2', h: 57, d: 5, mass: null, thrust: 10620, b: 4, stages: 3.5, pay: { GEO: 4.5 }, draw: 'cz5y', note: 'The YZ-2 stage rides under the fairing and places satellites straight into their final high orbit.' }] },
+    { id: '5yz2', why: { LEO: 'this version flies straight to geostationary orbit', GTO: 'this version flies straight to geostationary orbit', TLI: 'this version flies straight to geostationary orbit' }, name: 'Long March 5 + YZ-2', h: 57, d: 5, mass: null, thrust: 10620, b: 4, stages: 3.5, pay: { GEO: 4.5 }, draw: 'cz5y', note: 'The YZ-2 stage rides under the fairing and places satellites straight into their final high orbit.' }] },
 
 { id: 'cz3', name: 'Long March 3', maker: 'CASC', country: 'China', st: 'active', stx: '3B flying; 3A retired', first: 1994, flights: 'More than 150 launches across 3A, 3B and 3C', reuse: 'Expendable', cls: 'Medium',
   blurb: 'One core, three sizes: the same storable-propellant core and hydrogen third stage fly with no boosters (3A), two (3C) or four (3B). The 3B is China\'s most-used rocket for high orbits.',
@@ -319,7 +325,7 @@ const LESSONS = [
   { title: 'Reuse costs payload', view: 'configure', set: { fam: 'falcon9', cfg: 'asds' },
     text: 'A <b>Falcon 9</b> booster that flies back to the pad saves fuel for the trip home: 13 t to low orbit. Landing on a ship downrange: about 18.5 t. Thrown away: 22.8 t. Reuse pays off because the booster is the expensive part.' },
   { title: 'Four ways to burn', view: 'lineup', set: { sort: 'first', show: 'all', pick: 'h3' },
-    text: 'The colours show what each stage burns. Old rockets lean on <b>kerosene</b> (orange) and <b>storable</b> liquids (red); hydrogen (blue) wins on efficiency for upper stages; <b>methane</b> (green) is the choice for new reusable rockets; <b>solids</b> (violet) give cheap, brute liftoff thrust.' }
+    text: 'The colours show what each stage burns. Old rockets lean on <b>kerosene</b> (orange) and <b>storable</b> liquids (plum); hydrogen (blue) wins on efficiency for upper stages; <b>methane</b> (green) is the choice for new reusable rockets; <b>solids</b> (gold) give cheap, brute liftoff thrust.' }
 ];
 
 /* Physics lab presets. Masses in kg, thrust in kN, Isp in seconds. Stage data mostly from published figures (see sources). */

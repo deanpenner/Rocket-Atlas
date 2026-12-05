@@ -17,9 +17,9 @@ async def main():
         await pg.click('#lu-show button[data-v="active"]') if False else None
         await pg.goto((ROOT / 'index.html').as_uri() + '#lineup'); await pg.wait_for_timeout(400)
         await pg.click('#lu-show button[data-v="active"]'); await pg.wait_for_timeout(200)
-        print('flying count:', await pg.inner_text('#lu-count'))
+        print('flying count:', await pg.inner_text('#lu-show button[data-v="active"] .ct'))
         await pg.click('#lu-show button[data-v="retired"]'); await pg.wait_for_timeout(200)
-        print('retired count:', await pg.inner_text('#lu-count'))
+        print('retired count:', await pg.inner_text('#lu-show button[data-v="retired"] .ct'))
         print('errors', errs)
         await b.close()
 asyncio.run(main())

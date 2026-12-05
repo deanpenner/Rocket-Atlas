@@ -6,17 +6,15 @@
 <title>Rocket Atlas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 {{STYLE}}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200&display=swap" rel="stylesheet">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="shade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.24"/><stop offset="0.42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.2"/></linearGradient></defs></svg>
 
 <header class="bar">
-  <a class="brand dp-mark" href="https://deanpenner.com/" aria-label="deanpenner.com home">dp<span class="dp-s">/</span><span class="dp-n">rocket-atlas</span></a>
+  <a class="brand" href="https://deanpenner.com/" aria-label="deanpenner.com home">dp<span class="slash">/</span><span class="nm">rocket-atlas</span></a>
   <nav class="views" aria-label="Views">
     <a href="#lineup">Lineup</a><a href="#compare">Compare</a><a href="#orbits">Orbits</a><a href="#configure">Configure</a><a href="#lab">Physics lab</a>
   </nav>
@@ -38,93 +36,93 @@
 <main>
 <section class="view" id="v-lineup">
   <div class="head">
-    <div><h1>Every rocket, drawn to the same scale</h1><p>From the 18 m Electron to the 124 m Starship. Each stage is coloured by what it burns. Tap a rocket to see what makes it different.</p></div>
-    <span class="label" id="lu-count"></span>
+    <div><h1>Every rocket, drawn to the same scale</h1><p>Each stage is coloured by what it burns. Tap a rocket for its details.</p></div>
   </div>
-  <div class="controls">
-    <div class="seg" id="lu-show" role="group" aria-label="Which rockets"><button data-v="all">All</button><button data-v="active">Flying</button><button data-v="retired">Retired</button><button data-v="dev">In development</button></div>
+  <div class="tabbar">
+    <div class="tabs" id="lu-show" role="group" aria-label="Which rockets"><button data-v="all">All<span class="ct"></span></button><button data-v="active">Flying<span class="ct"></span></button><button data-v="retired">Retired<span class="ct"></span></button><button data-v="dev">In development<span class="ct"></span></button></div>
     <label class="label">Sort <select id="lu-sort"><option value="h">by height</option><option value="thrust">by liftoff thrust</option><option value="leo">by payload to low orbit</option><option value="first">by first flight</option></select></label>
-    <div class="legend" id="legend"></div>
   </div>
   <div class="stage-wrap lineup">
     <div style="display:flex"><div id="lu-axis" style="flex:none"></div><div class="scroller" id="lu-scroll" style="flex:1;height:clamp(390px,58vh,560px)" tabindex="0" aria-label="Rocket lineup, scrolls sideways"></div></div>
     <span class="scrollhint" id="lu-hint">Scroll sideways for more</span>
   </div>
-  <p class="note" id="lu-lib" style="margin-top:8px"></p>
-  <div class="grid2" id="lu-detail"></div>
-  <details class="more"><summary>What the colours mean</summary><ul class="stages" id="prop-notes"></ul></details>
+  <div class="figfoot"><div class="legend" id="legend"></div><p class="note" id="lu-lib"></p></div>
+  <details class="more legend-more"><summary>What the colours mean</summary><ul class="stages" id="prop-notes"></ul></details>
+  <div class="grid2 sec" id="lu-detail"></div>
 </section>
 
 <section class="view" id="v-compare" hidden>
-  <div class="head"><div><h1>Side by side</h1><p>Two to four rockets, drawn to one scale. In each row the leader's bar is orange.</p></div></div>
+  <div class="head"><div><h1>Side by side</h1><p>Two to four rockets, drawn to one scale. In each row the leader is marked in blue.</p></div></div>
   <div class="picks" id="cmp-picks"></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-    <div class="panel"><div class="cmp-fig fig" id="cmp-fig"></div><h3 style="font-size:17px;margin:14px 0 8px">What stands out</h3><ul class="insights" id="cmp-insights"></ul></div>
+    <div class="panel"><div class="cmp-fig fig" id="cmp-fig"></div><h3>What stands out</h3><ul class="insights" id="cmp-insights"></ul></div>
     <div class="panel"><div class="ctable" id="cmp-table"></div></div>
   </div>
 </section>
 
 <section class="view" id="v-orbits" hidden>
-  <div class="head"><div><h1>Where rockets go, and what it costs</h1><p>Every step further from Earth needs more speed, and every extra kilometre per second eats into the payload. Pick an orbit.</p></div></div>
+  <div class="head"><div><h1>Where rockets go, and what it costs</h1><p>Each step further from Earth needs more speed, and every extra kilometre per second costs payload.</p></div><div class="seg" id="orb-mode" role="group" aria-label="Which rockets to show"></div></div>
   <div class="grid2">
-    <div class="panel"><div class="orbit-fig" id="orb-fig"></div><div class="okey" id="orb-key"></div><p class="note" style="margin-top:8px">Not to scale: geostationary orbit is about 6.6 Earth radii from Earth's centre, the Moon about 60.</p></div>
-    <div class="panel"><div id="orb-info"></div><h3 id="orb-who-h" style="font-size:17px;margin-top:18px"></h3><p class="small">Best published figure for each rocket, from any of its versions. Tap one to highlight it in the payload cliff below.</p><div class="bars" id="orb-who" style="margin-top:10px"></div><button class="quiet" id="orb-all" style="margin-top:6px"></button></div>
+    <div class="panel"><div class="orbit-fig" id="orb-fig"></div><div class="okey" id="orb-key"></div><p class="note">Not to scale. Geostationary orbit is 6.6 Earth radii out; the Moon, 60.</p></div>
+    <div class="panel"><div id="orb-info"></div><h3 id="orb-who-h"></h3><p class="small" id="orb-who-note"></p><div class="bars" id="orb-who"></div><button class="quiet" id="orb-all" style="margin-top:6px"></button></div>
   </div>
-  <div class="panel" style="margin-top:16px">
-    <div class="head" style="margin:0;align-items:center"><div><h3 style="font-size:17px">The payload cliff</h3><p class="small" style="margin-top:2px">Payload to each destination as a share of the same rocket's payload to low orbit.</p></div><label class="label">Highlight <select id="orb-hi"></select></label></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 24px;align-items:center">
-      <div class="fig" id="orb-cliff" style="min-height:300px;margin-top:8px"></div>
-      <p id="orb-find" style="max-width:52ch"></p>
+  <div class="panel sec">
+    <div class="head" style="margin:0;align-items:flex-end"><div><h3>The payload cliff</h3><p class="small">Each rocket's payload as a share of its own payload to low orbit.</p></div><label class="label" id="orb-hi-wrap">Highlight <select id="orb-hi"></select></label></div><div class="legend" id="orb-cliff-legend" style="margin-top:8px"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 48px;align-items:start">
+      <div><div class="fig" id="orb-cliff" style="min-height:300px;margin-top:8px"></div><p class="small" id="orb-cliff-note"></p></div>
+      <p id="orb-find" style="max-width:52ch;margin-top:40px"></p>
     </div>
   </div>
 </section>
 
 <section class="view" id="v-configure" hidden>
-  <div class="head"><div><h1>Boosters, stages and reuse</h1><p>Many rockets come in versions. Pick a family, then step through its versions to see what an extra booster, an extra stage or a landed booster does to the payload. Every number here is published.</p></div></div>
-  <div class="fams" id="cfg-fams"></div>
+  <div class="head"><div><h1>Boosters, stages and reuse</h1><p>Step through a rocket's versions to see what an extra booster, an extra stage or a landing does to the payload.</p></div></div>
+  <div class="cbar"><label class="label">Rocket <select id="cfg-fam"></select></label><div class="seg" id="cfg-opts" role="group" aria-label="Version"></div></div>
   <div class="cfg-main">
-    <div class="panel"><div class="cfg-draw" id="cfg-draw"></div><div class="seg" id="cfg-opts" role="group" aria-label="Version" style="margin-top:10px"></div></div>
+    <div class="panel"><div class="cfg-draw" id="cfg-draw"></div></div>
     <div class="panel">
-      <h2 id="cfg-title" style="font-size:clamp(24px,3vw,30px);letter-spacing:-.02em;line-height:1.1"></h2>
+      <h2 id="cfg-title"></h2>
       <div class="meta" id="cfg-meta"></div>
-      <div class="deltas" id="cfg-nums"></div>
-      <div class="why" id="cfg-why"></div>
-      <h3 id="cfg-chart-h" style="margin-top:16px;font-size:17px"></h3>
-      <div class="fig" id="cfg-chart" style="min-height:280px;margin-top:6px"></div>
+      <p class="lead" id="cfg-lead"></p>
+      <div class="table-wrap" id="cfg-nums"></div>
+      <h3 id="cfg-chart-h"></h3>
+      <p class="why" id="cfg-why"></p>
+      <div class="fig" id="cfg-chart" style="min-height:280px"></div>
     </div>
   </div>
 </section>
 
 <section class="view" id="v-lab" hidden>
-  <div class="head"><div><h1>Physics lab: build your own</h1><p>Start from a real rocket, then change it. Add boosters, add or remove stages, switch propellants, land the booster. The lab flies the rocket step by step, through the air and gravity, and finds the heaviest payload it can carry.</p></div></div>
+  <div class="head"><div><h1>Physics lab: build your own</h1><p>Start from a real rocket and change it. The lab flies it through air and gravity and finds the heaviest payload it can carry.</p></div></div>
   <div class="lab">
     <div class="panel">
       <div class="controls" style="justify-content:space-between"><label class="label">Start from <select id="lab-preset"><option value="f9">Falcon 9</option><option value="a401">Atlas V 401</option><option value="sat5">Saturn V</option><option value="electron">Electron</option></select></label><button class="quiet" id="lab-reset">Reset</button></div>
       <div class="labgrid">
         <div>
-          <h3 style="font-size:16px;margin-top:8px">Stages, bottom to top</h3>
+          <h3>Stages, bottom to top</h3>
           <div id="lab-stages"></div>
           <div class="row-acts" style="margin-top:6px"><button id="lab-add">Add a stage on top</button><button id="lab-rm" class="quiet">Remove the top stage</button></div>
         </div>
         <div class="fig" id="lab-draw" style="min-height:340px"></div>
       </div>
-      <h3 style="font-size:16px;margin-top:18px">Strap-on boosters</h3>
-      <div class="controls" style="margin-top:6px"><div class="seg" role="group" aria-label="Number of boosters"><button id="lab-bminus" aria-label="One fewer booster">−</button><span id="lab-bn" style="min-width:34px;text-align:center;font-weight:800;font-size:18px;align-self:center">0</span><button id="lab-bplus" aria-label="One more booster">+</button></div><select id="lab-bt" aria-label="Booster type"><option value="gem63">Solid, GEM 63 size (49 t)</option><option value="p120">Big solid, P120C size (155 t)</option><option value="gem40">Small solid, GEM 40 size (13 t)</option><option value="core">Liquid side core, a copy of stage 1</option></select></div>
+      <h3>Strap-on boosters</h3>
+      <div class="controls"><div class="stepper" role="group" aria-label="Number of boosters"><button id="lab-bminus" aria-label="One fewer booster">−</button><span id="lab-bn">0</span><button id="lab-bplus" aria-label="One more booster">+</button></div><select id="lab-bt" aria-label="Booster type"><option value="gem63">Solid, GEM 63 size (49 t)</option><option value="p120">Big solid, P120C size (155 t)</option><option value="gem40">Small solid, GEM 40 size (13 t)</option><option value="core">Liquid side core, a copy of stage 1</option></select></div>
       <label id="lab-thr-row" class="field" style="margin-top:8px"><span>Centre core throttle while the side cores burn: <b id="lab-thr-v"></b></span><input type="range" id="lab-thr" min="40" max="100" step="5"></label>
-      <h3 style="font-size:16px;margin-top:18px">First stage after it is spent</h3>
-      <div class="seg" id="lab-rec" role="group" aria-label="First stage recovery" style="margin-top:6px"><button data-v="none">Thrown away</button><button data-v="ship">Lands on a ship</button><button data-v="pad">Flies back to the pad</button></div>
-      <p class="note" style="margin-top:8px">Landing keeps back 8% (ship) or 16% (pad) of the first stage's propellant, plus legs and fins: settings matched to Falcon 9's published figures.</p>
+      <h3>First stage after it is spent</h3>
+      <div class="seg" id="lab-rec" role="group" aria-label="First stage recovery"><button data-v="none">Thrown away</button><button data-v="ship">Lands on a ship</button><button data-v="pad">Flies back to the pad</button></div>
+      <p class="note">Landing holds back 8% (ship) or 16% (pad) of the stage's propellant, plus legs and fins, matched to Falcon 9.</p>
     </div>
     <div class="panel" id="lab-out">
-      <div class="label">Heaviest payload to low orbit (200 km, launching east from Florida)</div>
+      <div class="keyblock"><div class="label">Heaviest payload to low orbit (200 km, launching east from Florida)</div>
       <div class="big" id="lab-big">…</div>
-      <div class="small" id="lab-big-pub"></div>
-      <div class="bars" id="lab-more" style="margin-top:12px"></div>
-      <h3 style="font-size:16px;margin-top:18px">Where the delta-v goes on the way to low orbit</h3>
+      <div class="small" id="lab-big-pub"></div></div>
+      <h3>Further out</h3>
+      <div class="bars" id="lab-more"></div>
+      <h3>Where the delta-v goes on the way to low orbit</h3>
       <div class="table-wrap"><table class="budget" id="lab-budget"></table></div>
-      <h3 style="font-size:16px;margin-top:18px">The rocket equation, stage by stage</h3>
+      <h3>The rocket equation, stage by stage</h3>
       <div class="table-wrap" id="lab-eq"></div>
-      <h3 style="font-size:16px;margin-top:18px">What more boosters would do</h3>
+      <h3>What more boosters would do</h3>
       <div class="fig" id="lab-sweep" style="min-height:240px"></div>
     </div>
   </div>
@@ -135,7 +133,7 @@
 </main>
 
 <footer>
-  <p><b>Rocket Atlas</b>, figures as of 2 December 2026. Its look follows Orbital Breeze. Payloads are the makers' published figures; a "≈" marks a number worked out from published parts. Orbit costs are typical values.</p>
+  <p><b>Rocket Atlas</b>, figures as of 2 December 2026. Its look follows Dean Penner's style guide. Payloads are the makers' published figures; a "≈" marks a number worked out from published parts. Orbit costs are typical values.</p>
   <details class="more"><summary>Sources</summary>
     {{SOURCES}}
   </details>

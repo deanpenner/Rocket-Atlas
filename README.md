@@ -11,9 +11,9 @@ It works on phones, in dark mode, and in metric or US units. Figures are current
 Five views, plus guided lessons:
 
 - **Lineup.** Every rocket drawn to the same scale, with each stage coloured by the propellant it burns. Tap a rocket to see what makes it different.
-- **Compare.** Put two to four rockets side by side: thrust, payload, thrust-to-weight, and the share of liftoff mass that reaches orbit.
-- **Orbits.** A clickable orbit diagram, which rockets carry the most to each orbit, and a "payload cliff" chart showing how payload drops the further out you go.
-- **Configure.** Published numbers for each version of a rocket, for example Atlas V with 0 to 5 solid boosters, Long March 5B vs 5 vs 5 with the YZ-2 third stage, or Falcon 9 expendable vs ship landing vs return to the pad.
+- **Compare.** Put two to four rockets, or versions of one rocket, side by side: thrust, payload, thrust-to-weight, and the share of liftoff mass that reaches orbit. Every empty cell says why it is empty.
+- **Orbits.** A clickable orbit diagram, which rockets carry the most to each orbit, and a "payload cliff" chart showing how payload drops the further out you go. A comparison mode shows only the rockets from Compare, in the versions chosen there.
+- **Configure.** Each version of a rocket, with a chart of payload across all its versions: for example Atlas V with 0 to 5 solid boosters, Long March 5B vs 5 vs 5 with the YZ-2 third stage, or Falcon 9 expendable vs ship landing vs return to the pad.
 - **Physics lab.** Start from a real rocket, then add or remove stages and boosters, change propellants, or land the booster, and see what it can carry.
 - **Lessons.** The Lessons button walks through nine guided lessons across the views.
 
@@ -74,19 +74,21 @@ pip install playwright && playwright install chromium
 python3 tests/interact.py           # clicks through every view and lesson; should end with "ERRORS: []"
 python3 tests/overflow.py           # phone-width overflow check
 python3 tests/units.py              # metric / US units check
+python3 tests/twins.py              # two versions of one rocket in Compare
+python3 tests/newviews.py           # Configure charts, orbit comparison mode, missing-figure reasons
 python3 tests/shoot.py              # screenshots into ./shots
 ```
 
 The Playwright scripts use Playwright's Chromium by default. To use an installed Chrome instead, set `CHROME_PATH` (for example `/usr/bin/google-chrome`).
 
-The page loads the Figtree font from Google Fonts; offline it falls back to a system font.
+The page loads the Geist and Geist Mono fonts from Google Fonts; offline it falls back to system fonts.
 
 ## The walkthrough deck
 
-`deck/Rocket_Atlas_walkthrough.pptx` is a 12-slide PowerPoint walkthrough of the nine lessons. `deck/build.js` (pptxgenjs) builds it from the screenshots in `deck/images/`, and `deck/capture.py` retakes those screenshots from the page. The "Open the tool" links in the deck do not point at this repository's page.
+`deck/Rocket_Atlas_walkthrough.pptx` is a 12-slide PowerPoint walkthrough of the nine lessons. Its screenshots show the earlier look, before the style-guide restyle. `deck/build.js` (pptxgenjs) builds it from the screenshots in `deck/images/`, and `deck/capture.py` retakes those screenshots from the page. The "Open the tool" links in the deck do not point at this repository's page.
 
 ## Credits
 
-The look follows Dean's [Orbital Breeze](https://github.com/deanpenner/orbital-breeze) project, in the Figtree font. Rocket Atlas was built with Claude.
+The look follows Dean Penner's style guide: Geist type, cobalt and orange, hairline rules only inside lists and tables. The physics follows Dean's [Orbital Breeze](https://github.com/deanpenner/orbital-breeze) project. Rocket Atlas was built with Claude.
 
 No licence has been chosen yet.

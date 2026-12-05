@@ -45,9 +45,9 @@ async def main():
         await pg.click('#lab-rec button[data-v="ship"]'); await pg.wait_for_timeout(300)
         # configure all families
         await pg.goto(URL + '#configure'); await pg.wait_for_timeout(400)
-        fams = await pg.eval_on_selector_all('#cfg-fams .chip', 'els => els.map(e => e.dataset.f)')
+        fams = await pg.eval_on_selector_all('#cfg-fam option', 'els => els.map(e => e.value)')
         for f in fams:
-            await pg.click(f'#cfg-fams .chip[data-f="{f}"]'); await pg.wait_for_timeout(80)
+            await pg.select_option('#cfg-fam', f); await pg.wait_for_timeout(80)
             opts = await pg.eval_on_selector_all('#cfg-opts button', 'els => els.map(e => e.dataset.c)')
             for o in opts:
                 await pg.click(f'#cfg-opts button[data-c="{o}"]'); await pg.wait_for_timeout(40)
@@ -58,7 +58,7 @@ async def main():
             print(o, (await pg.inner_text('#orb-who-h')))
         await pg.goto(URL + '#compare'); await pg.wait_for_timeout(300)
         await pg.click('[data-rm="0"]'); await pg.wait_for_timeout(150)
-        await pg.select_option('#cmp-add', 'electron'); await pg.wait_for_timeout(200)
+        await pg.select_option('#cmp-add', label='Electron'); await pg.wait_for_timeout(200)
         print('compare picks:', await pg.eval_on_selector_all('.pick b', 'els => els.map(e => e.textContent)'))
         print('ERRORS:', errs)
         await b.close()

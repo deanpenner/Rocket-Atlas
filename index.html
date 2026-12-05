@@ -6,183 +6,232 @@
 <title>Rocket Atlas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE   everyday learning, calm and exact, in Orbital Breeze's voice
+/* VOICE   everyday learning, calm and exact; plain sentence-case words
    IDEA    the classic "rockets to scale" wall poster, made live: pull a rocket out, bolt on boosters, add a stage
    PICTURE every rocket drawn to true scale on one ground line, each stage coloured by what it burns
-   COLOUR  Orbital Breeze paper and navy ink; five propellant colours (validated for colour blindness); burn orange marks what you touch
-   TYPE    Figtree throughout, as in Orbital Breeze; tabular numbers
-   LAYOUT  laptop: bar with views, then the picture full width, details beneath in two columns. phone: title, picture (scrolls sideways), controls, details */
+   STYLE   Dean Penner style guide (draft 1): flat white plane, hairlines only where they do a job, no shadows,
+           Geist 200 headlines, Geist Mono for technical detail, cobalt as the project colour with orange as support
+   COLOUR  cobalt #2453e6 main, orange #e2541c support, ink #15171c, muted #5b5f68, hairline #e0e0e1;
+           propellants from the guide: kerosene orange, hydrogen cobalt, methane green, solid gold, storable plum
+   LAYOUT  laptop: header, then the picture full width, details beneath in two columns. phone: one column */
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#f1f5f7, #0e1626);
-  --panel: light-dark(#ffffff, #152036);
-  --ink: light-dark(#1b2a4a, #e8eef6);
-  --ink2: light-dark(#56637f, #a7b4c9);
-  --ink3: light-dark(#9aa6ba, #6d7c96);
-  --line: light-dark(#dbe2e9, #26344d);
-  --soft: light-dark(#e8eef2, #1b2841);
-  --burn: light-dark(#f4a520, #f0a530);
-  --burn-ink: light-dark(#8f5600, #f5c169);
-  --target: light-dark(#13a88a, #1fb08f);
-  --target-ink: light-dark(#0a7560, #5fd3b6);
-  --alert: light-dark(#d94a68, #e0607e);
-  --earth: light-dark(#3b7fc4, #4a8ad4);
-  --land: light-dark(#72c6a4, #5fb893);
-  --pk: light-dark(#d98a0f, #d98a1a);
-  --ph: light-dark(#3b7fc4, #4a8ad4);
-  --pm: light-dark(#13a88a, #18a888);
-  --ps: light-dark(#7c69c9, #8673dc);
-  --py: light-dark(#d94a68, #dc5a78);
-  --fair: light-dark(#ffffff, #eef2f6);
-  --fair-edge: light-dark(#b9c4d1, #8796ad);
-  --struct: light-dark(#c5cfdb, #55657f);
-  --capsule: light-dark(#e1e7ee, #c7d0dc);
-  --font: "Figtree", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --paper: light-dark(#ffffff, #1f2b3f);
+  --panel: light-dark(#ffffff, #1f2b3f);
+  --ink: light-dark(#15171c, #f2f4f8);
+  --ink2: light-dark(#5b5f68, #b9c2d0);
+  --ink3: light-dark(#9a9ea6, #7d899c);
+  --line: light-dark(#e0e0e1, #3a4860);
+  --soft: light-dark(#f3f4f6, #28354b);
+  --accent: light-dark(#2453e6, #8ea6ff);
+  --accent-ink: light-dark(#1c41b8, #b4c4ff);
+  --on-accent: light-dark(#ffffff, #10172a);
+  --burn: light-dark(#e2541c, #f2743f);
+  --burn-ink: light-dark(#b23d0f, #ff9b70);
+  --target: var(--accent);
+  --target-ink: var(--accent-ink);
+  --good: light-dark(#2f7a4f, #7cc79a);
+  --alert: light-dark(#b23d0f, #ff9b70);
+  --earth: light-dark(#2453e6, #7f9bff);
+  /* series colours for the rockets in a comparison (validated as a set, light and dark) */
+  --s1: light-dark(#2453e6, #7f9bff); --s2: light-dark(#e2541c, #f2743f); --s3: light-dark(#c99532, #d9ab52); --s4: light-dark(#7a6f9b, #a69bc9);
+  --land: light-dark(#4e9a6c, #6ab487);
+  /* propellants, from the style guide */
+  --pk: light-dark(#e2541c, #f2743f);
+  --ph: light-dark(#2453e6, #7f9bff);
+  --pm: light-dark(#4e9a6c, #6ab487);
+  --ps: light-dark(#c99532, #d9ab52);
+  --py: light-dark(#7a6f9b, #a69bc9);
+  --fair: light-dark(#ffffff, #eef1f6);
+  --fair-edge: light-dark(#9a9ea6, #8f9ab0);
+  --struct: light-dark(#c9ccd2, #5b6880);
+  --capsule: light-dark(#e6e8ec, #c9d0db);
+  --font: "Geist", system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --sp-block: 64px; --sp-section: 48px; --sp-group: 24px; --sp-head: 12px;
 }
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html { scroll-padding-top: 72px; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 500 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+html { scroll-padding-top: 80px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 300 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 button, input, select { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
-a { color: var(--earth); }
+b, strong { font-weight: 500; }
+a { color: var(--accent-ink); text-underline-offset: 3px; }
 .num, .tab { font-variant-numeric: tabular-nums; }
 
-/* Top bar */
-.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 10px max(16px, 3vw); background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1.5px solid var(--line); flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; text-decoration: none; color: inherit; }
-.brand svg { width: 34px; height: 34px; flex: none; }
-.brand b { font-size: 19px; font-weight: 750; letter-spacing: -0.01em; display: block; line-height: 1.1; }
-.brand small { display: block; font-size: 12.5px; color: var(--ink2); line-height: 1.2; }
-.views { display: flex; gap: 2px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--panel); padding: 3px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+/* Header: the thin colour bar, the dp/ mark, quiet text navigation. No line beneath it. */
+.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px 32px; padding: 14px max(20px, 4vw) 12px; background: var(--paper); border-top: 4px solid var(--accent); flex-wrap: wrap; }
+.brand { margin-right: auto; text-decoration: none; color: var(--ink); font-weight: 200; font-size: 23px; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+.brand .slash { color: var(--burn); }
+.brand .nm { color: var(--ink2); }
+.views { display: flex; gap: 4px 26px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
 .views::-webkit-scrollbar { display: none; }
-.views a { flex: none; padding: 7px 14px; border-radius: 999px; font-weight: 650; font-size: 14px; color: var(--ink2); text-decoration: none; white-space: nowrap; }
+.views a { flex: none; padding: 10px 0 8px; font-weight: 400; font-size: 15.5px; color: var(--ink2); text-decoration: none; white-space: nowrap; }
 .views a:hover { color: var(--ink); }
-.views a[aria-current="page"] { background: var(--ink); color: var(--panel); }
+.views a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
 .tools { display: flex; gap: 8px; align-items: center; }
 
-/* Controls, after Orbital Breeze */
-button, .btn { border: 1.5px solid var(--line); background: var(--panel); border-radius: 999px; padding: 8px 15px; cursor: pointer; font-weight: 650; font-size: 14px; min-height: 40px; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+/* Controls: small corners, hairline outlines, no shadows, no pills */
+button, .btn { border: 1px solid var(--line); background: var(--paper); border-radius: 4px; padding: 7px 13px; cursor: pointer; font-weight: 400; font-size: 14.5px; min-height: 40px; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 button:hover, .btn:hover { border-color: var(--ink3); }
-button:active { transform: translateY(1px); }
 button:disabled { opacity: .4; cursor: default; }
-:focus-visible { outline: 2.5px solid var(--earth); outline-offset: 2px; }
-button.primary { background: var(--target); border-color: var(--target); color: #fff; }
-button.primary:hover { background: var(--target-ink); border-color: var(--target-ink); }
-button.quiet { border-color: transparent; background: none; color: var(--ink2); }
-button.quiet:hover { color: var(--ink); border-color: var(--line); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 500; }
+button.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+button.quiet { border-color: transparent; background: none; color: var(--ink2); padding-left: 2px; padding-right: 2px; }
+button.quiet:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
 button.icon { border: 0; background: none; padding: 6px; min-height: 36px; color: var(--ink2); }
 button.icon:hover { color: var(--ink); background: var(--soft); }
-.seg { display: inline-flex; flex-wrap: wrap; border: 1.5px solid var(--line); border-radius: 22px; background: var(--panel); padding: 3px; gap: 2px; }
-.seg button { border: 0; min-height: 34px; padding: 5px 12px; background: none; color: var(--ink2); font-size: 13.5px; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
-select { border: 1.5px solid var(--line); background: var(--panel); border-radius: 10px; min-height: 40px; padding: 0 10px; font-weight: 650; font-size: 15px; max-width: 100%; }
-input[type=number] { border: 1.5px solid var(--line); background: var(--panel); border-radius: 10px; height: 40px; padding: 0 9px; font-weight: 650; font-size: 16px; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
-input[type=number]:focus { outline: none; border-color: var(--earth); box-shadow: 0 0 0 3px color-mix(in srgb, var(--earth) 25%, transparent); }
+/* text options: plain words, the chosen one in ink with a thin accent underline */
+.seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; }
+.seg button { border: 0; border-radius: 0; background: none; min-height: 40px; padding: 6px 0; color: var(--ink2); font-size: 15px; font-weight: 400; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+/* folder tabs: switch the whole picture; the chosen tab joins the 3px rule beneath */
+.tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px; border-bottom: 3px solid var(--accent); }
+.tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; border-bottom: 3px solid var(--accent); }
+.tabbar .tabs { border-bottom: 0; }
+.tabbar > label { padding-bottom: 7px; }
+.tabs button { border: 0; border-radius: 10px 10px 0 0; padding: 9px 16px 7px; min-height: 42px; background: var(--soft); color: var(--ink2); font-size: 15px; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); padding-top: 12px; min-height: 46px; text-decoration: none; }
+.tabs button .ct { font-family: var(--mono); font-size: 12.5px; opacity: .8; margin-left: 4px; }
+select { border: 1px solid var(--line); background: var(--paper); border-radius: 4px; min-height: 40px; padding: 0 8px; font-weight: 400; font-size: 15px; max-width: 100%; }
+input[type=number] { border: 1px solid var(--line); background: var(--paper); border-radius: 4px; height: 40px; padding: 0 9px; font-family: var(--mono); font-weight: 400; font-size: 15px; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+input[type=number]:focus { outline: none; border-color: var(--accent); }
 input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: none; margin: 0; cursor: pointer; }
-input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line); }
-input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--burn); border: 3px solid var(--panel); box-shadow: 0 0 0 1.5px var(--burn-ink); }
-input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--burn); border: 3px solid var(--panel); box-shadow: 0 0 0 1.5px var(--burn-ink); }
+input[type=range]::-webkit-slider-runnable-track { height: 3px; background: var(--line); }
+input[type=range]::-moz-range-track { height: 3px; background: var(--line); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7.5px; border-radius: 50%; background: var(--accent); border: 3px solid var(--paper); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 3px solid var(--paper); }
+.stepper { display: inline-flex; align-items: center; gap: 8px; }
+.stepper button { min-width: 42px; justify-content: center; font-size: 18px; padding: 4px 10px; }
+.stepper span { min-width: 30px; text-align: center; font: 400 18px var(--mono); }
+/* compact, square menus */
 .menu { position: relative; }
-.menu summary { list-style: none; border: 1.5px solid var(--line); background: var(--panel); border-radius: 999px; padding: 8px 15px; cursor: pointer; font-weight: 650; font-size: 14px; min-height: 40px; display: flex; align-items: center; }
+.menu summary { list-style: none; cursor: pointer; font-weight: 400; font-size: 15px; min-height: 40px; display: flex; align-items: center; color: var(--ink2); padding: 0 4px; }
+.menu summary:hover { color: var(--ink); }
 .menu summary::-webkit-details-marker { display: none; }
-.menu[open] summary { border-color: var(--ink); }
-.menu-body { position: absolute; right: 0; top: calc(100% + 8px); width: 240px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; z-index: 30; box-shadow: 0 8px 24px rgb(0 0 0 / 0.08); }
-.menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 650; }
+.menu[open] summary { color: var(--ink); }
+.menu-body { position: absolute; right: 0; top: calc(100% + 4px); width: 250px; background: var(--paper); border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; z-index: 30; }
+.menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14.5px; }
 
-/* Lesson brief, after Orbital Breeze's mission brief */
-.brief { margin: 14px max(16px, 3vw) 0; background: var(--panel); border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 18px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; align-items: start; }
-.brief-nav { display: flex; align-items: center; gap: 2px; margin-left: -8px; color: var(--ink2); font-size: 14px; grid-column: 1 / -1; }
-.brief h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 750; }
+/* Lesson brief: one outlined box, set apart from the page */
+.brief { margin: 18px max(20px, 4vw) 0; border: 1px solid var(--line); border-radius: 8px; padding: 14px 20px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: start; }
+.brief-nav { display: flex; align-items: center; gap: 2px; margin-left: -8px; color: var(--ink2); font: 400 13px var(--mono); grid-column: 1 / -1; }
+.brief h2 { font-size: clamp(24px, 2.8vw, 32px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 200; }
 .brief p { color: var(--ink2); max-width: 75ch; grid-column: 1; }
-.brief p b { color: var(--ink); font-weight: 700; }
+.brief p b { color: var(--ink); font-weight: 500; }
 .brief .acts { grid-column: 2; grid-row: 2 / span 2; display: flex; gap: 8px; align-self: center; }
 
-/* Page sections */
-main { padding: 0 max(16px, 3vw) 48px; }
-.view { padding-top: 18px; }
-.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 12px; }
-.head h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 780; text-wrap: balance; }
-.head p { color: var(--ink2); max-width: 64ch; margin-top: 6px; }
-.controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
-.label { font-size: 13px; font-weight: 650; color: var(--ink2); }
-.panel { background: var(--panel); border: 1.5px solid var(--line); border-radius: 16px; padding: 16px 18px; }
-.small { font-size: 14px; color: var(--ink2); }
-.note { font-size: 13.5px; color: var(--ink2); }
-.grid2 { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+/* Page sections: content straight on the page, spacing makes the hierarchy */
+main { padding: 0 max(20px, 4vw) 56px; max-width: 1360px; margin: 0 auto; }
+.view { padding-top: 30px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 28px; flex-wrap: wrap; margin-bottom: 22px; }
+.head h1 { font-size: clamp(36px, 5.2vw, 60px); line-height: 1.03; letter-spacing: -0.035em; font-weight: 200; text-wrap: balance; max-width: 20ch; }
+.head p { color: var(--ink2); max-width: 62ch; margin-top: 12px; font-size: 18px; }
+.head p.small { font-size: 14.5px; margin-top: 4px; }
+.view h2 { font-weight: 200; letter-spacing: -0.025em; }
+.view h3 { font-size: 24px; font-weight: 300; letter-spacing: -0.015em; line-height: 1.2; margin: var(--sp-section) 0 var(--sp-head); }
+.view h3:first-child, .head h3 { margin-top: 0; }
+/* Spacing does the grouping: a block of the page starts after --sp-block of white space, a section inside it after
+   --sp-section and its heading, and parts of one group sit --sp-group apart. Rules only inside lists and tables. */
+.sec { margin-top: var(--sp-block) !important; }
+p.note { margin-top: 10px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+.label { font-size: 14px; font-weight: 400; color: var(--ink2); }
+.panel { background: none; border: 0; border-radius: 0; padding: 0; }
+.small { font-size: 14.5px; color: var(--ink2); }
+.note { font-size: 14px; color: var(--ink2); }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px 48px; margin-top: 28px; }
 @media (max-width: 860px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
 
 /* Legend */
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13.5px; color: var(--ink2); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink2); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.legend i { width: 11px; height: 11px; border-radius: 1px; display: inline-block; }
 .pk { background: var(--pk); } .ph { background: var(--ph); } .pm { background: var(--pm); } .ps { background: var(--ps); } .py { background: var(--py); }
 
-/* The lineup picture */
-.stage-wrap { background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; margin-top: 12px; position: relative; overflow: hidden; }
+/* The lineup picture: no frame, just the ground line it stands on */
+.stage-wrap { margin-top: 14px; position: relative; overflow: hidden; }
+.figfoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; margin-top: 12px; }
+.figfoot p.note { margin: 0; }
 .scroller { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .lineup svg { display: block; }
 .lineup .rk { cursor: pointer; }
 .lineup .rk:focus { outline: none; }
-.lineup .rk:focus-visible .hit { stroke: var(--earth); stroke-width: 2.5; }
-svg text { font-family: var(--font); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
-.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--panel); border-radius: 10px; padding: 8px 11px; font-size: 13.5px; line-height: 1.35; max-width: 250px; z-index: 5; box-shadow: 0 6px 18px rgb(0 0 0 / .18); }
-.tip b { display: block; font-size: 14.5px; }
-.scrollhint { position: absolute; right: 12px; top: 10px; font-size: 12.5px; color: var(--ink2); background: var(--panel); padding: 2px 8px; border-radius: 999px; border: 1.5px solid var(--line); }
+.lineup .rk:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+svg text { font-family: var(--font); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 3px; padding: 8px 11px; font-size: 13.5px; line-height: 1.4; max-width: 260px; z-index: 5; }
+.tip b { display: block; font-size: 14.5px; font-weight: 500; }
+.scrollhint { position: absolute; right: 0; top: 4px; font: 400 12px var(--mono); color: var(--ink2); background: var(--paper); padding: 2px 0 2px 8px; }
 
-/* Detail card */
-.detail h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.02em; line-height: 1.1; font-weight: 760; }
-.meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 6px 0 10px; color: var(--ink2); font-size: 14.5px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 700; border: 1.5px solid var(--line); white-space: nowrap; }
-.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.st-active { color: var(--target-ink); }
+/* Detail: a data sheet */
+.detail h2 { font-size: clamp(34px, 4.4vw, 52px); letter-spacing: -0.035em; line-height: 1.04; font-weight: 200; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; margin: 10px 0 14px; color: var(--ink2); font: 400 13px var(--mono); }
+.pill { font: 400 13px var(--mono); white-space: nowrap; }
+.st-active { color: var(--good); }
 .st-paused, .st-retiring { color: var(--burn-ink); }
 .st-retired { color: var(--ink2); }
-.st-dev { color: var(--earth); }
-.blurb { font-size: 16.5px; max-width: 68ch; }
-.stages { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; }
-.stages li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14.5px; }
-.stages li i { width: 14px; height: 14px; border-radius: 4px; margin-top: 4px; }
-.stages b { font-weight: 700; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.fact { padding: 10px 12px; border-radius: 12px; background: var(--soft); }
-.fact span { display: block; font-size: 13px; color: var(--ink2); font-weight: 600; }
-.fact b { display: block; font-size: 21px; font-weight: 750; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.fact small { display: block; font-size: 12.5px; color: var(--ink2); }
-.meter { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink3) 30%, transparent); margin-top: 6px; overflow: hidden; }
-.meter i { display: block; height: 100%; border-radius: 3px; background: var(--ink); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.chip { border: 1.5px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; font-weight: 650; min-height: 36px; cursor: pointer; }
-.chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
-.row-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.st-dev { color: var(--accent-ink); }
+.blurb { font-size: 17px; max-width: 64ch; }
+.stages { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 6px; }
+.stages li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 15px; }
+.stages li i { width: 11px; height: 11px; border-radius: 1px; margin-top: 6px; }
+.stages b { font-weight: 500; }
+.facts { display: grid; grid-template-columns: minmax(0, 1.1fr) auto minmax(32px, 1fr) auto; column-gap: 16px; border-top: 2px solid var(--ink); }
+.fact { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.fact span { font-size: 15px; color: var(--ink); font-weight: 400; }
+.fact b { font: 400 15px var(--mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fact small { font: 400 12.5px var(--mono); color: var(--ink2); text-align: right; white-space: nowrap; }
+/* text spanning the number columns must not widen them: contain its width */
+.fact b.na { grid-column: 2 / -1; font: 300 14px/1.35 var(--font); color: var(--ink2); white-space: normal; contain: inline-size; }
+.fact.wide { align-items: baseline; }
+.fact.wide b { grid-column: 2 / -1; font: 300 15px/1.45 var(--font); text-align: left; white-space: normal; contain: inline-size; }
+.meter { height: 4px; background: var(--soft); overflow: hidden; }
+.facts.text { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+@media (max-width: 480px) { .facts { grid-template-columns: minmax(0, 1fr) auto auto; } .fact .meter { display: none; } .tabs button { padding: 9px 12px 7px; } }
+.meter i { display: block; height: 100%; background: var(--ink2); }
+.chips { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.group { margin-top: var(--sp-group); }
+.group p.note { margin-top: 4px; max-width: 60ch; }
+.chip { border: 0; border-radius: 0; background: none; padding: 6px 0; font-size: 15px; font-weight: 400; min-height: 38px; color: var(--ink2); cursor: pointer; }
+.chip:hover { color: var(--ink); }
+.chip[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.row-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--sp-group); }
 
-/* Compare */
-.picks { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.pick { display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 4px 4px 4px 12px; }
-.pick b { font-size: 15px; }
-.pick select { min-height: 34px; font-size: 13.5px; border-radius: 9px; }
+/* Compare: a data sheet with one column per rocket */
+.picks { display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: center; }
+.pick { display: flex; align-items: center; gap: 8px; }
+.pick b { font-size: 16px; font-weight: 400; }
+.pick select { min-height: 36px; font-size: 14px; }
 .cmp-fig { height: 420px; }
 .cell .pill { white-space: normal; }
-.labgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 160px); gap: 12px; margin-top: 6px; align-items: start; }
-.labgrid .fig { height: 360px; min-height: 0; position: sticky; top: 80px; }
+.labgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 160px); gap: 16px; margin-top: var(--sp-group); align-items: start; }
+.labgrid .fig { height: 360px; min-height: 0; position: sticky; top: 90px; }
 @media (max-width: 600px) { .labgrid { grid-template-columns: minmax(0, 1fr); } .labgrid .fig { order: -1; height: 230px; position: relative; top: 0; } }
 .ctable { display: grid; gap: 0; margin-top: 4px; }
-.crow { display: grid; grid-template-columns: 170px repeat(var(--n), minmax(0, 1fr)); gap: 10px 14px; padding: 9px 0; border-top: 1.5px solid var(--line); align-items: center; }
-.crow:first-child { border-top: 0; }
-.crow > span:first-child { font-size: 14px; font-weight: 650; color: var(--ink2); }
-.cell b { font-size: 16px; font-weight: 720; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.crow { display: grid; grid-template-columns: 170px repeat(var(--n), minmax(0, 1fr)); gap: 10px 16px; padding: 10px 0; border-top: 1px solid var(--line); align-items: start; }
+.crow:first-child { border-top: 0; padding-top: 0; padding-bottom: 12px; align-items: end; }
+.crow:nth-child(2) { border-top: 2px solid var(--ink); }
+.crow > span:first-child { font-size: 14.5px; font-weight: 400; color: var(--ink); }
+.crow > span:first-child small { color: var(--ink2); }
+.cell b { font: 400 14.5px var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cell.top b { color: var(--accent-ink); }
+.cell b.na { font: 300 13px/1.3 var(--font); display: block; color: var(--ink2); white-space: normal; }
 .cell small { font-size: 12.5px; color: var(--ink2); display: block; }
-.cell .meter i { background: var(--ink2); }
-.cell.top .meter i { background: var(--burn); }
-.chead { font-weight: 760; font-size: 15.5px; }
-.insights { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.insights li { padding-left: 18px; position: relative; font-size: 15.5px; }
-.insights li::before { content: ""; position: absolute; left: 0; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--burn); }
+.cell .meter i { background: var(--ink3); }
+.cell.top .meter i { background: var(--accent); }
+.chead { font-weight: 500; font-size: 15.5px; }
+.chead small { font-weight: 300; }
+.insights { padding-left: 18px; margin: 0; display: grid; gap: 8px; }
+.insights li { font-size: 16px; }
+.insights li::marker { color: var(--ink3); }
 @media (max-width: 640px) {
   .crow { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
   .crow > span:first-child { grid-column: 1 / -1; margin-bottom: -4px; }
@@ -195,86 +244,101 @@ svg text { font-family: var(--font); paint-order: stroke; stroke: var(--panel); 
 .orbit-fig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .orb { cursor: pointer; }
 .orb:focus { outline: none; }
-.okey { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
-.okey button { justify-content: flex-start; border-radius: 12px; font-size: 14px; }
-.okey button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
-.bars { display: grid; gap: 4px; }
-.brow { display: grid; grid-template-columns: minmax(110px, 0.9fr) minmax(0, 2fr) 80px; gap: 10px; align-items: center; font-size: 14.5px; padding: 3px 0; }
-.brow .track { height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--ink3) 18%, transparent); position: relative; }
-.brow .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--ink2); }
-.brow.hot .track i { background: var(--burn); }
-.brow b { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 720; }
-.brow small { color: var(--ink2); font-size: 12.5px; display: block; line-height: 1.2; }
+.okey { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 12px; }
+.okey button { border: 0; border-radius: 0; background: none; padding: 6px 0; font-size: 15px; color: var(--ink2); min-height: 38px; }
+.okey button:hover { color: var(--ink); }
+.okey button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.bars { display: grid; gap: 0; border-top: 2px solid var(--ink); }
+.small + .bars { margin-top: 12px; }
+.brow { display: grid; grid-template-columns: minmax(120px, 0.9fr) minmax(0, 2fr) 84px; gap: 12px; align-items: center; font-size: 15px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.brow .track { height: 6px; background: var(--soft); position: relative; }
+.brow .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink2); }
+.brow.hot .track i { background: var(--accent); }
+.brow b { text-align: right; font: 400 14.5px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.brow small { color: var(--ink2); font-size: 12.5px; display: block; line-height: 1.25; }
+.brow > span > b { display: block; font: 500 1em/1.3 var(--font); text-align: left; }
 .fig { position: relative; min-height: 300px; }
 .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* Configure */
-.fams { display: flex; flex-wrap: wrap; gap: 6px; }
-.cfg-main { display: grid; grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.6fr); gap: 16px; margin-top: 14px; }
+/* Configure: one control bar, then this version on the left and right, then the family */
+.cbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 36px; }
+.cbar select { min-width: 12em; }
+.cfg-main { display: grid; grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.6fr); gap: 32px 48px; margin-top: 32px; }
+#cfg-title { font-size: clamp(32px, 3.8vw, 46px); line-height: 1.04; }
+.lead { font-size: 17px; max-width: 64ch; }
+#cfg-nums { margin-top: var(--sp-group); }
+#cfg-nums table.data { max-width: 560px; }
+table.data td.na { color: var(--ink2); white-space: normal; text-align: right; font-size: 14px; }
 .cfg-draw { height: 470px; position: relative; }
 .cfg-draw svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.deltas { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
-.up { color: var(--target-ink); font-weight: 700; }
-.down { color: var(--alert); font-weight: 700; }
-.why { margin-top: 12px; font-size: 15.5px; }
-.why b { font-weight: 720; }
+.up { color: var(--accent-ink); }
+.down { color: var(--burn-ink); }
+.why { margin-bottom: 8px; font-size: 16px; max-width: 70ch; }
+.why b { font-weight: 500; }
 @media (max-width: 860px) { .cfg-main { grid-template-columns: minmax(0, 1fr); } .cfg-draw { height: 380px; } }
 
-/* Physics lab */
-.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; margin-top: 14px; }
+/* Physics lab: quiet controls on the left, the result in the bold status style on the right */
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px 48px; margin-top: 18px; }
 @media (max-width: 980px) { .lab { grid-template-columns: minmax(0, 1fr); } }
-.srow { display: grid; grid-template-columns: 16px minmax(0, 1fr) 118px; gap: 8px 12px; align-items: center; padding: 10px 0; border-top: 1.5px solid var(--line); }
-.srow:first-of-type { border-top: 0; }
-.srow i { width: 14px; height: 14px; border-radius: 4px; }
-.srow .name { font-weight: 700; font-size: 15px; }
+.srow { display: grid; grid-template-columns: 14px minmax(0, 1fr) 118px; gap: 8px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.srow:first-of-type { border-top: 2px solid var(--ink); }
+.srow i { width: 11px; height: 11px; border-radius: 1px; }
+.srow .name { font-weight: 400; font-size: 15.5px; }
 .srow .sub { font-size: 13px; color: var(--ink2); }
 .srow .full { grid-column: 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .field { display: flex; flex-direction: column; gap: 3px; }
-.field > span { font-size: 12.5px; font-weight: 650; color: var(--ink2); }
-.result-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-.big { font-size: clamp(28px, 3.4vw, 38px); font-weight: 780; letter-spacing: -0.02em; line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.budget { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 6px; }
-.budget td { padding: 4px 0; white-space: nowrap; }
+.field > span { font-size: 13px; font-weight: 400; color: var(--ink2); }
+.keyblock { background: var(--accent); color: var(--on-accent); padding: 18px 22px 20px; }
+.keyblock .label, .keyblock .small { color: inherit; opacity: .88; }
+.keyblock .label { font: 400 12.5px var(--mono); }
+.big { font-size: clamp(44px, 5vw, 64px); font-weight: 200; letter-spacing: -0.035em; line-height: 1.05; margin: 6px 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.budget { width: 100%; border-collapse: collapse; font-size: 14.5px; border-top: 2px solid var(--ink); }
+.budget td { padding: 7px 0; white-space: nowrap; border-bottom: 1px solid var(--line); }
 .budget td:first-child { white-space: normal; padding-right: 8px; }
-.budget td:nth-child(2) { text-align: right; font-weight: 700; padding: 0 12px; width: 1%; font-variant-numeric: tabular-nums; }
+.budget td:nth-child(2) { text-align: right; font-family: var(--mono); font-weight: 400; padding: 0 12px; width: 1%; font-variant-numeric: tabular-nums; }
 .budget td:nth-child(3) { width: 48%; }
-.budget tr.sum td { border-top: 1.5px solid var(--line); font-weight: 760; padding-top: 6px; }
-.dvbar { display: block; height: 8px; border-radius: 4px; background: var(--ink3); min-width: 2px; }
-.dvbar.speed { background: var(--ink); } .dvbar.help { background: var(--target); } .dvbar.cost { background: var(--burn); } .dvbar.hurt { background: var(--alert); }
+.budget tr.sum td { border-bottom: 0; font-weight: 500; padding-top: 8px; }
+.dvbar { display: block; height: 6px; background: var(--ink3); min-width: 2px; }
+.dvbar.speed { background: var(--ink); } .dvbar.help { background: var(--accent); } .dvbar.cost { background: var(--burn); } .dvbar.hurt { background: var(--burn-ink); }
 .busy { opacity: .55; transition: opacity .15s; }
-.warn { color: var(--alert); font-weight: 650; }
-details.more { margin-top: 18px; }
-details.more summary { cursor: pointer; font-weight: 700; }
+.warn { color: var(--burn-ink); font-weight: 400; }
+details.more { margin-top: 26px; }
+details.more summary { cursor: pointer; font-weight: 400; font-size: 16px; }
+details.legend-more { margin-top: 6px; }
+details.legend-more summary { font-size: 14px; color: var(--ink2); }
+details.more summary:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
 details.more p, details.more li { color: var(--ink2); font-size: 15px; max-width: 80ch; }
 .table-wrap { overflow-x: auto; }
-table.data { border-collapse: collapse; width: 100%; font-size: 14px; }
-table.data th, table.data td { text-align: left; padding: 6px 10px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
-table.data td.n, table.data th.n { text-align: right; font-variant-numeric: tabular-nums; }
-footer { border-top: 1.5px solid var(--line); margin-top: 30px; padding: 18px max(16px, 3vw) 28px; color: var(--ink2); font-size: 14px; }
+table.data { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+table.data th { font: 400 12.5px var(--mono); color: var(--ink2); text-align: left; padding: 6px 10px 8px; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+table.data td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.data th:first-child, table.data td:first-child { padding-left: 0; }
+table.data th:last-child, table.data td:last-child { padding-right: 0; }
+table.data td.n, table.data th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+table.data th.n { font-family: var(--mono); }
+footer { margin: 40px auto 0; max-width: 1360px; padding: 18px max(20px, 4vw) 32px; color: var(--ink2); font: 400 12.5px/1.6 var(--mono); }
+footer b { font-weight: 500; color: var(--ink); }
 footer p + p { margin-top: 6px; }
+footer details.more summary { font: 400 12.5px var(--mono); }
 @media (max-width: 600px) {
-  .bar { gap: 8px; }
-  .brand small { display: none; }
-  .views { order: 3; width: 100%; }
-  .views a { padding: 7px 10px; font-size: 13.5px; }
+  .bar { gap: 6px 16px; padding-top: 12px; }
+  .views { order: 3; width: 100%; gap: 4px 15px; }
+  .views a { font-size: 14.5px; }
   .brief { grid-template-columns: minmax(0, 1fr); }
   .brief .acts { grid-column: 1; grid-row: auto; }
-  .brow { grid-template-columns: minmax(90px, 0.9fr) minmax(0, 1.4fr) 70px; font-size: 13.5px; }
-  .srow { grid-template-columns: 16px minmax(0, 1fr) 100px; }
+  .brow { grid-template-columns: minmax(96px, 0.9fr) minmax(0, 1.4fr) 74px; font-size: 14px; }
+  .srow { grid-template-columns: 14px minmax(0, 1fr) 100px; }
+  .head p { font-size: 16.5px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-
-/* dp/ logo */
-.dp-mark{font-family:"Geist",system-ui,sans-serif;font-weight:200;font-size:22px;letter-spacing:-0.01em;line-height:1;text-decoration:none;color:var(--ink);white-space:nowrap;display:block;}.dp-mark .dp-s{color:#e2541c}.dp-mark .dp-n{color:var(--ink2)}
+#cfg-nums table.data th { white-space: normal; }
 
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200&display=swap" rel="stylesheet">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="shade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.24"/><stop offset="0.42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.2"/></linearGradient></defs></svg>
 
 <header class="bar">
-  <a class="brand dp-mark" href="https://deanpenner.com/" aria-label="deanpenner.com home">dp<span class="dp-s">/</span><span class="dp-n">rocket-atlas</span></a>
+  <a class="brand" href="https://deanpenner.com/" aria-label="deanpenner.com home">dp<span class="slash">/</span><span class="nm">rocket-atlas</span></a>
   <nav class="views" aria-label="Views">
     <a href="#lineup">Lineup</a><a href="#compare">Compare</a><a href="#orbits">Orbits</a><a href="#configure">Configure</a><a href="#lab">Physics lab</a>
   </nav>
@@ -296,93 +360,93 @@ footer p + p { margin-top: 6px; }
 <main>
 <section class="view" id="v-lineup">
   <div class="head">
-    <div><h1>Every rocket, drawn to the same scale</h1><p>From the 18 m Electron to the 124 m Starship. Each stage is coloured by what it burns. Tap a rocket to see what makes it different.</p></div>
-    <span class="label" id="lu-count"></span>
+    <div><h1>Every rocket, drawn to the same scale</h1><p>Each stage is coloured by what it burns. Tap a rocket for its details.</p></div>
   </div>
-  <div class="controls">
-    <div class="seg" id="lu-show" role="group" aria-label="Which rockets"><button data-v="all">All</button><button data-v="active">Flying</button><button data-v="retired">Retired</button><button data-v="dev">In development</button></div>
+  <div class="tabbar">
+    <div class="tabs" id="lu-show" role="group" aria-label="Which rockets"><button data-v="all">All<span class="ct"></span></button><button data-v="active">Flying<span class="ct"></span></button><button data-v="retired">Retired<span class="ct"></span></button><button data-v="dev">In development<span class="ct"></span></button></div>
     <label class="label">Sort <select id="lu-sort"><option value="h">by height</option><option value="thrust">by liftoff thrust</option><option value="leo">by payload to low orbit</option><option value="first">by first flight</option></select></label>
-    <div class="legend" id="legend"></div>
   </div>
   <div class="stage-wrap lineup">
     <div style="display:flex"><div id="lu-axis" style="flex:none"></div><div class="scroller" id="lu-scroll" style="flex:1;height:clamp(390px,58vh,560px)" tabindex="0" aria-label="Rocket lineup, scrolls sideways"></div></div>
     <span class="scrollhint" id="lu-hint">Scroll sideways for more</span>
   </div>
-  <p class="note" id="lu-lib" style="margin-top:8px"></p>
-  <div class="grid2" id="lu-detail"></div>
-  <details class="more"><summary>What the colours mean</summary><ul class="stages" id="prop-notes"></ul></details>
+  <div class="figfoot"><div class="legend" id="legend"></div><p class="note" id="lu-lib"></p></div>
+  <details class="more legend-more"><summary>What the colours mean</summary><ul class="stages" id="prop-notes"></ul></details>
+  <div class="grid2 sec" id="lu-detail"></div>
 </section>
 
 <section class="view" id="v-compare" hidden>
-  <div class="head"><div><h1>Side by side</h1><p>Two to four rockets, drawn to one scale. In each row the leader's bar is orange.</p></div></div>
+  <div class="head"><div><h1>Side by side</h1><p>Two to four rockets, drawn to one scale. In each row the leader is marked in blue.</p></div></div>
   <div class="picks" id="cmp-picks"></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-    <div class="panel"><div class="cmp-fig fig" id="cmp-fig"></div><h3 style="font-size:17px;margin:14px 0 8px">What stands out</h3><ul class="insights" id="cmp-insights"></ul></div>
+    <div class="panel"><div class="cmp-fig fig" id="cmp-fig"></div><h3>What stands out</h3><ul class="insights" id="cmp-insights"></ul></div>
     <div class="panel"><div class="ctable" id="cmp-table"></div></div>
   </div>
 </section>
 
 <section class="view" id="v-orbits" hidden>
-  <div class="head"><div><h1>Where rockets go, and what it costs</h1><p>Every step further from Earth needs more speed, and every extra kilometre per second eats into the payload. Pick an orbit.</p></div></div>
+  <div class="head"><div><h1>Where rockets go, and what it costs</h1><p>Each step further from Earth needs more speed, and every extra kilometre per second costs payload.</p></div><div class="seg" id="orb-mode" role="group" aria-label="Which rockets to show"></div></div>
   <div class="grid2">
-    <div class="panel"><div class="orbit-fig" id="orb-fig"></div><div class="okey" id="orb-key"></div><p class="note" style="margin-top:8px">Not to scale: geostationary orbit is about 6.6 Earth radii from Earth's centre, the Moon about 60.</p></div>
-    <div class="panel"><div id="orb-info"></div><h3 id="orb-who-h" style="font-size:17px;margin-top:18px"></h3><p class="small">Best published figure for each rocket, from any of its versions. Tap one to highlight it in the payload cliff below.</p><div class="bars" id="orb-who" style="margin-top:10px"></div><button class="quiet" id="orb-all" style="margin-top:6px"></button></div>
+    <div class="panel"><div class="orbit-fig" id="orb-fig"></div><div class="okey" id="orb-key"></div><p class="note">Not to scale. Geostationary orbit is 6.6 Earth radii out; the Moon, 60.</p></div>
+    <div class="panel"><div id="orb-info"></div><h3 id="orb-who-h"></h3><p class="small" id="orb-who-note"></p><div class="bars" id="orb-who"></div><button class="quiet" id="orb-all" style="margin-top:6px"></button></div>
   </div>
-  <div class="panel" style="margin-top:16px">
-    <div class="head" style="margin:0;align-items:center"><div><h3 style="font-size:17px">The payload cliff</h3><p class="small" style="margin-top:2px">Payload to each destination as a share of the same rocket's payload to low orbit.</p></div><label class="label">Highlight <select id="orb-hi"></select></label></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 24px;align-items:center">
-      <div class="fig" id="orb-cliff" style="min-height:300px;margin-top:8px"></div>
-      <p id="orb-find" style="max-width:52ch"></p>
+  <div class="panel sec">
+    <div class="head" style="margin:0;align-items:flex-end"><div><h3>The payload cliff</h3><p class="small">Each rocket's payload as a share of its own payload to low orbit.</p></div><label class="label" id="orb-hi-wrap">Highlight <select id="orb-hi"></select></label></div><div class="legend" id="orb-cliff-legend" style="margin-top:8px"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 48px;align-items:start">
+      <div><div class="fig" id="orb-cliff" style="min-height:300px;margin-top:8px"></div><p class="small" id="orb-cliff-note"></p></div>
+      <p id="orb-find" style="max-width:52ch;margin-top:40px"></p>
     </div>
   </div>
 </section>
 
 <section class="view" id="v-configure" hidden>
-  <div class="head"><div><h1>Boosters, stages and reuse</h1><p>Many rockets come in versions. Pick a family, then step through its versions to see what an extra booster, an extra stage or a landed booster does to the payload. Every number here is published.</p></div></div>
-  <div class="fams" id="cfg-fams"></div>
+  <div class="head"><div><h1>Boosters, stages and reuse</h1><p>Step through a rocket's versions to see what an extra booster, an extra stage or a landing does to the payload.</p></div></div>
+  <div class="cbar"><label class="label">Rocket <select id="cfg-fam"></select></label><div class="seg" id="cfg-opts" role="group" aria-label="Version"></div></div>
   <div class="cfg-main">
-    <div class="panel"><div class="cfg-draw" id="cfg-draw"></div><div class="seg" id="cfg-opts" role="group" aria-label="Version" style="margin-top:10px"></div></div>
+    <div class="panel"><div class="cfg-draw" id="cfg-draw"></div></div>
     <div class="panel">
-      <h2 id="cfg-title" style="font-size:clamp(24px,3vw,30px);letter-spacing:-.02em;line-height:1.1"></h2>
+      <h2 id="cfg-title"></h2>
       <div class="meta" id="cfg-meta"></div>
-      <div class="deltas" id="cfg-nums"></div>
-      <div class="why" id="cfg-why"></div>
-      <h3 id="cfg-chart-h" style="margin-top:16px;font-size:17px"></h3>
-      <div class="fig" id="cfg-chart" style="min-height:280px;margin-top:6px"></div>
+      <p class="lead" id="cfg-lead"></p>
+      <div class="table-wrap" id="cfg-nums"></div>
+      <h3 id="cfg-chart-h"></h3>
+      <p class="why" id="cfg-why"></p>
+      <div class="fig" id="cfg-chart" style="min-height:280px"></div>
     </div>
   </div>
 </section>
 
 <section class="view" id="v-lab" hidden>
-  <div class="head"><div><h1>Physics lab: build your own</h1><p>Start from a real rocket, then change it. Add boosters, add or remove stages, switch propellants, land the booster. The lab flies the rocket step by step, through the air and gravity, and finds the heaviest payload it can carry.</p></div></div>
+  <div class="head"><div><h1>Physics lab: build your own</h1><p>Start from a real rocket and change it. The lab flies it through air and gravity and finds the heaviest payload it can carry.</p></div></div>
   <div class="lab">
     <div class="panel">
       <div class="controls" style="justify-content:space-between"><label class="label">Start from <select id="lab-preset"><option value="f9">Falcon 9</option><option value="a401">Atlas V 401</option><option value="sat5">Saturn V</option><option value="electron">Electron</option></select></label><button class="quiet" id="lab-reset">Reset</button></div>
       <div class="labgrid">
         <div>
-          <h3 style="font-size:16px;margin-top:8px">Stages, bottom to top</h3>
+          <h3>Stages, bottom to top</h3>
           <div id="lab-stages"></div>
           <div class="row-acts" style="margin-top:6px"><button id="lab-add">Add a stage on top</button><button id="lab-rm" class="quiet">Remove the top stage</button></div>
         </div>
         <div class="fig" id="lab-draw" style="min-height:340px"></div>
       </div>
-      <h3 style="font-size:16px;margin-top:18px">Strap-on boosters</h3>
-      <div class="controls" style="margin-top:6px"><div class="seg" role="group" aria-label="Number of boosters"><button id="lab-bminus" aria-label="One fewer booster">−</button><span id="lab-bn" style="min-width:34px;text-align:center;font-weight:800;font-size:18px;align-self:center">0</span><button id="lab-bplus" aria-label="One more booster">+</button></div><select id="lab-bt" aria-label="Booster type"><option value="gem63">Solid, GEM 63 size (49 t)</option><option value="p120">Big solid, P120C size (155 t)</option><option value="gem40">Small solid, GEM 40 size (13 t)</option><option value="core">Liquid side core, a copy of stage 1</option></select></div>
+      <h3>Strap-on boosters</h3>
+      <div class="controls"><div class="stepper" role="group" aria-label="Number of boosters"><button id="lab-bminus" aria-label="One fewer booster">−</button><span id="lab-bn">0</span><button id="lab-bplus" aria-label="One more booster">+</button></div><select id="lab-bt" aria-label="Booster type"><option value="gem63">Solid, GEM 63 size (49 t)</option><option value="p120">Big solid, P120C size (155 t)</option><option value="gem40">Small solid, GEM 40 size (13 t)</option><option value="core">Liquid side core, a copy of stage 1</option></select></div>
       <label id="lab-thr-row" class="field" style="margin-top:8px"><span>Centre core throttle while the side cores burn: <b id="lab-thr-v"></b></span><input type="range" id="lab-thr" min="40" max="100" step="5"></label>
-      <h3 style="font-size:16px;margin-top:18px">First stage after it is spent</h3>
-      <div class="seg" id="lab-rec" role="group" aria-label="First stage recovery" style="margin-top:6px"><button data-v="none">Thrown away</button><button data-v="ship">Lands on a ship</button><button data-v="pad">Flies back to the pad</button></div>
-      <p class="note" style="margin-top:8px">Landing keeps back 8% (ship) or 16% (pad) of the first stage's propellant, plus legs and fins: settings matched to Falcon 9's published figures.</p>
+      <h3>First stage after it is spent</h3>
+      <div class="seg" id="lab-rec" role="group" aria-label="First stage recovery"><button data-v="none">Thrown away</button><button data-v="ship">Lands on a ship</button><button data-v="pad">Flies back to the pad</button></div>
+      <p class="note">Landing holds back 8% (ship) or 16% (pad) of the stage's propellant, plus legs and fins, matched to Falcon 9.</p>
     </div>
     <div class="panel" id="lab-out">
-      <div class="label">Heaviest payload to low orbit (200 km, launching east from Florida)</div>
+      <div class="keyblock"><div class="label">Heaviest payload to low orbit (200 km, launching east from Florida)</div>
       <div class="big" id="lab-big">…</div>
-      <div class="small" id="lab-big-pub"></div>
-      <div class="bars" id="lab-more" style="margin-top:12px"></div>
-      <h3 style="font-size:16px;margin-top:18px">Where the delta-v goes on the way to low orbit</h3>
+      <div class="small" id="lab-big-pub"></div></div>
+      <h3>Further out</h3>
+      <div class="bars" id="lab-more"></div>
+      <h3>Where the delta-v goes on the way to low orbit</h3>
       <div class="table-wrap"><table class="budget" id="lab-budget"></table></div>
-      <h3 style="font-size:16px;margin-top:18px">The rocket equation, stage by stage</h3>
+      <h3>The rocket equation, stage by stage</h3>
       <div class="table-wrap" id="lab-eq"></div>
-      <h3 style="font-size:16px;margin-top:18px">What more boosters would do</h3>
+      <h3>What more boosters would do</h3>
       <div class="fig" id="lab-sweep" style="min-height:240px"></div>
     </div>
   </div>
@@ -396,7 +460,7 @@ footer p + p { margin-top: 6px; }
 </main>
 
 <footer>
-  <p><b>Rocket Atlas</b>, figures as of 2 December 2026. Its look follows Orbital Breeze. Payloads are the makers' published figures; a "≈" marks a number worked out from published parts. Orbit costs are typical values.</p>
+  <p><b>Rocket Atlas</b>, figures as of 2 December 2026. Its look follows Dean Penner's style guide. Payloads are the makers' published figures; a "≈" marks a number worked out from published parts. Orbit costs are typical values.</p>
   <details class="more"><summary>Sources</summary>
     <ul style="columns:2 300px;padding-left:18px;margin:8px 0 0"><li><a href="https://en.wikipedia.org/wiki/Comparison_of_orbital_launch_systems">Comparison of orbital launch systems (payloads, heights, launch counts)</a></li><li><a href="https://en.wikipedia.org/wiki/Super_heavy-lift_launch_vehicle">Super heavy-lift launch vehicle (liftoff thrust, flights)</a></li><li><a href="https://en.wikipedia.org/wiki/Atlas_V">Atlas V (versions table, stage data)</a></li><li><a href="https://en.wikipedia.org/wiki/Delta_IV">Delta IV (versions table)</a></li><li><a href="https://en.wikipedia.org/wiki/Vulcan_Centaur">Vulcan Centaur</a></li><li><a href="https://en.wikipedia.org/wiki/Graphite-Epoxy_Motor">Graphite-Epoxy Motor (GEM 60, 63, 63XL)</a></li><li><a href="https://en.wikipedia.org/wiki/Falcon_9">Falcon 9</a></li><li><a href="https://en.wikipedia.org/wiki/Falcon_Heavy">Falcon Heavy</a></li><li><a href="https://en.wikipedia.org/wiki/Space_Launch_System">Space Launch System</a></li><li><a href="https://en.wikipedia.org/wiki/Exploration_Upper_Stage">Exploration Upper Stage</a></li><li><a href="https://en.wikipedia.org/wiki/Saturn_V">Saturn V</a></li><li><a href="https://en.wikipedia.org/wiki/S-IC">S-IC first stage</a></li><li><a href="https://en.wikipedia.org/wiki/Space_Shuttle">Space Shuttle</a></li><li><a href="https://en.wikipedia.org/wiki/Rocket_Lab_Neutron">Rocket Lab Neutron</a></li><li><a href="https://en.wikipedia.org/wiki/H3_(rocket)">H3 (rocket)</a></li><li><a href="https://en.wikipedia.org/wiki/H-IIA">H-IIA</a></li><li><a href="https://en.wikipedia.org/wiki/Long_March_3B">Long March 3B and the Long March 3 family</a></li><li><a href="https://en.wikipedia.org/wiki/Long_March_2F">Long March 2F</a></li><li><a href="https://en.wikipedia.org/wiki/Long_March_5">Long March 5</a></li><li><a href="https://en.wikipedia.org/wiki/Long_March_10">Long March 10</a></li><li><a href="https://en.wikipedia.org/wiki/Zhuque-3">Zhuque-3</a></li><li><a href="https://en.wikipedia.org/wiki/LVM3">LVM3</a></li><li><a href="https://en.wikipedia.org/wiki/Polar_Satellite_Launch_Vehicle">Polar Satellite Launch Vehicle</a></li><li><a href="https://en.wikipedia.org/wiki/Ariane_6">Ariane 6</a></li><li><a href="https://en.wikipedia.org/wiki/Ariane_5">Ariane 5</a></li><li><a href="https://en.wikipedia.org/wiki/Vega_C">Vega C</a></li><li><a href="https://en.wikipedia.org/wiki/Soyuz-2">Soyuz-2</a></li><li><a href="https://en.wikipedia.org/wiki/Proton-M">Proton-M</a></li><li><a href="https://en.wikipedia.org/wiki/Angara_A5">Angara A5</a></li><li><a href="https://en.wikipedia.org/wiki/Energia_(rocket)">Energia</a></li><li><a href="https://en.wikipedia.org/wiki/N1_(rocket)">N1</a></li><li><a href="https://en.wikipedia.org/wiki/New_Glenn">New Glenn</a></li><li><a href="https://en.wikipedia.org/wiki/SpaceX_Starship">SpaceX Starship</a></li><li><a href="https://en.wikipedia.org/wiki/Rocket_Lab_Electron">Electron</a></li><li><a href="https://new.spacex.com/vehicles/starship">SpaceX: Starship specifications</a></li><li><a href="https://www.nasa.gov/news-release/liftoff-nasa-launches-astronauts-on-historic-artemis-moon-mission/">NASA: Artemis II launch, 1 April 2026</a></li><li><a href="https://www.esa.int/ESA_Multimedia/Images/2026/02/First_Ariane_6_with_four_boosters_launched">ESA: first Ariane 64, 12 February 2026</a></li><li><a href="https://space.com/space-exploration/launches-spacecraft/ula-lost-a-vulcan-centaur-rocket-carrying-40-amazon-satellites-10-minutes-after-launch-but-the-failure-began-just-after-liftoff">Space.com: Vulcan Leo 1 failure, November 2026</a></li><li><a href="https://www.space.com/space-exploration/launches-spacecraft/relive-starships-historic-flight-15-with-our-best-photos-from-launch-and-mechazilla-tower-catch">Space.com: Starship Flight 15 and the first ship catch</a></li><li><a href="https://space.com/space-exploration/launches-spacecraft/blue-origin-announces-3rd-stage-for-its-powerful-new-glenn-rocket-and-a-new-engine">Space.com: Blue Origin GS3 third stage</a></li><li><a href="https://space.com/space-exploration/launches-spacecraft/japans-h3-rocket-bounces-back-from-failure-with-successful-return-to-flight-launch-carrying-6-satellites">Space.com: H3 returns to flight, June 2026</a></li><li><a href="https://spaceflightnow.com/2026/08/19/landspace-becomes-first-commercial-chinese-company-to-land-an-orbital-class-booster/">Spaceflight Now: Zhuque-3 lands its booster</a></li><li><a href="https://spaceflightnow.com/?p=72125">Spaceflight Now: PSLV-C62 failure</a></li><li><a href="https://github.com/deanpenner/orbital-breeze">Orbital Breeze Launch page (ascent model approach)</a></li></ul>
   </details>
@@ -415,24 +479,24 @@ const ROCKETS = [
   blurb: 'The Apollo Moon rocket. Five F-1 engines burned kerosene for the first two and a half minutes, then hydrogen stages took over. The third stage reached Earth orbit, waited, then fired again to send the astronauts to the Moon. No rocket has yet sent more toward the Moon: about 45 t per flight.',
   stages: [['S-IC first stage', '5 F-1 engines', 'k'], ['S-II second stage', '5 J-2 engines', 'h'], ['S-IVB third stage', '1 J-2 engine, restartable', 'h']],
   cfg: [
-    { id: 'apollo', name: 'Apollo (3 stages)', h: 110.6, d: 10.1, mass: 2940, thrust: 34500, pay: { LEO: 140, TLI: 43.5 }, stages: 3,
+    { id: 'apollo', why: { GTO: 'never flown to transfer orbit: it was built for the Moon' }, name: 'Apollo (3 stages)', h: 110.6, d: 10.1, mass: 2940, thrust: 34500, pay: { LEO: 140, TLI: 43.5 }, stages: 3,
       note: 'The 140 t to low orbit counts the third stage and the fuel it still carried for the Moon. Apollo 11 weighed about 2,940 t at liftoff.',
       draw: { segs: [[42, 10.1, 'k'], [24.9, 10.1, 'h'], [4, 10.1, 'x', 6.6], [13.8, 6.6, 'h'], [0.9, 6.6, 'x'], [8.5, 6.6, 'f', 3.9], [4.2, 3.9, 'c'], [3.2, 3.9, 'c', 0.8], [9.1, 0.9, 't']] } },
-    { id: 'skylab', name: 'Skylab launch (2 stages)', h: 101.7, d: 10.1, mass: null, thrust: 34500, pay: { LEO: 77 }, stages: 2, est: ['h'],
+    { id: 'skylab', why: { GTO: 'flown once, to put Skylab into low orbit', TLI: 'flown once, to put Skylab into low orbit' }, name: 'Skylab launch (2 stages)', h: 101.7, d: 10.1, mass: null, thrust: 34500, pay: { LEO: 77 }, stages: 2, est: ['h'],
       note: 'In 1973 the last Saturn V flew without its third stage. Skylab, about 77 t and itself built from a third-stage shell, went straight to a 434 km orbit. That was what it carried, not its limit.',
       draw: { segs: [[42, 10.1, 'k'], [24.9, 10.1, 'h'], [4, 10.1, 'x', 6.6], [14.6, 6.6, 'f'], [0.9, 6.6, 'x'], [15.3, 6.6, 'f']] } }] },
 
 { id: 'shuttle', name: 'Space Shuttle', maker: 'NASA', country: 'USA', st: 'retired', stx: 'Retired in 2011', first: 1981, flights: '135 launches, 1981 to 2011; two orbiters lost', reuse: 'Orbiter and booster casings reused', cls: 'Heavy',
   blurb: 'Half rocket, half spaceplane. Two solid boosters gave most of the push at liftoff, while the orbiter\'s three hydrogen engines drank from the big external tank, the only part thrown away each flight. The 78 t orbiter rode to orbit every time, which is why its cargo bay held only about 27.5 t.',
   stages: [['Two solid rocket boosters', 'recovered from the sea', 's'], ['External tank', 'feeds the orbiter\'s 3 RS-25 engines', 'h'], ['Orbiter', 'small storable-propellant engines for orbit changes', 'y']],
-  cfg: [{ id: 'sts', name: 'Shuttle stack', h: 56.1, d: 8.4, mass: 2030, thrust: 30200, pay: { LEO: 27.5, GTO: 4.94 }, stages: 1.5, est: ['thrust'],
+  cfg: [{ id: 'sts', why: { TLI: 'the orbiter never left low orbit; probes went further on their own upper stages, and none to the Moon' }, name: 'Shuttle stack', h: 56.1, d: 8.4, mass: 2030, thrust: 30200, pay: { LEO: 27.5, GTO: 4.94 }, stages: 1.5, est: ['thrust'],
     note: '27.5 t to a 204 km orbit; 16 t to the space station. GTO figure is with an Inertial Upper Stage in the bay.',
     draw: { z0: 9.2, segs: [[39, 8.4, 'h'], [7.9, 8.4, 'h', 0.6, 'n']], boosters: { n: 1, l: 45.5, d: 3.7, k: 's', nose: 'cone', layout: 'front' }, orbiter: { l: 37.2, z: 5.6 } } }] },
 
 { id: 'energia', name: 'Energia', maker: 'NPO Energia', country: 'USSR', st: 'retired', stx: 'Retired in 1988', first: 1987, flights: '2 launches, 1987 and 1988', reuse: 'Expendable (designed for later reuse)', cls: 'Super heavy',
   blurb: 'The Soviet answer to the Shuttle, built as a true rocket: four kerosene boosters around a hydrogen core, with the payload strapped to the side. It flew twice and worked both times: Polyus in 1987 (which then failed on its own) and the uncrewed Buran shuttle in 1988.',
   stages: [['Four strap-on boosters', '1 RD-170 each', 'k'], ['Core stage', '4 RD-0120 engines', 'h'], ['Payload on the side', 'Buran or Polyus', 'c']],
-  cfg: [{ id: 'buran', name: 'Energia-Buran', h: 58.8, d: 7.75, mass: 2400, thrust: 35800, pay: { LEO: 100 }, stages: 1.5, est: ['thrust'],
+  cfg: [{ id: 'buran', why: { GTO: 'flew only twice, both times aiming for low orbit', TLI: 'flew only twice, both times aiming for low orbit' }, name: 'Energia-Buran', h: 58.8, d: 7.75, mass: 2400, thrust: 35800, pay: { LEO: 100 }, stages: 1.5, est: ['thrust'],
     note: 'Around 100 t to low orbit, mounted on the side.',
     draw: { segs: [[50, 7.75, 'h'], [8.8, 7.75, 'h', 0.8, 'n']], boosters: { n: 4, l: 39.5, d: 3.9, k: 'k', nose: 'cone' }, orbiter: { l: 36.4, z: 7.5 } } }] },
 
@@ -447,7 +511,7 @@ const ROCKETS = [
   blurb: 'NASA\'s Moon rocket for Artemis, built from Shuttle parts: four RS-25 engines on a hydrogen core and two longer solid boosters. It launched four astronauts around the Moon on Artemis II in April 2026. In February 2026 NASA dropped the bigger Block 1B and Block 2; after Artemis III it plans to swap in a Centaur V upper stage.',
   stages: [['Two five-segment solid boosters', 'provide most of the liftoff thrust', 's'], ['Core stage', '4 RS-25 engines', 'h'], ['Upper stage (ICPS)', '1 RL10 engine', 'h'], ['Orion crew capsule', 'with escape tower', 'c']],
   cfg: [
-    { id: 'b1', name: 'Block 1', h: 98.3, d: 8.4, mass: 2610, thrust: 39144, pay: { LEO: 95, TLI: 27 }, stages: 2.5,
+    { id: 'b1', why: { GTO: 'not offered: SLS flies to the Moon and deep space' }, name: 'Block 1', h: 98.3, d: 8.4, mass: 2610, thrust: 39144, pay: { LEO: 95, TLI: 27 }, stages: 2.5,
       note: 'Flying today, with the ICPS upper stage.',
       draw: { segs: [[64.6, 8.4, 'h'], [8.6, 8.4, 'x', 5.0], [9.6, 5.0, 'h'], [1.5, 5.0, 'x'], [5.0, 5.0, 'c'], [4.0, 5.0, 'c', 1.0, 'n'], [5.0, 0.8, 't']], boosters: { n: 2, l: 54, d: 3.7, k: 's', nose: 'cone' } } },
     { id: 'b1b', name: 'Block 1B (cancelled)', h: 111, d: 8.4, mass: null, thrust: 39900, pay: { LEO: 105, TLI: 38 }, stages: 2.5, dev: true, gone: true,
@@ -457,7 +521,7 @@ const ROCKETS = [
 { id: 'starship', name: 'Starship', maker: 'SpaceX', country: 'USA', st: 'dev', stx: 'Test flights; reached orbit in 2026', first: 2023, flights: '15 test flights since 2023', reuse: 'Both stages meant to land and fly again', cls: 'Super heavy',
   blurb: 'Built never to be thrown away. Both stages burn methane and are meant to land and fly again; the upper stage is itself the spacecraft. Version 3 reached orbit in September 2026, and on Flight 15 in November 2026 the launch tower caught a ship returning from orbit for the first time.',
   stages: [['Super Heavy booster', '33 Raptor 3 engines', 'm'], ['Starship (ship)', '3 sea-level and 3 vacuum Raptors', 'm']],
-  cfg: [{ id: 'v3', name: 'Version 3', h: 124.4, d: 9, mass: 5000, thrust: 80800, pay: { LEO: 100 }, stages: 2, est: ['mass'],
+  cfg: [{ id: 'v3', why: { TLI: 'reaching the Moon needs refuelling in orbit first, so there is no single-launch figure' }, name: 'Version 3', h: 124.4, d: 9, mass: 5000, thrust: 80800, pay: { LEO: 100 }, stages: 2, est: ['mass'],
     note: 'SpaceX quotes more than 100 t to low orbit, fully reusable. Longer trips need refuelling in orbit by other Starships.',
     draw: { segs: [[70.3, 9, 'm'], [2, 9, 'x'], [37.1, 9, 'm'], [15, 9, 'm', 0.6, 'n']], legs: false } }] },
 
@@ -477,7 +541,11 @@ const ROCKETS = [
   stages: [['Two side boosters', '9 Merlin engines each', 'k'], ['Centre core', '9 Merlin engines, throttled down early', 'k'], ['Second stage', '1 Merlin Vacuum engine', 'k']],
   cfg: [
     { id: 'reuse', name: 'All three cores recovered', h: 70, d: 3.7, mass: 1421, thrust: 22819, pay: { GTO: 8.0 }, stages: 2, reuse: true,
-      note: 'SpaceX\'s price list quotes 8 t to transfer orbit with every core recovered.', draw: 'fh' },
+      why: { LEO: 'SpaceX quotes only a transfer-orbit figure for this mode', TLI: 'SpaceX quotes only a transfer-orbit figure for this mode' },
+      note: 'SpaceX\'s price list quotes 8 t to transfer orbit with every core recovered. All three cores tried to land on the first three flights (2018 and 2019); the centre core was lost each time, and since then it has always been thrown away.', draw: 'fh' },
+    { id: 'side', name: 'Side boosters recovered, core expended', h: 70, d: 3.7, mass: 1421, thrust: 22819, pay: {}, stages: 2, reuse: true,
+      why: { LEO: 'SpaceX publishes no figures for this mode', GTO: 'SpaceX publishes no figures for this mode', TLI: 'SpaceX publishes no figures for this mode', MARS: 'SpaceX publishes no figures for this mode' },
+      note: 'How most Falcon Heavy missions fly: the two side boosters land back at the Cape and the centre core is thrown away. SpaceX publishes no payload figures for it; they fall somewhere between the two versions either side.', draw: 'fh' },
     { id: 'exp', name: 'Fully expendable', h: 70, d: 3.7, mass: 1421, thrust: 22819, pay: { LEO: 63.8, GTO: 26.7, MARS: 16.8 }, stages: 2,
       note: 'The published maximums. No flight has used the full low-orbit figure.', draw: 'fh' }] },
 
@@ -485,13 +553,15 @@ const ROCKETS = [
   blurb: 'Blue Origin\'s reusable heavy lifter: seven methane BE-4 engines (the same engine as Vulcan) and a hydrogen upper stage under a 7 m fairing. Its booster landed on a ship on the second flight and flew again on the third. A nine-engine 9×4 version and a GS3 third stage are in development.',
   stages: [['First stage (GS1)', '7 BE-4 engines, lands on a ship', 'm'], ['Second stage (GS2)', '2 BE-3U engines', 'h']],
   cfg: [
-    { id: '7x2', name: 'New Glenn 7×2', h: 98, d: 7, mass: null, thrust: 17100, pay: { LEO: 45, GTO: 13.6, TLI: 7 }, stages: 2, reuse: true, est: ['thrust'],
-      note: 'The version flying today. Liftoff mass is not published.',
+    { id: '7x2', name: 'New Glenn 7×2', h: 98, d: 7, mass: 1500, thrust: 17100, pay: { LEO: 45, GTO: 13.6, TLI: 7 }, stages: 2, reuse: true, est: ['thrust', 'mass'], noTwr: true,
+      why: { twr: 'the mass estimate assumes it, so it would only repeat the guess' },
+      note: 'The version flying today. Blue Origin has not published the liftoff mass. About 1,500 t is worked out from the liftoff thrust (seven BE-4s, about 2,450 kN each), assuming it leaves the pad with 1.1 to 1.2 times its weight in thrust like most big liquid-fuelled rockets (Saturn V left at 1.20, Atlas V 401 at 1.17): that gives 1,450 to 1,590 t.',
       draw: { segs: [[57.5, 7, 'm'], [21.9, 7, 'h'], [18.6, 7, 'f']], legs: true } },
-    { id: '9x4', name: 'New Glenn 9×4', h: 120, d: 8.7, mass: null, thrust: 25622, pay: { LEO: 70 }, stages: 2, dev: true, reuse: true, est: ['h', 'd'],
-      note: 'Nine BE-4s and four BE-3Us: more than 70 t to low orbit. In development.',
+    { id: '9x4', name: 'New Glenn 9×4', h: 120, d: 8.7, mass: 2300, thrust: 25622, pay: { LEO: 70 }, stages: 2, dev: true, reuse: true, est: ['h', 'd', 'mass'], noTwr: true,
+      why: { twr: 'the mass estimate assumes it, so it would only repeat the guess' },
+      note: 'Nine BE-4s and four BE-3Us: more than 70 t to low orbit. In development. Liftoff mass is not published; about 2,300 t comes from the same thrust-based estimate as the 7×2 (2,180 to 2,380 t).',
       draw: { segs: [[66, 8.7, 'm'], [28, 8.7, 'h'], [26, 8.7, 'f']], legs: true } },
-    { id: '9x4gs3', name: '9×4 with GS3 third stage', h: 126, d: 8.7, mass: null, thrust: 25622, pay: { LEO: 70, GEO: 14, TLI: 20 }, stages: 3, dev: true, reuse: true, est: ['h', 'd'],
+    { id: '9x4gs3', name: '9×4 with GS3 third stage', why: { mass: 'not published; GS3\'s own mass is not known yet', GTO: 'not released yet: Blue Origin quotes geostationary orbit directly' }, h: 126, d: 8.7, mass: null, thrust: 25622, pay: { LEO: 70, GEO: 14, TLI: 20 }, stages: 3, dev: true, reuse: true, est: ['h', 'd'],
       note: 'GS3, announced November 2026, is a hydrogen stage with a BE-7 engine: 14 t straight to geostationary orbit, 20 t toward the Moon.',
       draw: { segs: [[66, 8.7, 'm'], [28, 8.7, 'h'], [6, 8.7, 'h'], [26, 8.7, 'f']], legs: true } }] },
 
@@ -510,7 +580,7 @@ const ROCKETS = [
     pay: { LEO: [9.797, 12.15, 14.067, 15.718][n], GTO: [4.75, 5.95, 6.89, 7.7][n] }, est: n ? ['mass'] : [], draw: 'atlas4' }))
     .concat([0, 1, 2, 3, 4, 5].map((n) => ({ id: '5' + n + '1', name: 'Atlas V 5' + n + '1', h: 59.7, d: 3.8, mass: +(343.5 + 49.3 * n).toFixed(1), thrust: 3827 + 1650 * n, b: n, fair: 5, stages: 2,
     pay: { LEO: [8.123, 10.986, 13.49, 15.575, 17.443, 18.814][n], GTO: [3.775, 5.25, 6.475, 7.475, 8.29, 8.9][n] }, est: n === 5 ? ['h'] : ['mass', 'h'], draw: 'atlas5' })))
-    .concat([{ id: 'n22', name: 'Atlas V N22 (Starliner)', h: 52.4, d: 3.8, mass: 433, thrust: 7127, b: 2, stages: 2, pay: { LEO: 13.25 }, est: ['mass'],
+    .concat([{ id: 'n22', why: { GTO: 'used only to launch Starliner to the space station', TLI: 'used only to launch Starliner to the space station' }, name: 'Atlas V N22 (Starliner)', h: 52.4, d: 3.8, mass: 433, thrust: 7127, b: 2, stages: 2, pay: { LEO: 13.25 }, est: ['mass'],
       note: 'No fairing: the crew capsule rides on top. 13.25 t to the space station\'s orbit.',
       draw: { segs: [[32.5, 3.8, 'k'], [3.1, 3.8, 'x', 3.05], [10.5, 3.05, 'h'], [2.0, 3.05, 'x', 4.56], [2.3, 4.56, 'c'], [2.0, 4.56, 'c', 2.4]], boosters: { n: 2, l: 20.1, d: 1.6, k: 's', nose: 'cone' } } }]) },
 
@@ -560,7 +630,7 @@ const ROCKETS = [
   cfg: [
     { id: '5b', name: 'Long March 5B (no upper stage)', h: 53.7, d: 5, mass: 837.5, thrust: 10620, b: 4, stages: 1.5, pay: { LEO: 25 }, draw: 'cz5b', note: 'Without an upper stage it can reach low orbit only.' },
     { id: '5', name: 'Long March 5', h: 57, d: 5, mass: 851.8, thrust: 10620, b: 4, stages: 2.5, pay: { GTO: 14, TLI: 9.4, MARS: 6 }, draw: 'cz5' },
-    { id: '5yz2', name: 'Long March 5 + YZ-2', h: 57, d: 5, mass: null, thrust: 10620, b: 4, stages: 3.5, pay: { GEO: 4.5 }, draw: 'cz5y', note: 'The YZ-2 stage rides under the fairing and places satellites straight into their final high orbit.' }] },
+    { id: '5yz2', why: { LEO: 'this version flies straight to geostationary orbit', GTO: 'this version flies straight to geostationary orbit', TLI: 'this version flies straight to geostationary orbit' }, name: 'Long March 5 + YZ-2', h: 57, d: 5, mass: null, thrust: 10620, b: 4, stages: 3.5, pay: { GEO: 4.5 }, draw: 'cz5y', note: 'The YZ-2 stage rides under the fairing and places satellites straight into their final high orbit.' }] },
 
 { id: 'cz3', name: 'Long March 3', maker: 'CASC', country: 'China', st: 'active', stx: '3B flying; 3A retired', first: 1994, flights: 'More than 150 launches across 3A, 3B and 3C', reuse: 'Expendable', cls: 'Medium',
   blurb: 'One core, three sizes: the same storable-propellant core and hydrogen third stage fly with no boosters (3A), two (3C) or four (3B). The 3B is China\'s most-used rocket for high orbits.',
@@ -724,7 +794,7 @@ const LESSONS = [
   { title: 'Reuse costs payload', view: 'configure', set: { fam: 'falcon9', cfg: 'asds' },
     text: 'A <b>Falcon 9</b> booster that flies back to the pad saves fuel for the trip home: 13 t to low orbit. Landing on a ship downrange: about 18.5 t. Thrown away: 22.8 t. Reuse pays off because the booster is the expensive part.' },
   { title: 'Four ways to burn', view: 'lineup', set: { sort: 'first', show: 'all', pick: 'h3' },
-    text: 'The colours show what each stage burns. Old rockets lean on <b>kerosene</b> (orange) and <b>storable</b> liquids (red); hydrogen (blue) wins on efficiency for upper stages; <b>methane</b> (green) is the choice for new reusable rockets; <b>solids</b> (violet) give cheap, brute liftoff thrust.' }
+    text: 'The colours show what each stage burns. Old rockets lean on <b>kerosene</b> (orange) and <b>storable</b> liquids (plum); hydrogen (blue) wins on efficiency for upper stages; <b>methane</b> (green) is the choice for new reusable rockets; <b>solids</b> (gold) give cheap, brute liftoff thrust.' }
 ];
 
 /* Physics lab presets. Masses in kg, thrust in kN, Isp in seconds. Stage data mostly from published figures (see sources). */
@@ -964,7 +1034,17 @@ const F = {
   pct(x) { return (x * 100).toFixed(x < 0.1 ? 1 : 0) + '%'; },
   twr(x) { return x == null ? '–' : x.toFixed(2) + '×'; }
 };
-const twrOf = (c) => (c.mass && c.thrust ? c.thrust / (c.mass * G0) : null);
+const twrOf = (c) => (c.mass && c.thrust && !c.noTwr ? c.thrust / (c.mass * G0) : null);
+// why a figure is missing: a reason from the data if there is one, else an honest generic one
+function why(c, f) {
+  if (c.why && c.why[f]) return c.why[f];
+  if (f === 'share') return c.pay.LEO == null ? why(c, 'LEO') : why(c, 'twr');
+  if (f === 'twr') return c.mass == null ? 'needs the liftoff mass' : c.thrust == null ? 'needs the liftoff thrust' : 'not worked out';
+  if (c.gone) return 'dropped before it flew';
+  if (c.dev) return 'not released yet';
+  if (f === 'mass' || f === 'thrust' || f === 'h') return 'not published';
+  return 'no figure published for this version';
+}
 const est = (c, f) => (c.est.includes(f) ? '≈ ' : '');
 const statusLabel = { active: 'Flying', paused: 'Paused', retiring: 'Retiring', retired: 'Retired', dev: 'In development' };
 const pill = (r) => `<span class="pill st-${r.st}">${statusLabel[r.st]}</span>`;
@@ -997,7 +1077,6 @@ function rocketSVG(c, x, y0, k, o = {}) {
     const p = shapePath(z, l, d1, d2, nose, cx);
     const stroke = kind === 'f' || kind === 'c' ? 'var(--fair-edge)' : 'none';
     out.push(`<path d="${p}" fill="${KCOL[kind]}"${op} stroke="${dev ? edge : stroke}" stroke-width="${dev ? 1.2 : sw}"${dash}/>`);
-    if (kind !== 't') out.push(`<path d="${p}" fill="url(#shade)"/>`);
   };
   const bells = (cx, z, dd) => {
     const h = Math.min(2.6, Math.max(0.5, dd * 0.55)) * k, w1 = dd * 0.32 * k, w2 = dd * 0.44 * k, yb = Y(z);
@@ -1009,7 +1088,7 @@ function rocketSVG(c, x, y0, k, o = {}) {
     const noseL = b.nose === 'ogive' ? Math.min(5, dd * 1.3) : b.nose === 'cone' ? Math.min(4, dd * 1.25) : 0;
     if (b.nose === 'taper') {
       const p = `M${cx - dd / 2 * k},${Y(z)} L${cx - dd * 0.18 * k},${Y(z + l)} L${cx + dd * 0.18 * k},${Y(z + l)} L${cx + dd / 2 * k},${Y(z)} Z`;
-      out.push(`<path d="${p}" fill="${KCOL[b.k]}"${op}${ring ? ' opacity="0.78"' : ''}/><path d="${p}" fill="url(#shade)"/>`);
+      out.push(`<path d="${p}" fill="${KCOL[b.k]}"${op}${ring ? ' opacity="0.78"' : ''}/>`);
     } else {
       seg(z, l - noseL, dd, dd, b.k, false, cx);
       if (noseL) seg(z + l - noseL, noseL, dd, b.nose === 'ogive' ? 0.3 : 0.15, b.k === 'h' || b.k === 'k' || b.k === 'm' ? b.k : 's', b.nose === 'ogive', cx);
@@ -1056,7 +1135,7 @@ function rocketSVG(c, x, y0, k, o = {}) {
     const ob = d.orbiter, xl = x + (core0 / 2 + 0.3) * k, w = 5.3 * k, zb = ob.z, zt = ob.z + ob.l;
     const p = `M${xl},${Y(zb)} L${xl},${Y(zt - 3)} Q${xl},${Y(zt)} ${xl + w * 0.55},${Y(zt)} Q${xl + w},${Y(zt - 0.5)} ${xl + w},${Y(zt - 4)} L${xl + w},${Y(zb)} Z`;
     out.push(`<path d="M${xl + w},${Y(zb + 1.5)} L${xl + w + 7 * k},${Y(zb + 0.2)} L${xl + w + 7 * k},${Y(zb + 3.5)} L${xl + w},${Y(zb + 12)} Z" fill="var(--fair)" stroke="var(--fair-edge)" stroke-width="${sw}"/>`);
-    out.push(`<path d="${p}" fill="var(--fair)" stroke="var(--fair-edge)" stroke-width="${sw}"/><path d="${p}" fill="url(#shade)"/>`);
+    out.push(`<path d="${p}" fill="var(--fair)" stroke="var(--fair-edge)" stroke-width="${sw}"/>`);
     out.push(`<rect x="${xl}" y="${Y(zt - 1)}" width="${w * 0.22}" height="${(ob.l - 2) * k}" fill="var(--ink)" opacity="0.75"/>`);
     for (const f of [0.25, 0.5, 0.75]) out.push(`<path d="M${xl + w * f - 0.7 * k},${Y(zb)} L${xl + w * f - 1.1 * k},${Y(zb - 2.2)} L${xl + w * f + 1.1 * k},${Y(zb - 2.2)} L${xl + w * f + 0.7 * k},${Y(zb)} Z" fill="var(--ink)" opacity="0.85"/>`);
   }
@@ -1098,8 +1177,7 @@ function shown() {
 }
 function renderLineup() {
   const list = shown();
-  $('#lu-count').textContent = list.length + (list.length === 1 ? ' rocket' : ' rockets');
-  for (const b of $$('#lu-show button')) b.setAttribute('aria-pressed', b.dataset.v === S.show);
+  for (const b of $$('#lu-show button')) { b.setAttribute('aria-pressed', b.dataset.v === S.show); const n = ROCKETS.filter((r) => b.dataset.v === 'all' || (b.dataset.v === 'active' ? ['active', 'paused', 'retiring'].includes(r.st) : r.st === b.dataset.v)).length; const ct = b.querySelector('.ct'); if (ct) ct.textContent = n; }
   $('#lu-sort').value = S.sort;
   const box = $('#lu-scroll'), axis = $('#lu-axis');
   const H = box.clientHeight || 460, top = 26, bottom = 64, plotH = H - top - bottom;
@@ -1112,28 +1190,28 @@ function renderLineup() {
   const grid = [];
   for (let m = 0; m <= maxH; m += 25) grid.push(`<line x1="0" x2="${W}" y1="${y0 - m * k}" y2="${y0 - m * k}" stroke="var(--line)" stroke-width="1" ${m ? 'stroke-dasharray="2 5"' : ''}/>`);
   const lib = 93;
-  grid.push(`<line x1="0" x2="${W}" y1="${y0 - lib * k}" y2="${y0 - lib * k}" stroke="var(--target)" stroke-width="1.2" stroke-dasharray="7 5" opacity="0.8"/>`);
+  grid.push(`<line x1="0" x2="${W}" y1="${y0 - lib * k}" y2="${y0 - lib * k}" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="6 5"/>`);
   const labels = items.map((it, i) => {
     const row = i % 2, ly = y0 + 22 + row * 22, sel = it.r.id === S.pick;
     return `<line x1="${it.x}" x2="${it.x}" y1="${y0 + 4}" y2="${ly - 13}" stroke="var(--line)"/>` +
       `<text x="${it.x}" y="${ly}" text-anchor="middle" font-size="13" font-weight="${sel ? 800 : 600}" fill="${sel ? 'var(--ink)' : 'var(--ink2)'}">${esc(it.r.name)}</text>`;
   }).join('');
   const rockets = items.map((it) => `<g class="rk" data-id="${it.r.id}" tabindex="0" role="button" aria-label="${esc(it.r.name)}, ${esc(F.len(it.c.h))} tall">` +
-    `<rect class="hit" x="${it.x - it.slot / 2}" y="${top - 10}" width="${it.slot}" height="${plotH + 60}" fill="transparent" rx="8" ${it.r.id === S.pick ? 'stroke="var(--burn)" stroke-width="2" stroke-dasharray="3 4"' : ''}/>` +
+    `<rect class="hit" x="${it.x - it.slot / 2}" y="${top - 10}" width="${it.slot}" height="${plotH + 60}" fill="transparent" rx="4" ${it.r.id === S.pick ? 'stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4"' : ''}/>` +
     rocketSVG(it.c, it.x, y0, k, { mark: it.r.id === S.pick }) + '</g>').join('');
   box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Rockets drawn to scale">${grid.join('')}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink3)" stroke-width="1.5"/>${rockets}${labels}</svg>`;
   // the fixed ruler on the left
   let ax = '';
   for (let m = 0; m <= maxH; m += 25) ax += `<text x="38" y="${y0 - m * k + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${us() ? comma(m * 3.28084) : m}</text>`;
-  ax += `<text x="38" y="${top - 8}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink2)">${us() ? 'ft' : 'm'}</text>`;
+  ax += `<text x="38" y="${top - 8}" text-anchor="end" font-size="12" font-weight="500" fill="var(--ink2)">${us() ? 'ft' : 'm'}</text>`;
   axis.innerHTML = `<svg width="44" height="${H}" aria-hidden="true">${ax}</svg>`;
-  $('#lu-lib').textContent = `Dashed green line: the Statue of Liberty, ${us() ? '305 ft' : '93 m'} from ground to torch.`;
+  $('#lu-lib').textContent = `Dashed line: the Statue of Liberty, ${us() ? '305 ft' : '93 m'}.`;
   $('#lu-hint').hidden = W <= box.clientWidth + 4;
   for (const g of $$('.rk', box)) {
     const r = FAM[g.dataset.id], c = cur(r);
     g.addEventListener('click', () => { S.pick = r.id; renderLineup(); });
     g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.pick = r.id; renderLineup(); $(`.rk[data-id="${r.id}"]`)?.focus(); } });
-    g.addEventListener('mousemove', (e) => showTip(`<b>${esc(r.name)}</b>${esc(r.cfg.length > 1 ? c.name : r.maker)}<br>${esc(F.len(c.h))} tall · ${esc(F.thrust(c.thrust))}<br>${c.pay.LEO ? 'Low orbit: ' + esc(F.pay(c.pay.LEO)) : c.pay.GTO ? 'Transfer orbit: ' + esc(F.pay(c.pay.GTO)) : ''}`, e));
+    g.addEventListener('mousemove', (e) => showTip(`<b>${esc(r.name)}</b>${esc(r.cfg.length > 1 ? c.name : r.maker)}<br>${esc(F.len(c.h))} tall<br>${esc(F.thrust(c.thrust))} at liftoff<br>${c.pay.LEO ? 'Low orbit: ' + esc(F.pay(c.pay.LEO)) : c.pay.GTO ? 'Transfer orbit: ' + esc(F.pay(c.pay.GTO)) : ''}`, e));
     g.addEventListener('mouseleave', hideTip);
   }
   renderDetail();
@@ -1144,89 +1222,118 @@ const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st',
 function fact(label, val, txt, key, small) {
   const vals = ALLC().map(key).filter((v) => v != null), max = Math.max(...vals);
   const pct = val != null && max ? Math.max(2, (val / max) * 100) : 0;
-  const rk = val != null ? `${ordinal(rankOf(val, key))} of ${vals.length}` : small || '';
-  return `<div class="fact"><span>${label}</span><b>${txt}</b><div class="meter"><i style="width:${pct}%"></i></div><small>${esc(rk)}</small></div>`;
+  if (val == null) return `<div class="fact"><span>${label}</span><b class="na">${esc(small || 'not published')}</b></div>`;
+  return `<div class="fact"><span>${label}</span><b>${txt}</b><div class="meter"><i style="width:${pct}%"></i></div><small>${esc(ordinal(rankOf(val, key)))} of ${vals.length}</small></div>`;
 }
 function renderDetail() {
   const r = FAM[S.pick], c = cur(r), el = $('#lu-detail');
-  const t = twrOf(c);
-  const cfgChips = r.cfg.length > 1 ? `<div class="label" style="margin-top:14px">Versions</div><div class="chips">${r.cfg.map((x) => `<button class="chip" data-cfg="${x.id}" aria-pressed="${x === c}">${esc(x.name)}</button>`).join('')}</div>` : '';
+  const t = twrOf(c), inCmp = S.cmp.some((e) => parsePick(e).c === c);
+  const cfgChips = r.cfg.length > 1 ? `<div class="group"><div class="label">Versions</div><div class="chips">${r.cfg.map((x) => `<button class="chip" data-cfg="${x.id}" aria-pressed="${x === c}">${esc(x.name.startsWith(r.name + ' ') ? x.name.slice(r.name.length + 1) : x.name)}</button>`).join('')}</div>${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div>` : '';
   el.innerHTML = `<div class="panel detail">
       <h2>${esc(r.name)}</h2>
-      <div class="meta">${pill(r)}<span>${esc(r.maker)} · ${esc(r.country)}</span><span>${esc(r.stx)}</span></div>
+      <div class="meta"><span class="st-${r.st}">${esc(r.stx)}</span><span>${esc(r.maker)}, ${esc(r.country)}</span></div>
       <p class="blurb">${esc(r.blurb)}</p>
       <ul class="stages">${r.stages.map((s) => `<li>${propChip(s[2])}<span><b>${esc(s[0])}</b>: ${esc(s[1])}${PROP[s[2]] ? ', ' + PROP[s[2]].name.toLowerCase() : ''}</span></li>`).join('')}</ul>
       ${cfgChips}
-      <div class="row-acts"><button id="d-cmp">${S.cmp.some((e) => e.split(':')[0] === r.id) ? 'In the comparison' : 'Add to Compare'}</button>${r.cfg.length > 1 ? '<button id="d-cfg">Open in Configure</button>' : ''}<button id="d-orb" class="quiet">Payload by orbit</button></div>
+      <div class="row-acts"><button id="d-cmp">${inCmp ? 'In the comparison' : 'Add to Compare'}</button>${r.cfg.length > 1 ? '<button id="d-cfg">Open in Configure</button>' : ''}<button id="d-orb" class="quiet">Payload by orbit</button></div>
     </div>
     <div class="panel">
       <div class="facts">
         ${fact('Height', c.h, est(c, 'h') + F.len(c.h), (x) => x.h)}
-        ${fact('Liftoff mass', c.mass, est(c, 'mass') + F.mass(c.mass), (x) => x.mass, 'not published')}
-        ${fact('Liftoff thrust', c.thrust, est(c, 'thrust') + F.thrust(c.thrust), (x) => x.thrust, 'not published')}
-        ${fact('Thrust ÷ weight', t, F.twr(t), twrOf, 'needs the mass')}
-        ${fact('To low orbit', c.pay.LEO ?? null, F.pay(c.pay.LEO), (x) => x.pay.LEO ?? null, 'no figure published')}
-        ${fact('To transfer orbit', c.pay.GTO ?? null, F.pay(c.pay.GTO), (x) => x.pay.GTO ?? null, 'no figure published')}
-        ${fact('Toward the Moon', c.pay.TLI ?? null, F.pay(c.pay.TLI), (x) => x.pay.TLI ?? null, 'no figure published')}
-        <div class="fact"><span>Flights</span><b style="font-size:16px;white-space:normal">${esc(r.flights)}</b><small>${esc(r.reuse)}</small></div>
+        ${fact('Liftoff mass', c.mass, c.mass == null ? '–' : est(c, 'mass') + F.mass(c.mass), (x) => x.mass, why(c, 'mass'))}
+        ${fact('Liftoff thrust', c.thrust, c.thrust == null ? '–' : est(c, 'thrust') + F.thrust(c.thrust), (x) => x.thrust, why(c, 'thrust'))}
+        ${fact('Thrust ÷ weight', t, F.twr(t), twrOf, why(c, 'twr'))}
+        ${fact('To low orbit', c.pay.LEO ?? null, F.pay(c.pay.LEO), (x) => x.pay.LEO ?? null, why(c, 'LEO'))}
+        ${fact('To transfer orbit', c.pay.GTO ?? null, F.pay(c.pay.GTO), (x) => x.pay.GTO ?? null, why(c, 'GTO'))}
+        ${fact('Toward the Moon', c.pay.TLI ?? null, F.pay(c.pay.TLI), (x) => x.pay.TLI ?? null, why(c, 'TLI'))}
+        <div class="fact wide"><span>Flights</span><b>${esc(r.flights)}</b></div>
+        <div class="fact wide"><span>Reuse</span><b>${esc(r.reuse)}</b></div>
       </div>
-      <p class="note" style="margin-top:12px">${r.cfg.length > 1 ? 'Shown: <b>' + esc(c.name) + '</b>. ' : ''}${esc(c.note || '')} ${c.est.length ? '≈ marks a figure worked out from published parts rather than published itself.' : ''}</p>
+      ${(r.cfg.length === 1 && c.note) || c.est.length ? `<p class="note">${r.cfg.length === 1 ? esc(c.note || '') : ''} ${c.est.length ? '≈ worked out from published parts, not published itself.' : ''}</p>` : ''}
     </div>`;
   for (const b of $$('[data-cfg]', el)) b.addEventListener('click', () => { S.sel[r.id] = b.dataset.cfg; renderLineup(); });
-  $('#d-cmp', el).addEventListener('click', () => { if (!S.cmp.some((e) => e.split(':')[0] === r.id)) { S.cmp = [...S.cmp.slice(-3), r.id + ':' + c.id]; } go('compare'); });
+  $('#d-cmp', el).addEventListener('click', () => { if (!inCmp) { S.cmp = [...S.cmp.map((e) => pin(parsePick(e))).slice(-3), r.id + ':' + c.id]; } go('compare'); });
   $('#d-cfg', el)?.addEventListener('click', () => { S.fam = r.id; S.cfg = c.id; go('configure'); });
-  $('#d-orb', el).addEventListener('click', () => { S.hi = r.id; S.orbit = c.pay.LEO ? 'LEO' : Object.keys(c.pay)[0]; go('orbits'); });
+  $('#d-orb', el).addEventListener('click', () => { S.hi = r.id; S.orbit = c.pay.LEO ? 'LEO' : Object.keys(c.pay)[0] || 'LEO'; go('orbits'); });
 }
 
 /* ---------- Compare ---------- */
 const parsePick = (e) => { const [f, id] = e.split(':'); const r = FAM[f]; return { r, c: id ? cfgOf(r, id) : cur(r) }; };
+const pin = (p) => p.r.id + ':' + p.c.id; // a pick with its version fixed, so it no longer follows the Lineup's choice
+const vname = (p) => (p.c.name.startsWith(p.r.name + ' ') ? p.c.name.slice(p.r.name.length + 1) : p.c.name); // the version without the family name
 function renderCompare() {
   const picks = S.cmp.map(parsePick);
   const pk = $('#cmp-picks');
-  pk.innerHTML = picks.map((p, i) => `<div class="pick"><b>${esc(p.r.name)}</b>${p.r.cfg.length > 1 ? `<select data-i="${i}" aria-label="Version of ${esc(p.r.name)}">${p.r.cfg.map((c) => `<option value="${c.id}" ${c === p.c ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}<button class="icon" data-rm="${i}" aria-label="Remove ${esc(p.r.name)}" ${picks.length <= 2 ? 'disabled' : ''}>✕</button></div>`).join('') +
-    (picks.length < 4 ? `<select id="cmp-add" aria-label="Add a rocket"><option value="">Add a rocket…</option>${ROCKETS.filter((r) => !picks.some((p) => p.r === r)).map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>` : '<span class="note">Four at most: remove one to add another.</span>');
-  for (const s of $$('select[data-i]', pk)) s.addEventListener('change', () => { S.cmp[+s.dataset.i] = picks[+s.dataset.i].r.id + ':' + s.value; renderCompare(); });
+  // the add list offers new rockets and, for a rocket already here, each of its versions not yet shown
+  const used = new Set(picks.map((p) => p.c));
+  const more = ROCKETS.filter((r) => picks.some((p) => p.r === r) && r.cfg.some((c) => !used.has(c)));
+  const others = ROCKETS.filter((r) => !picks.some((p) => p.r === r)).map((r) => `<option value="${r.id}:${cur(r).id}">${esc(r.name)}</option>`).join('');
+  const addOpts = more.length
+    ? more.map((r) => `<optgroup label="More ${esc(r.name)} versions">${r.cfg.filter((c) => !used.has(c)).map((c) => `<option value="${r.id}:${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('') + `<optgroup label="Other rockets">${others}</optgroup>`
+    : others;
+  pk.innerHTML = picks.map((p, i) => `<div class="pick"><b>${esc(p.r.name)}</b>${p.r.cfg.length > 1 ? `<select data-i="${i}" aria-label="Version of ${esc(p.r.name)}">${p.r.cfg.map((c) => `<option value="${c.id}" ${c === p.c ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}<button class="icon" data-rm="${i}" aria-label="Remove ${esc(p.r.name)}${p.r.cfg.length > 1 ? ' ' + esc(vname(p)) : ''}" ${picks.length <= 2 ? 'disabled' : ''}>✕</button></div>`).join('') +
+    (picks.length < 4 ? `<select id="cmp-add" aria-label="Add a rocket"><option value="">${more.length ? 'Add a rocket or version…' : 'Add a rocket…'}</option>${addOpts}</select>` : '<span class="note">Four at most.</span>');
+  for (const s of $$('select[data-i]', pk)) s.addEventListener('change', () => { S.cmp = picks.map(pin); S.cmp[+s.dataset.i] = picks[+s.dataset.i].r.id + ':' + s.value; renderCompare(); });
   for (const b of $$('[data-rm]', pk)) b.addEventListener('click', () => { S.cmp.splice(+b.dataset.rm, 1); renderCompare(); });
-  $('#cmp-add', pk)?.addEventListener('change', (e) => { if (e.target.value) { S.cmp.push(e.target.value); renderCompare(); } });
+  $('#cmp-add', pk)?.addEventListener('change', (e) => { if (e.target.value) { S.cmp = [...picks.map(pin), e.target.value]; renderCompare(); } });
   drawCompare(picks);
   // the table
   const n = picks.length;
   const rows = [
-    ['Height', (p) => p.c.h, (p) => est(p.c, 'h') + F.len(p.c.h)],
-    ['Liftoff mass', (p) => p.c.mass, (p) => est(p.c, 'mass') + F.mass(p.c.mass)],
-    ['Liftoff thrust', (p) => p.c.thrust, (p) => est(p.c, 'thrust') + F.thrust(p.c.thrust)],
-    ['Thrust ÷ weight at liftoff', (p) => twrOf(p.c), (p) => F.twr(twrOf(p.c)), 'Above 1 or it cannot leave the pad'],
-    ['To low orbit', (p) => p.c.pay.LEO ?? null, (p) => F.pay(p.c.pay.LEO)],
-    ['To transfer orbit', (p) => p.c.pay.GTO ?? null, (p) => F.pay(p.c.pay.GTO)],
-    ['Toward the Moon', (p) => p.c.pay.TLI ?? null, (p) => F.pay(p.c.pay.TLI)],
-    ['Share of liftoff mass reaching low orbit', (p) => (p.c.pay.LEO && p.c.mass ? p.c.pay.LEO / p.c.mass : null), (p) => (p.c.pay.LEO && p.c.mass ? F.pct(p.c.pay.LEO / p.c.mass) : '–'), 'The rest is propellant and structure']
+    ['Height', (p) => p.c.h, (p) => est(p.c, 'h') + F.len(p.c.h), '', 'h'],
+    ['Liftoff mass', (p) => p.c.mass, (p) => est(p.c, 'mass') + F.mass(p.c.mass), '', 'mass'],
+    ['Liftoff thrust', (p) => p.c.thrust, (p) => est(p.c, 'thrust') + F.thrust(p.c.thrust), '', 'thrust'],
+    ['Thrust ÷ weight at liftoff', (p) => twrOf(p.c), (p) => F.twr(twrOf(p.c)), 'Above 1 or it cannot leave the pad', 'twr'],
+    ['To low orbit', (p) => p.c.pay.LEO ?? null, (p) => F.pay(p.c.pay.LEO), '', 'LEO'],
+    ['To transfer orbit', (p) => p.c.pay.GTO ?? null, (p) => F.pay(p.c.pay.GTO), '', 'GTO'],
+    ['Toward the Moon', (p) => p.c.pay.TLI ?? null, (p) => F.pay(p.c.pay.TLI), '', 'TLI'],
+    ['Share of liftoff mass reaching low orbit', (p) => (p.c.pay.LEO && p.c.mass ? p.c.pay.LEO / p.c.mass : null), (p) => (est(p.c, 'mass') ? '≈ ' : '') + F.pct(p.c.pay.LEO / p.c.mass), 'The rest is propellant and structure', 'share']
   ];
-  const head = `<div class="crow" style="--n:${n}"><span></span>${picks.map((p) => `<span class="chead">${esc(p.r.name)}<small class="note" style="display:block;font-weight:600">${esc(p.r.cfg.length > 1 ? p.c.name : statusLabel[p.r.st])}</small></span>`).join('')}</div>`;
-  const body = rows.map(([label, val, txt, hint]) => {
+  const head = `<div class="crow" style="--n:${n}"><span></span>${picks.map((p) => `<span class="chead">${esc(p.r.name)}<small class="note" style="display:block;font-weight:500">${esc(p.r.cfg.length > 1 ? vname(p) : statusLabel[p.r.st])}</small></span>`).join('')}</div>`;
+  const body = rows.map(([label, val, txt, hint, f]) => {
     const vals = picks.map(val), max = Math.max(...vals.filter((v) => v != null));
-    return `<div class="crow" style="--n:${n}"><span>${label}${hint ? `<small class="note" style="display:block;font-weight:500">${hint}</small>` : ''}</span>${picks.map((p, i) => { const v = vals[i]; return `<div class="cell ${v != null && v === max ? 'top' : ''}"><b>${esc(txt(p))}</b><div class="meter"><i style="width:${v != null && max > 0 ? Math.max(2, v / max * 100) : 0}%"></i></div></div>`; }).join('')}</div>`;
+    return `<div class="crow" style="--n:${n}"><span>${label}${hint ? `<small class="note" style="display:block;font-weight:500">${hint}</small>` : ''}</span>${picks.map((p, i) => { const v = vals[i]; return `<div class="cell ${v != null && v === max ? 'top' : ''}">${v == null ? `<b class="na">${esc(why(p.c, f))}</b>` : `<b>${esc(txt(p))}</b>`}<div class="meter"><i style="width:${v != null && max > 0 ? Math.max(2, v / max * 100) : 0}%"></i></div></div>`; }).join('')}</div>`;
   }).join('');
   const kinds = `<div class="crow" style="--n:${n}"><span>What it burns</span>${picks.map((p) => `<div class="cell legend" style="flex-direction:column;align-items:flex-start;gap:2px">${[...new Set(p.r.stages.map((s) => s[2]).filter((k) => PROP[k]))].map((k) => `<span>${propChip(k)}${PROP[k].name}</span>`).join('')}</div>`).join('')}</div>`;
   const misc = `<div class="crow" style="--n:${n}"><span>Stages</span>${picks.map((p) => `<div class="cell"><b>${p.c.stages}</b><small>${p.c.b ? p.c.b + ' strap-on boosters' : p.c.cores ? p.c.cores + ' cores side by side' : p.c.draw.boosters ? (p.c.draw.boosters.d >= p.c.draw.segs[0][1] * 0.9 ? p.c.draw.boosters.n + ' side cores' : p.c.draw.boosters.n + ' strap-ons') : 'no boosters'}</small></div>`).join('')}</div>` +
     `<div class="crow" style="--n:${n}"><span>Reuse</span>${picks.map((p) => `<div class="cell"><small style="font-size:14px;color:var(--ink)">${esc(p.r.reuse)}</small></div>`).join('')}</div>` +
-    `<div class="crow" style="--n:${n}"><span>Flying</span>${picks.map((p) => `<div class="cell">${pill(p.r)}<small>since ${p.r.first}. ${esc(p.r.flights)}</small></div>`).join('')}</div>`;
+    `<div class="crow" style="--n:${n}"><span>Status</span>${picks.map((p) => `<div class="cell">${pill(p.r)}<small>${esc(p.r.flights)}</small></div>`).join('')}</div>`;
   $('#cmp-table').innerHTML = head + body + kinds + misc;
   $('#cmp-insights').innerHTML = insights(picks).map((s) => `<li>${s}</li>`).join('');
 }
 function drawCompare(picks) {
   const box = $('#cmp-fig'), W = box.clientWidth || 600, H = box.clientHeight || 360;
-  const top = 18, bottom = 50, plotH = H - top - bottom;
+  const twin = (p) => picks.filter((q) => q.r === p.r).length > 1; // two versions of one rocket: label each with its version
+  const top = 18, bottom = picks.some(twin) ? 66 : 50, plotH = H - top - bottom;
   const maxH = Math.max(...picks.map((p) => p.c.h)) * 1.04, totalW = picks.reduce((a, p) => a + widthOf(p.c.draw), 0);
   const k = Math.min(plotH / maxH, (W * 0.8) / (totalW + picks.length * 4)), y0 = top + plotH;
   const colW = W / picks.length;
   let s = '';
   for (let m = 0; m <= maxH; m += 25) s += `<line x1="0" x2="${W}" y1="${y0 - m * k}" y2="${y0 - m * k}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/><text x="4" y="${y0 - m * k - 4}" font-size="12" fill="var(--ink3)">${us() ? comma(m * 3.28084) + ' ft' : m + ' m'}</text>`;
   const fs = colW < 110 ? 12 : 14;
-  picks.forEach((p, i) => { const x = colW * (i + 0.5); s += rocketSVG(p.c, x, y0, k) + `<text x="${x}" y="${y0 + 22}" text-anchor="middle" font-size="${fs}" font-weight="750" fill="var(--ink)">${esc(p.r.name)}</text><text x="${x}" y="${y0 + 40}" text-anchor="middle" font-size="12.5" fill="var(--ink2)">${esc(F.len(p.c.h))}</text>`; });
+  const clip = (t) => { const n = Math.max(6, Math.floor((colW - 8) / 7)); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  picks.forEach((p, i) => {
+    const x = colW * (i + 0.5), v = twin(p);
+    s += rocketSVG(p.c, x, y0, k) + `<text x="${x}" y="${y0 + 22}" text-anchor="middle" font-size="${fs}" font-weight="500" fill="var(--ink)">${esc(p.r.name)}</text>` +
+      (v ? `<text x="${x}" y="${y0 + 40}" text-anchor="middle" font-size="12.5" font-weight="500" fill="var(--ink2)">${esc(clip(vname(p)))}</text>` : '') +
+      `<text x="${x}" y="${y0 + (v ? 57 : 40)}" text-anchor="middle" font-size="12.5" fill="var(--ink2)">${esc(F.len(p.c.h))}</text>`;
+  });
   box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="The rockets side by side, to scale"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink3)" stroke-width="1.5"/>${s}</svg>`;
 }
 function insights(picks) {
-  const out = [], name = (p) => `<b>${esc(p.r.name)}</b>`;
+  const twin = (r) => picks.filter((q) => q.r === r).length > 1;
+  const name = (p) => (!twin(p.r) ? `<b>${esc(p.r.name)}</b>` : p.c.name.startsWith(p.r.name + ' ') ? `<b>${esc(p.c.name)}</b>` : `<b>${esc(p.r.name)}</b> (${esc(p.c.name)})`);
+  const out = [], ver = [];
+  // versions of one rocket side by side: what the bigger version buys
+  const FAR = { GEO: 'straight to geostationary orbit', TLI: 'toward the Moon', MARS: 'toward Mars' };
+  for (const r of ROCKETS.filter(twin)) {
+    const vs = picks.filter((p) => p.r === r);
+    const lo = vs.filter((p) => p.c.pay.LEO != null).sort((a, b) => a.c.pay.LEO - b.c.pay.LEO || b.c.stages - a.c.stages);
+    if (lo.length > 1 && lo[lo.length - 1].c.pay.LEO > lo[0].c.pay.LEO) { const a = lo[0], b = lo[lo.length - 1]; ver.push(`${name(b)} carries ${F.pay(b.c.pay.LEO - a.c.pay.LEO)} more to low orbit than ${name(a)}: ${F.pay(b.c.pay.LEO)} against ${F.pay(a.c.pay.LEO)}.`); }
+    const st = vs.slice().sort((a, b) => a.c.stages - b.c.stages), a = st[0], b = st[st.length - 1];
+    const far = b.c.stages > a.c.stages ? Object.keys(FAR).filter((k) => b.c.pay[k] != null && !(a.c.pay[k] >= b.c.pay[k])) : [];
+    if (far.length) ver.push(`With its extra stage, ${name(b)} reaches further: ${far.map((k) => `${F.pay(b.c.pay[k])} ${FAR[k]}` + (a.c.pay[k] != null ? ` (${name(a)}: ${F.pay(a.c.pay[k])})` : '')).join(', ')}.`);
+  }
   const th = picks.filter((p) => p.c.thrust).sort((a, b) => b.c.thrust - a.c.thrust);
   if (th.length > 1) out.push(`${name(th[0])} makes ${(th[0].c.thrust / th[th.length - 1].c.thrust).toFixed(1)} times the liftoff thrust of ${name(th[th.length - 1])}.`);
   const eff = picks.filter((p) => p.c.pay.LEO && p.c.mass).map((p) => ({ p, e: p.c.pay.LEO / p.c.mass })).sort((a, b) => b.e - a.e);
@@ -1236,8 +1343,8 @@ function insights(picks) {
   const n1 = picks.find((p) => p.r.id === 'n1'), sv = picks.find((p) => p.r.id === 'saturn5');
   if (n1 && sv) out.push(`${name(n1)} out-thrust ${name(sv)} by a third, yet all four of its launches failed: the 30 first-stage engines had to work in step.`);
   const moon = picks.filter((p) => p.c.pay.TLI);
-  if (moon.length && moon.length < picks.length) out.push(`Published Moon figures: ${moon.map((p) => `${name(p)} ${F.pay(p.c.pay.TLI)}`).join(', ')}.`);
-  return out.slice(0, 4);
+  if (moon.length && moon.length < picks.length && !ver.length) out.push(`Published Moon figures: ${moon.map((p) => `${name(p)} ${F.pay(p.c.pay.TLI)}`).join(', ')}.`);
+  return [...out.slice(0, 3), ...ver, ...out.slice(3)].slice(0, ver.length ? 5 : 4);
 }
 
 /* ---------- Orbits ---------- */
@@ -1248,21 +1355,40 @@ function renderOrbits() {
   for (const b of $$('#orb-key button')) b.addEventListener('click', () => { S.orbit = b.dataset.o; renderOrbits(); });
   drawOrbits();
   $('#orb-info').innerHTML = `<h2 style="font-size:26px;letter-spacing:-.02em;line-height:1.1">${esc(o.name)}</h2>
-    <div class="facts" style="margin-top:12px">
-      <div class="fact"><span>Height</span><b style="font-size:16px;white-space:normal">${esc(o.alt)}</b></div>
-      <div class="fact"><span>Speed</span><b style="font-size:16px;white-space:normal">${esc(o.speed)}</b></div>
-      <div class="fact"><span>Once round</span><b style="font-size:16px;white-space:normal">${esc(o.period)}</b></div>
-      <div class="fact"><span>Delta-v from the ground</span><b>≈ ${o.dv} km/s</b><small>${o.past ? '+' + o.past + ' km/s beyond low orbit' : 'including losses on the way up'}</small></div>
+    <div class="facts text" style="margin-top:12px">
+      <div class="fact wide"><span>Height</span><b>${esc(o.alt)}</b></div>
+      <div class="fact wide"><span>Speed</span><b>${esc(o.speed)}</b></div>
+      <div class="fact wide"><span>Once round</span><b>${esc(o.period)}</b></div>
+      <div class="fact wide"><span>Delta-v from the ground</span><b>≈ ${o.dv} km/s${o.past ? ', ' + o.past + ' km/s past low orbit' : ', counting losses on the way up'}</b></div>
     </div>
-    <p style="margin-top:12px">${esc(o.what)}</p>`;
-  // who can take the most there
+    <p style="margin-top:14px">${esc(o.what)}</p>`;
+  // all rockets, or just the ones in the Compare tab with the versions chosen there
+  const cmp = !!S.orbCmp;
+  $('#orb-mode').innerHTML = [['all', 'All rockets'], ['cmp', 'My comparison']].map(([m, t]) => `<button data-m="${m}" aria-pressed="${(m === 'cmp') === cmp}">${t}</button>`).join('');
+  for (const b of $$('#orb-mode button')) b.addEventListener('click', () => { S.orbCmp = b.dataset.m === 'cmp'; renderOrbits(); });
+  $('#orb-who-note').textContent = cmp ? 'From your Compare tab, in the versions chosen there.' : 'Best published figure from any version. Tap one to trace it in the payload cliff.';
+  $('#orb-hi-wrap').hidden = cmp;
+  if (cmp) {
+    const picks = S.cmp.map(parsePick).map((p, i) => ({ ...p, col: `var(--s${i + 1})`, i }));
+    const twin = (p) => picks.filter((q) => q.r === p.r).length > 1;
+    const sub = (p) => (p.r.cfg.length > 1 ? (twin(p) ? vname(p) : p.c.name) : statusLabel[p.r.st]);
+    const v = (p) => p.c.pay[S.orbit] ?? null;
+    const has = picks.filter((p) => v(p) != null).sort((a, b) => v(b) - v(a)), not = picks.filter((p) => v(p) == null);
+    const max = has.length ? v(has[0]) : 1;
+    $('#orb-who-h').textContent = o.most;
+    $('#orb-all').hidden = true;
+    $('#orb-who').innerHTML = has.map((p) => `<div class="brow"><span><b style="text-align:left;font-weight:500">${esc(p.r.name)}</b><small>${esc(sub(p))}</small></span><span class="track"><i style="width:${Math.max(1, v(p) / max * 100)}%;background:${p.col}"></i></span><b>${esc(F.pay(v(p)))}</b></div>`).join('') +
+      not.map((p) => `<div class="brow"><span><b style="text-align:left;font-weight:500">${esc(p.r.name)}</b><small>${esc(sub(p))}</small></span><small style="font-size:13px">${esc(why(p.c, S.orbit))}</small><b style="color:var(--ink3)">–</b></div>`).join('');
+    drawCliff([], picks.map((p) => ({ r: p.r, c: p.c, col: p.col, name: twin(p) ? `${p.r.name} ${vname(p)}` : p.r.name })));
+    return;
+  }
   const rows = ROCKETS.map((r) => ({ r, c: bestFor(r, S.orbit) })).filter((x) => x.c).sort((a, b) => b.c.pay[S.orbit] - a.c.pay[S.orbit]);
   const max = rows.length ? rows[0].c.pay[S.orbit] : 1;
-  $('#orb-who-h').textContent = rows.length ? o.most + ': published figures' : 'No published figures';
+  $('#orb-who-h').textContent = rows.length ? o.most : 'No published figures';
   const nShow = S.orbAll ? rows.length : 8;
   $('#orb-all').hidden = rows.length <= 8;
   $('#orb-all').textContent = S.orbAll ? 'Show fewer' : `Show all ${rows.length}`;
-  $('#orb-who').innerHTML = rows.slice(0, nShow).map(({ r, c }) => `<div class="brow ${r.id === S.hi ? 'hot' : ''}" data-id="${r.id}" style="cursor:pointer"><span><b style="text-align:left;font-weight:700">${esc(r.name)}</b><small>${esc(r.cfg.length > 1 ? c.name : statusLabel[r.st])}</small></span><span class="track"><i style="width:${Math.max(1, c.pay[S.orbit] / max * 100)}%"></i></span><b>${esc(F.pay(c.pay[S.orbit]))}</b></div>`).join('') || '<p class="small">No rocket in the atlas publishes a figure for this orbit.</p>';
+  $('#orb-who').innerHTML = rows.slice(0, nShow).map(({ r, c }) => `<div class="brow ${r.id === S.hi ? 'hot' : ''}" data-id="${r.id}" style="cursor:pointer"><span><b style="text-align:left;font-weight:500">${esc(r.name)}</b><small>${esc(r.cfg.length > 1 && c.name !== r.name ? vname({ r, c }) : statusLabel[r.st])}</small></span><span class="track"><i style="width:${Math.max(1, c.pay[S.orbit] / max * 100)}%"></i></span><b>${esc(F.pay(c.pay[S.orbit]))}</b></div>`).join('') || '<p class="small">No rocket in the atlas publishes a figure for this orbit.</p>';
   for (const row of $$('#orb-who .brow')) row.addEventListener('click', () => { S.hi = row.dataset.id; renderOrbits(); });
   // the payload cliff
   const sel = $('#orb-hi');
@@ -1307,7 +1433,7 @@ function drawOrbits() {
   box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Diagram of the main orbits, not to scale"><defs><marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col('MARS')}"/></marker></defs>${s}</svg>`;
   for (const g of $$('.orb', box)) { const pickO = () => { S.orbit = g.dataset.o; renderOrbits(); }; g.addEventListener('click', pickO); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickO(); } }); }
 }
-function drawCliff(cands) {
+function drawCliff(cands, series) {
   const box = $('#orb-cliff'), W = box.clientWidth || 600, H = box.clientHeight || 300;
   const keys = ['LEO', 'GTO', 'TLI', 'MARS'], names = W < 520 ? ['Low', 'Transfer', 'Moon', 'Mars'] : ['Low orbit', 'Transfer orbit', 'Toward the Moon', 'Toward Mars'];
   const L = 48, R = W < 520 ? 24 : 120, T = 28, B = 34, pw = W - L - R, ph = H - T - B;
@@ -1316,9 +1442,29 @@ function drawCliff(cands) {
   for (const v of [0, 0.25, 0.5, 0.75, 1]) s += `<line x1="${L}" x2="${L + pw}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Yv(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${v * 100}%</text>`;
   keys.forEach((k, i) => { s += `<text x="${X(i)}" y="${H - 10}" text-anchor="${i === 0 ? 'start' : i === 3 ? 'end' : 'middle'}" font-size="12.5" fill="var(--ink2)">${names[i]}</text>`; });
   const line = (c, hot) => { const pts = keys.map((k, i) => (c.pay[k] != null ? [X(i), Yv(c.pay[k] / c.pay.LEO), k] : null)).filter(Boolean); return { pts, d: pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ',' + p[1]).join(' ') }; };
+  $('#orb-cliff-legend').innerHTML = ''; $('#orb-cliff-note').textContent = '';
+  if (series) {
+    // one line per rocket in the comparison, in its own colour, labelled at its end
+    const drawn = series.filter((x) => x.c.pay.LEO && ['GTO', 'TLI', 'MARS'].some((k) => x.c.pay[k] != null));
+    const ends = [];
+    for (const x of drawn) {
+      const l = line(x.c);
+      s += `<path d="${l.d}" fill="none" stroke="${x.col}" stroke-width="3"/>` + l.pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${x.col}" stroke="var(--panel)" stroke-width="2" data-tip="${esc(x.name)}: ${esc(ORB_NAME[p[2]])} ${esc(F.pay(x.c.pay[p[2]]))} (${Math.round(x.c.pay[p[2]] / x.c.pay.LEO * 100)}% of low orbit)"/>`).join('');
+      const last = l.pts[l.pts.length - 1]; ends.push({ x: last[0], y: last[1], name: x.name });
+    }
+    if (W >= 520) { ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16; for (const e of ends) s += `<text x="${e.x + 10}" y="${e.y + 4}" font-size="12.5" font-weight="500" fill="var(--ink)">${esc(e.name)}</text>`; }
+    $('#orb-cliff-legend').innerHTML = series.map((x) => `<span><i style="background:${drawn.includes(x) ? x.col : 'transparent'};border:2px solid ${x.col}"></i>${esc(x.name)}</span>`).join('');
+    const left = series.filter((x) => !drawn.includes(x));
+    $('#orb-cliff-note').textContent = left.map((x) => `${x.name} has no line: ${x.c.pay.LEO ? 'no published figure beyond low orbit' : x.c.why && x.c.why.LEO ? x.c.why.LEO : 'no low-orbit figure to measure the drop from'}.`).join(' ');
+    box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Payload to each destination as a share of payload to low orbit, for the rockets in your comparison">${s}</svg>`;
+    for (const c of $$('circle[data-tip]', box)) { c.addEventListener('mousemove', (e) => showTip(esc(c.dataset.tip), e)); c.addEventListener('mouseleave', hideTip); }
+    const g = drawn.filter((x) => x.c.pay.GTO).map((x) => ({ x, k: x.c.pay.GTO / x.c.pay.LEO })).sort((a, b) => b.k - a.k);
+    $('#orb-find').innerHTML = g.length > 1 ? `Of these, <b>${esc(g[0].x.name)}</b> keeps the most of its low-orbit payload at transfer orbit: ${Math.round(g[0].k * 100)}%, against ${Math.round(g[g.length - 1].k * 100)}% for <b>${esc(g[g.length - 1].x.name)}</b>.` : '';
+    return;
+  }
   const hiC = cands.find((x) => x.r.id === S.hi);
   for (const { r, c } of cands) if (r.id !== S.hi) { const l = line(c); s += `<path d="${l.d}" fill="none" stroke="var(--ink3)" stroke-width="1.6" opacity="0.6"/>` + l.pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--ink3)" opacity="0.7" data-tip="${esc(r.name)}: ${esc(ORB_NAME[p[2]])} ${esc(F.pay(c.pay[p[2]]))} (${Math.round(c.pay[p[2]] / c.pay.LEO * 100)}% of low orbit)"/>`).join(''); }
-  if (hiC) { const l = line(hiC.c); s += `<path d="${l.d}" fill="none" stroke="var(--burn)" stroke-width="3"/>` + l.pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--burn)" stroke="var(--panel)" stroke-width="2" data-tip="${esc(hiC.r.name)}: ${esc(ORB_NAME[p[2]])} ${esc(F.pay(hiC.c.pay[p[2]]))}"/>` + (W >= 520 ? `<text x="${p[0] + (p[2] === 'MARS' ? 10 : 8)}" y="${p[1] - 9}" font-size="12.5" font-weight="700" fill="var(--ink)">${esc(F.pay(hiC.c.pay[p[2]]))}</text>` : '')).join(''); const last = l.pts[l.pts.length - 1]; if (W >= 520) s += `<text x="${last[0] + 10}" y="${last[1] + 16}" font-size="13" font-weight="800" fill="var(--ink)">${esc(hiC.r.name)}</text>`; }
+  if (hiC) { const l = line(hiC.c); s += `<path d="${l.d}" fill="none" stroke="var(--burn)" stroke-width="3"/>` + l.pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--burn)" stroke="var(--panel)" stroke-width="2" data-tip="${esc(hiC.r.name)}: ${esc(ORB_NAME[p[2]])} ${esc(F.pay(hiC.c.pay[p[2]]))}"/>` + (W >= 520 ? `<text x="${p[0] + (p[2] === 'MARS' ? 10 : 8)}" y="${p[1] - 9}" font-size="12.5" font-weight="500" fill="var(--ink)">${esc(F.pay(hiC.c.pay[p[2]]))}</text>` : '')).join(''); const last = l.pts[l.pts.length - 1]; if (W >= 520) s += `<text x="${last[0] + 10}" y="${last[1] + 16}" font-size="13" font-weight="600" fill="var(--ink)">${esc(hiC.r.name)}</text>`; }
   box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Payload to each destination as a share of payload to low orbit">${s}</svg>`;
   for (const c of $$('circle[data-tip]', box)) { c.addEventListener('mousemove', (e) => showTip(esc(c.dataset.tip), e)); c.addEventListener('mouseleave', hideTip); }
   // the finding, worked out from the data
@@ -1357,30 +1503,41 @@ function renderConfigure() {
   if (!FAM[S.fam] || FAM[S.fam].cfg.length < 2) S.fam = 'atlas5';
   const r = FAM[S.fam], c = cfgOf(r, S.cfg);
   S.cfg = c.id;
-  $('#cfg-fams').innerHTML = fams.map((f) => `<button class="chip" data-f="${f.id}" aria-pressed="${f === r}">${esc(f.name)}</button>`).join('');
-  for (const b of $$('#cfg-fams .chip')) b.addEventListener('click', () => { S.fam = b.dataset.f; S.cfg = DEF[S.fam] || FAM[S.fam].cfg[0].id; renderConfigure(); });
+  const fsel = $('#cfg-fam');
+  fsel.innerHTML = fams.map((f) => `<option value="${f.id}"${f === r ? ' selected' : ''}>${esc(f.name)}</option>`).join('');
+  fsel.onchange = () => { S.fam = fsel.value; S.cfg = DEF[S.fam] || FAM[S.fam].cfg[0].id; renderConfigure(); };
   $('#cfg-opts').innerHTML = r.cfg.map((x) => `<button data-c="${x.id}" aria-pressed="${x === c}">${esc(x.name.replace(r.name + ' ', ''))}</button>`).join('');
   for (const b of $$('#cfg-opts button')) b.addEventListener('click', () => { S.cfg = b.dataset.c; renderConfigure(); });
   // drawing, at the scale of the tallest version so the change is visible
   const box = $('#cfg-draw'), W = box.clientWidth || 300, H = box.clientHeight || 460;
   const maxH = Math.max(...r.cfg.map((x) => x.h)), maxW = Math.max(...r.cfg.map((x) => widthOf(x.draw)));
   const k = Math.min((H - 70) / maxH, (W - 40) / maxW), y0 = H - 40;
-  const tv = c.draw.boosters || c.draw.pods ? `<g transform="translate(${W - 92},10)"><rect width="84" height="104" rx="12" fill="var(--soft)"/>${topView(c, 72).replace('<svg ', '<svg x="6" y="6" ')}<text x="42" y="96" text-anchor="middle" font-size="11.5" fill="var(--ink2)">from above</text></g>` : '';
-  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(c.name)} drawn to scale"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink3)" stroke-width="1.5"/>${rocketSVG(c, W / 2 - (tv ? 30 : 0), y0, k)}<text x="${W / 2 - (tv ? 30 : 0)}" y="${y0 + 24}" text-anchor="middle" font-size="14" font-weight="750" fill="var(--ink)">${esc(c.name)}</text>${tv}</svg>`;
+  const tv = c.draw.boosters || c.draw.pods ? `<g transform="translate(${W - 88},6)">${topView(c, 72).replace('<svg ', '<svg x="6" y="0" ')}<text x="42" y="90" text-anchor="middle" font-size="12" fill="var(--ink2)">from above</text></g>` : '';
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(c.name)} drawn to scale"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink3)" stroke-width="1.5"/>${rocketSVG(c, W / 2 - (tv ? 30 : 0), y0, k)}<text x="${W / 2 - (tv ? 30 : 0)}" y="${y0 + 24}" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink)">${esc(c.name)}</text>${tv}</svg>`;
   // numbers and what changed
   const base = c.b != null ? r.cfg.filter((x) => x.b != null && x.fair === c.fair && x.id !== 'n22').sort((p, q) => p.b - q.b)[0] || r.cfg[0] : r.cfg[0];
-  const delta = (k2) => { const a = base.pay[k2], b = c.pay[k2]; if (b == null) return '<small>no published figure</small>'; if (c === base || a == null) return '<small>&nbsp;</small>'; const d = b - a; return `<small class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '+' : '−'}${esc(F.pay(Math.abs(d)))} vs ${esc(base.name.replace(r.name + ' ', ''))}</small>`; };
+  const showD = c !== base, bname = base.name.replace(r.name + ' ', '');
+  const delta = (k2) => { const a = base.pay[k2], b = c.pay[k2]; if (a == null) return '<td class="n"></td>'; const d = b - a; return `<td class="n ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '+' : '−'}${esc(F.pay(Math.abs(d)))}</td>`; };
+  const prow = (k2) => c.pay[k2] == null ? `<tr><td>${ORB_NAME[k2]}</td><td class="na" colspan="${showD ? 2 : 1}">${esc(why(c, k2))}</td></tr>` : `<tr><td>${ORB_NAME[k2]}</td><td class="n">${esc(F.pay(c.pay[k2]))}</td>${showD ? delta(k2) : ''}</tr>`;
   const keys = ORB_KEYS.filter((k2) => r.cfg.some((x) => x.pay[k2] != null));
   $('#cfg-title').textContent = c.name;
-  $('#cfg-meta').innerHTML = `${pill(r)}${c.dev ? '<span class="pill st-dev">' + (c.gone ? 'Cancelled' : 'Not yet flown') + '</span>' : ''}<span>${esc(F.thrust(c.thrust))} at liftoff · ${esc(F.mass(c.mass))}${twrOf(c) ? ' · thrust ÷ weight ' + F.twr(twrOf(c)) : ''}</span>`;
-  $('#cfg-nums').innerHTML = keys.map((k2) => `<div class="fact"><span>${ORB_NAME[k2]}</span><b>${esc(F.pay(c.pay[k2]))}</b>${delta(k2)}</div>`).join('');
-  $('#cfg-why').innerHTML = `${c.note ? '<p style="margin-bottom:8px"><b>' + esc(c.name) + ':</b> ' + esc(c.note) + '</p>' : ''}<p>${esc(WHY[r.id] || '')}</p>`;
+  $('#cfg-meta').innerHTML = `${c.dev ? '<span class="st-dev">' + (c.gone ? 'Cancelled' : 'Not yet flown') + '</span>' : pill(r)}<span>${c.mass == null ? '' : esc(est(c, 'mass') + F.mass(c.mass)) + ' and '}${esc(est(c, 'thrust') + F.thrust(c.thrust))} at liftoff</span>${twrOf(c) ? '<span>thrust ÷ weight ' + F.twr(twrOf(c)) + '</span>' : ''}`;
+  $('#cfg-lead').textContent = c.note || '';
+  $('#cfg-lead').hidden = !c.note;
+  $('#cfg-nums').innerHTML = `<table class="data"><thead><tr><th>Destination</th><th class="n">Payload</th>${showD ? `<th class="n">vs ${esc(bname)}</th>` : ''}</tr></thead><tbody>${keys.map(prow).join('')}</tbody></table>`;
+  $('#cfg-why').textContent = WHY[r.id] || '';
+  $('#cfg-why').hidden = !WHY[r.id];
   drawFamilyChart(r, c, keys);
 }
+const VTITLE = { falcon9: 'Payload against recovery: every landing costs payload', falconheavy: 'Payload against recovery', zq3: 'Payload against recovery', neutron: 'Payload against recovery', newglenn: 'Payload for each version: more engines, then a third stage', saturn5: 'Payload with and without the third stage', sls: 'Payload with each upper stage' };
 function drawFamilyChart(r, c, keys) {
-  const box = $('#cfg-chart'), W = box.clientWidth || 600, H = box.clientHeight || 300;
+  const box = $('#cfg-chart'); box.style.minHeight = '';
+  const W = box.clientWidth || 600, H = box.clientHeight || 300;
   const boosterFam = ['atlas5', 'vulcan', 'h3', 'cz3', 'pslv'].includes(r.id);   // families whose versions differ only in strap-on count
   let s = '';
+  // destinations that at least two versions publish (two at most, like the booster chart); none means the versions go to different places
+  const vser = ['LEO', 'GTO', 'TLI', 'SSO', 'GEO', 'MARS'].filter((k2) => r.cfg.filter((x) => x.pay[k2] != null).length >= 2).slice(0, 2);
+  box.style.minHeight = '';
   const L = 52, Rm = 24, T = 18, B = 40, pw = W - L - Rm, ph = H - T - B;
   if (boosterFam) {
     // payload against the number of strap-on boosters; Atlas V splits by fairing
@@ -1390,9 +1547,9 @@ function drawFamilyChart(r, c, keys) {
     const X = (n) => L + (nmax ? n / nmax : 0.5) * pw, Y = (v) => T + ph - (v / vmax) * ph;
     const step = vmax > 20 ? 10 : vmax > 8 ? 2 : vmax > 3 ? 1 : 0.5;
     for (let v = 0; v <= vmax; v += step) s += `<line x1="${L}" x2="${L + pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${us() ? comma(v * 2.20462) + 'k' : trim(v, 1)}</text>`;
-    s += `<text x="${L - 8}" y="${T - 4}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink2)">${us() ? 'lb' : 't'}</text>`;
+    s += `<text x="${L - 8}" y="${T - 4}" text-anchor="end" font-size="12" font-weight="500" fill="var(--ink2)">${us() ? 'lb' : 't'}</text>`;
     for (let n = 0; n <= nmax; n++) if (group.some((x) => x.b === n)) s += `<text x="${X(n)}" y="${H - 18}" text-anchor="middle" font-size="12.5" fill="var(--ink2)">${n}</text>`;
-    s += `<text x="${L + pw / 2}" y="${H - 2}" text-anchor="middle" font-size="12.5" font-weight="650" fill="var(--ink2)">strap-on boosters</text>`;
+    s += `<text x="${L + pw / 2}" y="${H - 2}" text-anchor="middle" font-size="12.5" font-weight="500" fill="var(--ink2)">strap-on boosters</text>`;
     series.forEach((k2, si) => {
       const pts = group.filter((x) => x.pay[k2] != null).sort((a, b) => a.b - b.b);
       const color = si === 0 ? 'var(--ink)' : 'var(--earth)';
@@ -1400,12 +1557,38 @@ function drawFamilyChart(r, c, keys) {
       pts.forEach((x, i) => {
         const on = x === c;
         s += `<circle cx="${X(x.b)}" cy="${Y(x.pay[k2])}" r="${on ? 7 : 5}" fill="${on ? 'var(--burn)' : color}" stroke="var(--panel)" stroke-width="2" data-tip="${esc(x.name)}: ${esc(ORB_NAME[k2])} ${esc(F.pay(x.pay[k2]))}"/>`;
-        if (i && W >= 420) { const p = pts[i - 1], d = x.pay[k2] - p.pay[k2]; s += `<text x="${(X(x.b) + X(p.b)) / 2}" y="${(Y(x.pay[k2]) + Y(p.pay[k2])) / 2 - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="${si === 0 ? 'var(--target-ink)' : 'var(--earth)'}">+${esc(F.pay(d))}</text>`; }
+        if (i && W >= 420) { const p = pts[i - 1], d = x.pay[k2] - p.pay[k2]; s += `<text x="${(X(x.b) + X(p.b)) / 2}" y="${(Y(x.pay[k2]) + Y(p.pay[k2])) / 2 - 9}" text-anchor="middle" font-size="12" font-weight="500" fill="${si === 0 ? 'var(--target-ink)' : 'var(--earth)'}">+${esc(F.pay(d))}</text>`; }
       });
       const last = pts[pts.length - 1];
-      if (W >= 420) s += `<text x="${X(last.b) - 4}" y="${Y(last.pay[k2]) + 20}" text-anchor="end" font-size="12.5" font-weight="750" fill="var(--ink)">${ORB_NAME[k2]}</text>`;
+      if (W >= 420) s += `<text x="${X(last.b) - 4}" y="${Y(last.pay[k2]) + 20}" text-anchor="end" font-size="12.5" font-weight="500" fill="var(--ink)">${ORB_NAME[k2]}</text>`;
     });
     $('#cfg-chart-h').textContent = r.id === 'atlas5' ? `Payload against boosters, ${c.fair} m fairing: each booster adds less` : 'Payload against boosters: each pair adds less';
+  } else if (vser.length) {
+    // the same kind of chart for any family: its versions along the bottom, payload up the side
+    const vs = r.cfg, n = vs.length, Bv = 54, phv = H - T - Bv;
+    const pad = Math.min(70, pw / (2 * n)), span = pw - 2 * pad, colW = n > 1 ? span / (n - 1) : span;
+    const X = (i) => L + pad + (n > 1 ? (i / (n - 1)) * span : span / 2);
+    const vmax = Math.max(...vs.flatMap((x) => vser.map((k2) => x.pay[k2] || 0))) * 1.15, Y = (v) => T + phv - (v / vmax) * phv;
+    const step = vmax > 40 ? 20 : vmax > 20 ? 10 : vmax > 8 ? 2 : vmax > 3 ? 1 : 0.5;
+    for (let v = 0; v <= vmax; v += step) s += `<line x1="${L}" x2="${L + pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${us() ? comma(v * 2.20462) + 'k' : trim(v, 1)}</text>`;
+    s += `<text x="${L - 8}" y="${T - 4}" text-anchor="end" font-size="12" font-weight="500" fill="var(--ink2)">${us() ? 'lb' : 't'}</text>`;
+    const nch = Math.max(8, Math.floor(Math.min(colW, 220) / 7));
+    const wrap2 = (t) => { const out = ['']; for (const w of t.split(' ')) { const cur = out[out.length - 1]; if (!cur || (cur + ' ' + w).length <= nch) out[out.length - 1] = (cur ? cur + ' ' : '') + w; else out.push(w); } return out.length > 2 ? [out[0], (out.slice(1).join(' ')).slice(0, nch - 1) + '…'] : out; };
+    vs.forEach((x, i) => { const on = x === c; wrap2(x.name.replace(r.name + ' ', '')).forEach((ln, j) => { s += `<text x="${X(i)}" y="${T + phv + 20 + j * 15}" text-anchor="${n > 1 && i === 0 && pad < 40 ? 'start' : n > 1 && i === n - 1 && pad < 40 ? 'end' : 'middle'}" font-size="12.5" font-weight="${on ? 800 : 600}" fill="${on ? 'var(--ink)' : 'var(--ink2)'}">${esc(ln)}</text>`; }); });
+    vser.forEach((k2, si) => {
+      const color = si === 0 ? 'var(--ink)' : 'var(--earth)';
+      const pts = vs.map((x, i) => ({ x, i })).filter(({ x }) => x.pay[k2] != null);
+      // solid between neighbouring versions; dashed across a version with no figure for this destination
+      pts.forEach((p, j) => { if (!j) return; const q = pts[j - 1]; s += `<line x1="${X(q.i)}" y1="${Y(q.x.pay[k2])}" x2="${X(p.i)}" y2="${Y(p.x.pay[k2])}" stroke="${color}" stroke-width="${p.i - q.i > 1 ? 1.6 : 2.5}" ${p.i - q.i > 1 ? 'stroke-dasharray="4 5"' : ''}/>`; });
+      pts.forEach(({ x, i }) => {
+        const on = x === c;
+        s += `<circle cx="${X(i)}" cy="${Y(x.pay[k2])}" r="${on ? 7 : 5}" fill="${on ? 'var(--burn)' : color}" stroke="var(--panel)" stroke-width="2" data-tip="${esc(x.name)}: ${esc(ORB_NAME[k2])} ${esc(F.pay(x.pay[k2]))}"/>`;
+        if (W >= 420) s += `<text x="${X(i)}" y="${Y(x.pay[k2]) + (si === 0 ? -12 : 22)}" text-anchor="middle" font-size="12" font-weight="500" fill="${si === 0 ? 'var(--ink)' : 'var(--earth)'}">${esc(F.pay(x.pay[k2]))}</text>`;
+      });
+      const last = pts[pts.length - 1];
+      if (W >= 420) s += `<text x="${X(last.i) + (last.i === n - 1 ? -10 : 10)}" y="${Y(last.x.pay[k2]) + (si === 0 ? 24 : -12)}" text-anchor="${last.i === n - 1 ? 'end' : 'start'}" font-size="12.5" font-weight="500" fill="var(--ink)">${ORB_NAME[k2]}</text>`;
+    });
+    $('#cfg-chart-h').textContent = VTITLE[r.id] || `Payload for each version of ${r.name}`;
   } else {
     // payload to each destination for every version
     const vmax = Math.max(...r.cfg.flatMap((x) => keys.map((k2) => x.pay[k2] || 0)));
@@ -1413,13 +1596,13 @@ function drawFamilyChart(r, c, keys) {
     const lab = Math.min(170, W * 0.32);
     let y = T;
     for (const x of r.cfg) {
-      s += `<text x="0" y="${y + 12}" font-size="13" font-weight="${x === c ? 800 : 650}" fill="${x === c ? 'var(--ink)' : 'var(--ink2)'}">${esc(x.name.replace(r.name + ' ', '').slice(0, 34))}</text>`;
+      s += `<text x="0" y="${y + 12}" font-size="13" font-weight="${x === c ? 500 : 400}" fill="${x === c ? 'var(--ink)' : 'var(--ink2)'}">${esc(x.name.replace(r.name + ' ', '').slice(0, 34))}</text>`;
       y += 18;
       for (const k2 of keys) {
         const v = x.pay[k2];
         const w = v ? Math.max(2, (v / vmax) * (W - lab - 80)) : 0;
         s += `<text x="12" y="${y + rowH * 0.62}" font-size="12" fill="var(--ink2)">${ORB_NAME[k2]}</text>`;
-        s += v ? `<rect x="${lab}" y="${y + 3}" width="${w}" height="${rowH - 8}" rx="4" fill="${x === c ? 'var(--burn)' : 'var(--ink3)'}" data-tip="${esc(x.name)}: ${esc(ORB_NAME[k2])} ${esc(F.pay(v))}"/><text x="${lab + w + 6}" y="${y + rowH * 0.62}" font-size="12.5" font-weight="700" fill="var(--ink)">${esc(F.pay(v))}</text>` : `<text x="${lab}" y="${y + rowH * 0.62}" font-size="12" fill="var(--ink3)">${x.pay.LEO && !x.pay.GTO && k2 !== 'LEO' && r.id === 'cz5' ? 'cannot reach' : '–'}</text>`;
+        s += v ? `<rect x="${lab}" y="${y + 3}" width="${w}" height="${rowH - 8}" rx="4" fill="${x === c ? 'var(--burn)' : 'var(--ink3)'}" data-tip="${esc(x.name)}: ${esc(ORB_NAME[k2])} ${esc(F.pay(v))}"/><text x="${lab + w + 6}" y="${y + rowH * 0.62}" font-size="12.5" font-weight="500" fill="var(--ink)">${esc(F.pay(v))}</text>` : `<text x="${lab}" y="${y + rowH * 0.62}" font-size="12" fill="var(--ink2)">${x.pay.LEO && !x.pay.GTO && k2 !== 'LEO' && r.id === 'cz5' ? 'cannot reach' : W >= 600 ? esc(why(x, k2)) : '–'}</text>`;
         y += rowH;
       }
       y += 8;
@@ -1479,7 +1662,7 @@ function renderLab() {
   if (!lab) labLoad('f9');
   $('#lab-preset').value = lab.preset;
   const st = $('#lab-stages');
-  st.innerHTML = lab.stages.map((s, i) => `<div class="srow"><i class="${PROP[s.k].css}"></i><div><div class="name">${esc(s.name)}</div><div class="sub">${i === 0 ? 'Lights on the pad' : 'Upper stage'} · Isp ${Math.round(s.isp)} s · structure ${F.pay(s.dry / 1000)}</div></div>
+  st.innerHTML = lab.stages.map((s, i) => `<div class="srow"><i class="${PROP[s.k].css}"></i><div><div class="name">${esc(s.name)}</div><div class="sub">${i === 0 ? 'Lights on the pad' : 'Upper stage'}, Isp ${Math.round(s.isp)} s, structure ${F.pay(s.dry / 1000)}</div></div>
       <select data-k="${i}" aria-label="Propellant for ${esc(s.name)}">${Object.entries(PROP).map(([k, p]) => `<option value="${k}" ${k === s.k ? 'selected' : ''}>${p.name}</option>`).join('')}</select>
       <div class="full"><label class="field"><span>Propellant (t)</span><input type="number" min="0.1" step="any" data-p="${i}" value="${+(s.prop / 1000).toPrecision(4)}"></label><label class="field"><span>${i === 0 ? 'Thrust at liftoff (kN)' : 'Thrust (kN)'}</span><input type="number" min="1" step="any" data-t="${i}" value="${+(i === 0 ? s.thrustSL : s.thrustVac).toPrecision(4)}"></label></div></div>`).join('');
   for (const el of $$('[data-k]', st)) el.addEventListener('change', () => { const s = lab.stages[+el.dataset.k], i = +el.dataset.k, q = LAB_PROP[el.value]; s.k = el.value; s.isp = i === 0 ? q.first : q.upper; s.dry = s.prop * (i === 0 ? q.dry1 : q.dryU); if (i === 0) s.thrustSL = s.thrustVac * q.sl; labChanged(); });
@@ -1528,7 +1711,7 @@ function showLab(res, rocket) {
     // where the delta-v went on the way to low orbit
     const v = P.VCIRC / 1000, spin = P.SPIN / 1000, g = f.gravity / 1000, dr = f.drag / 1000, sum = f.spent / 1000, mx = Math.max(v, sum);
     const row = (n, val, cls, sign) => `<tr><td>${n}</td><td>${sign}${val.toFixed(2)}</td><td><span class="dvbar ${cls}" style="width:${Math.max(1, Math.abs(val) / mx * 100)}%"></span></td></tr>`;
-    $('#lab-budget').innerHTML = row('Orbital speed at 200 km', v, 'speed', '') + row('Earth\'s spin (launching east from Florida)', -spin, 'help', '') + row('Lost to gravity and steering', g, 'cost', '+') + row('Lost to air drag', dr, 'hurt', '+') + `<tr class="sum"><td>The rocket supplies</td><td>${sum.toFixed(2)}</td><td>km/s of delta-v</td></tr>`;
+    $('#lab-budget').innerHTML = row('Orbital speed at 200 km', v, 'speed', '') + row('Earth\'s spin', -spin, 'help', '') + row('Lost to gravity and steering', g, 'cost', '+') + row('Lost to air drag', dr, 'hurt', '+') + `<tr class="sum"><td>The rocket supplies</td><td>${sum.toFixed(2)}</td><td>km/s of delta-v</td></tr>`;
   }
   const more = ['GTO', 'TLI', 'MARS'].map((t) => { const p = res[t].payload / 1000, pb = pub && pub[t]; return `<div class="brow"><span><b style="text-align:left">${ORB_NAME[t]}</b><small>${pb ? 'published ' + esc(F.pay(pb)) : '+' + (P.BEYOND[t] / 1000).toFixed(1) + ' km/s past low orbit'}</small></span><span class="track"><i style="width:${L.payload ? Math.max(1, p / (L.payload / 1000) * 100) : 0}%"></i></span><b>${p > 0 ? esc(F.pay(p)) : 'cannot'}</b></div>`; }).join('');
   $('#lab-more').innerHTML = html + more;
@@ -1538,7 +1721,7 @@ function showLab(res, rocket) {
   const rowsEq = [];
   for (let i = st.length - 1; i >= 0; i--) { const s = st[i], m0 = above + s.dry + s.prop, m1 = above + s.dry; rowsEq.unshift({ i, m0, m1, isp: s.ispVac, dv: s.ispVac * G0 * Math.log(m0 / m1) }); above = m0; }
   if (rocket.boosters) { const b = rocket.boosters; rowsEq[0].note = `${b.n} booster${b.n > 1 ? 's' : ''} add ${F.mass(b.n * (b.prop + b.dry) / 1000)} at liftoff`; }
-  $('#lab-eq').innerHTML = `<table class="data"><thead><tr><th>Stage</th><th class="n">Full</th><th class="n">Empty</th><th class="n">Isp</th><th class="n">Delta-v</th></tr></thead><tbody>${rowsEq.map((x) => `<tr><td>${esc(lab.stages[x.i].name)}${x.note ? `<br><small class="note">${esc(x.note)}</small>` : ''}</td><td class="n">${esc(F.mass(x.m0 / 1000))}</td><td class="n">${esc(F.mass(x.m1 / 1000))}</td><td class="n">${Math.round(x.isp)} s</td><td class="n">${(x.dv / 1000).toFixed(2)} km/s</td></tr>`).join('')}<tr><td><b>Total, ideal</b></td><td></td><td></td><td></td><td class="n"><b>${(rowsEq.reduce((a, x) => a + x.dv, 0) / 1000).toFixed(2)} km/s</b></td></tr></tbody></table><p class="note" style="margin-top:6px">Each stage's delta-v is Isp × 9.81 × ln(full ÷ empty), with everything above it counted as payload. Boosters burn alongside stage 1, so the flight itself is simulated rather than added up.</p>`;
+  $('#lab-eq').innerHTML = `<table class="data"><thead><tr><th>Stage</th><th class="n">Full</th><th class="n">Empty</th><th class="n">Isp</th><th class="n">Delta-v</th></tr></thead><tbody>${rowsEq.map((x) => `<tr><td>${esc(lab.stages[x.i].name)}${x.note ? `<br><small class="note">${esc(x.note)}</small>` : ''}</td><td class="n">${esc(F.mass(x.m0 / 1000))}</td><td class="n">${esc(F.mass(x.m1 / 1000))}</td><td class="n">${Math.round(x.isp)} s</td><td class="n">${(x.dv / 1000).toFixed(2)} km/s</td></tr>`).join('')}<tr><td><b>Total, ideal</b></td><td></td><td></td><td></td><td class="n"><b>${(rowsEq.reduce((a, x) => a + x.dv, 0) / 1000).toFixed(2)} km/s</b></td></tr></tbody></table><p class="note">Delta-v = Isp × 9.81 × ln(full ÷ empty), counting everything above a stage as its payload. The flight itself is simulated, not added up.</p>`;
   drawSweep();
 }
 function drawSweep() {
@@ -1552,15 +1735,15 @@ function drawSweep() {
   const raw = vmax / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s2) => s2 >= raw);
   let s = '';
   for (let v = 0; v <= vmax + 1e-9; v += step) s += `<line x1="${L}" x2="${L + pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${us() ? comma(v * 2.20462) + 'k' : trim(v, 2)}</text>`;
-  s += `<text x="${L - 8}" y="${T - 3}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink2)">${us() ? 'lb' : 't'}</text>`;
+  s += `<text x="${L - 8}" y="${T - 3}" text-anchor="end" font-size="12" font-weight="500" fill="var(--ink2)">${us() ? 'lb' : 't'}</text>`;
   for (let n = 0; n <= nmax; n++) s += `<text x="${X(n)}" y="${H - 20}" text-anchor="middle" font-size="12.5" fill="${n === lab.bn ? 'var(--ink)' : 'var(--ink2)'}" font-weight="${n === lab.bn ? 800 : 500}">${n}</text>`;
-  s += `<text x="${L + pw / 2}" y="${H - 3}" text-anchor="middle" font-size="12.5" font-weight="650" fill="var(--ink2)">number of ${bt.core ? 'side cores' : 'boosters'} (model)</text>`;
+  s += `<text x="${L + pw / 2}" y="${H - 3}" text-anchor="middle" font-size="12.5" font-weight="500" fill="var(--ink2)">number of ${bt.core ? 'side cores' : 'boosters'} (model)</text>`;
   [['LEO', 'var(--ink)'], ['GTO', 'var(--earth)']].forEach(([k2, col]) => {
     const p2 = pts.filter((p) => p[k2] > 0);
     if (p2.length > 1) s += `<path d="${p2.map((p, i) => (i ? 'L' : 'M') + X(p.n) + ',' + Y(p[k2] / 1000)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
     for (const p of p2) s += `<circle cx="${X(p.n)}" cy="${Y(p[k2] / 1000)}" r="${p.n === lab.bn ? 6.5 : 4.5}" fill="${p.n === lab.bn ? 'var(--burn)' : col}" stroke="var(--panel)" stroke-width="2" data-tip="${p.n} ${bt.core ? 'side cores' : 'boosters'}: ${esc(ORB_NAME[k2])} ${esc(F.pay(p[k2] / 1000))}"/>`;
     const last = p2[p2.length - 1];
-    if (last && W > 420) s += `<text x="${X(last.n) + 2}" y="${Y(last[k2] / 1000) - 10}" text-anchor="end" font-size="12.5" font-weight="750" fill="var(--ink)">${ORB_NAME[k2]}</text>`;
+    if (last && W > 420) s += `<text x="${X(last.n) + 2}" y="${Y(last[k2] / 1000) - 10}" text-anchor="end" font-size="12.5" font-weight="500" fill="var(--ink)">${ORB_NAME[k2]}</text>`;
   });
   if (pts.length <= nmax) s += `<text x="${L + pw}" y="${T + 12}" text-anchor="end" font-size="12.5" fill="var(--ink2)">working out ${pts.length} of ${nmax + 1}…</text>`;
   box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Model payload against number of boosters">${s}</svg>`;
@@ -1574,6 +1757,7 @@ function applyLesson(i) {
   if (s.sort) S.sort = s.sort; if (s.show) S.show = s.show; if (s.pick) S.pick = s.pick;
   if (s.cmp) S.cmp = s.cmp.slice();
   if (s.orbit) S.orbit = s.orbit; if (s.hi) S.hi = s.hi;
+  S.orbCmp = false;
   if (s.fam) { S.fam = s.fam; S.cfg = s.cfg; }
   if (s.preset) { labLoad(s.preset); }
   go(l.view);
