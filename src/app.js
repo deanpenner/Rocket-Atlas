@@ -482,7 +482,7 @@ function drawCliff(cands, series) {
   const X = (i) => L + (i / 3) * pw, Yv = (v) => T + ph - v * ph;
   let s = '';
   for (const v of [0, 0.25, 0.5, 0.75, 1]) s += `<line x1="${L}" x2="${L + pw}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Yv(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${v * 100}%</text>`;
-  keys.forEach((k, i) => { s += `<text x="${X(i)}" y="${H - 10}" text-anchor="${i === 0 ? 'start' : i === 3 ? 'end' : 'middle'}" font-size="12.5" fill="var(--ink2)">${names[i]}</text>`; });
+  keys.forEach((k, i) => { s += `<text x="${X(i)}" y="${H - 10}" text-anchor="${i === 0 ? 'start' : 'middle'}" font-size="12.5" fill="var(--ink2)">${names[i]}</text>`; });
   const line = (c, hot) => { const pts = keys.map((k, i) => (c.pay[k] != null ? [X(i), Yv(c.pay[k] / c.pay.LEO), k] : null)).filter(Boolean); return { pts, d: pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ',' + p[1]).join(' ') }; };
   $('#orb-cliff-legend').innerHTML = ''; $('#orb-cliff-note').textContent = '';
   if (series) {
