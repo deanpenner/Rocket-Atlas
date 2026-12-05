@@ -213,12 +213,11 @@ function renderLineup() {
   const k = plotH / maxH, y0 = top + plotH;
   let x = 18, items = [];
   for (const r of list) { const c = cur(r), w = widthOf(c.draw) * k; const slot = Math.max(w + 14, 50); items.push({ r, c, x: x + slot / 2, slot, w }); x += slot; }
+  let personX = x + 40; x += 80; // a person, drawn to the same scale, after the last rocket
   const W = Math.max(x + 18, box.clientWidth);
-  if (W > x + 18) { const pad = (W - x - 18) / 2; items.forEach((it) => { it.x += pad; }); }
+  if (W > x + 18) { const pad = (W - x - 18) / 2; items.forEach((it) => { it.x += pad; }); personX += pad; }
   const grid = [];
   for (let m = 0; m <= maxH; m += 25) grid.push(`<line x1="0" x2="${W}" y1="${y0 - m * k}" y2="${y0 - m * k}" stroke="var(--line)" stroke-width="1" ${m ? 'stroke-dasharray="2 5"' : ''}/>`);
-  const lib = 93;
-  grid.push(`<line x1="0" x2="${W}" y1="${y0 - lib * k}" y2="${y0 - lib * k}" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="6 5"/>`);
   const labels = items.map((it, i) => {
     const row = i % 2, ly = y0 + 22 + row * 22, sel = it.r.id === S.pick;
     return `<line x1="${it.x}" x2="${it.x}" y1="${y0 + 4}" y2="${ly - 13}" stroke="var(--line)"/>` +
@@ -229,15 +228,15 @@ function renderLineup() {
     // the selection outline hugs the rocket itself, from its tip to just below the ground line
     (it.r.id === S.pick ? (() => { const bw = Math.max(it.w + 14, 24), ty = y0 - it.c.h * k - 8; return `<rect x="${it.x - bw / 2}" y="${ty}" width="${bw}" height="${y0 + 14 - ty}" fill="none" rx="3" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4" pointer-events="none"/>`; })() : '') +
     rocketSVG(it.c, it.x, y0, k, { mark: it.r.id === S.pick }) + '</g>').join('');
-  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Rockets drawn to scale">${grid.join('')}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink3)" stroke-width="1.5"/>${rockets}${labels}</svg>`;
+  const ph = 1.8 * k, hr = Math.max(ph * 0.12, 0.9);
+  const person = `<g aria-label="A person, ${us() ? '6 ft' : '1.8 m'} tall"><circle cx="${personX}" cy="${y0 - ph + hr}" r="${hr}" fill="var(--ink)"/><line x1="${personX}" x2="${personX}" y1="${y0 - ph + 2 * hr}" y2="${y0}" stroke="var(--ink)" stroke-width="${Math.max(ph * 0.14, 1.2)}" stroke-linecap="round"/></g>` +
+    `<line x1="${personX}" x2="${personX}" y1="${y0 + 4}" y2="${y0 + 9}" stroke="var(--line)"/><text x="${personX}" y="${y0 + 22}" text-anchor="middle" font-size="13" fill="var(--ink2)">A person</text><text x="${personX}" y="${y0 + 38}" text-anchor="middle" font-size="12" fill="var(--ink2)">${us() ? '6 ft' : '1.8 m'}</text>`;
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Rockets drawn to scale, with a person for size">${grid.join('')}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink3)" stroke-width="1.5"/>${rockets}${labels}${person}</svg>`;
   // the fixed ruler on the left
   let ax = '';
   for (let m = 0; m <= maxH; m += 25) ax += `<text x="38" y="${y0 - m * k + 4}" text-anchor="end" font-size="12" fill="var(--ink2)">${us() ? comma(m * 3.28084) : m}</text>`;
   ax += `<text x="38" y="${top - 8}" text-anchor="end" font-size="12" font-weight="500" fill="var(--ink2)">${us() ? 'ft' : 'm'}</text>`;
   axis.innerHTML = `<svg width="44" height="${H}" aria-hidden="true">${ax}</svg>`;
-  const libEl = $('#lu-lib');
-  libEl.textContent = `Statue of Liberty, ${us() ? '305 ft' : '93 m'}`;
-  libEl.style.top = (y0 - lib * k - 22) + 'px';
   $('#lu-hint').hidden = W <= box.clientWidth + 4;
   for (const g of $$('.rk', box)) {
     const r = FAM[g.dataset.id], c = cur(r);
